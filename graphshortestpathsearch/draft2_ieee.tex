@@ -1,0 +1,150 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{On the Practicality of Breaking the Sorting Barrier for Directed Shortest Paths: Feasibility Analysis, Graph Regularization Overheads, and Road-Network Limitations\\
+\thanks{National University of Science and Technology (NUST), Department of Computer Science. SCS 2212 Graph Algorithms Task 3 Research Project.}
+}
+
+\author{\IEEEauthorblockN{Melissa S. Dube, Tanatswa B. Nyautore, Keith T. Mutabvuri, Fabilous Lashid, Tapiwa Chigome,\\
+Mphathisi Ndlovu, Tapiwanashe J. Tarusenga, Nyashadzashe Hondo, Siyabonga P. Khumalo, Hopewell Z. Ndlovu}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{National University of Science and Technology (NUST)}\\
+Bulawayo, Zimbabwe \\
+Email: \{n02530726y, n02528783a, n02530153a, n02528843x, n02529721p, n02529052a\}@students.nust.ac.zw}
+}
+
+\maketitle
+
+\begin{abstract}
+In 2025, Duan et al. resolved an open problem spanning six decades of algorithmic graph theory by presenting a deterministic $\mathcal{O}(m \log^{2/3} n)$-time algorithm for directed Single-Source Shortest Paths (SSSP) in the comparison-addition model, proving that Dijkstra's classical $\mathcal{O}(m + n \log n)$ bound is not asymptotically optimal. While the theoretical breakthrough is undeniable, implementing this algorithm within applied routing frameworks---such as municipal transport logistics and fleet dispatching---introduces formidable structural overheads. These include constant-degree cycle transformations, multi-element lexicographical tie-breaking tuples, multi-level recursive bounded multi-source shortest path (BMSSP) routines, and custom bucket-amortized data structures. This paper presents Chapters 1 through 3 of our comprehensive feasibility study: (I) introducing the theoretical dilemma of applying galactic-style shortest-path algorithms to transit networks, (II) conducting an in-depth literature review and structural dissection of the Duan et al. mathematical engine alongside Dijkstra's optimality limits, and (III) articulating a rigorous methodology combining algorithmic deconstruction, graph regularization overhead profiling, and baseline benchmarking on synthetic transport topologies.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Shortest Path Algorithms, Dijkstra Optimality, Sorting Barrier, Graph Regularization, BMSSP, Algorithmic Feasibility, Transport Topologies, NUST SCS 2212.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\subsection{The Historic Breakthrough in Shortest Path Complexity}
+The Single-Source Shortest Path (SSSP) problem is among the most intensely scrutinized challenges in algorithmic graph theory. For an arbitrary directed graph $G = (V, E)$ with non-negative real edge weights, Dijkstra's 1959 algorithm \cite{dijkstra1959}---augmented by the Fibonacci heap of Fredman and Tarjan in 1987 \cite{fredman1987}---has long stood at $\mathcal{O}(m + n \log n)$. Because comparison-based sorting of $n$ arbitrary elements requires $\Omega(n \log n)$ comparisons, Dijkstra's method was widely suspected to be universally optimal for sparse graphs ($m = \mathcal{O}(n)$).
+
+In 2025, Duan, Mao, Mao, Shu, and Yin \cite{duan2025} broke this ``sorting barrier,'' establishing a deterministic upper bound of:
+\begin{equation}
+\mathcal{O}\left(m \log^{2/3} n\right)
+\end{equation}
+This landmark discovery proved that computing shortest path distances does not fundamentally require the global sorting of graph vertices.
+
+\subsection{The Applied Problem: The Feasibility and Regularization Gap}
+Despite its mathematical elegance, the Duan et al. algorithm belongs to a class of theoretical constructs often colloquially termed ``galactic algorithms''---methods that exhibit superior asymptotic scaling as $n \to \infty$, but whose real-world feasibility is severely hampered by structural prerequisites:
+\begin{enumerate}
+    \item \textbf{Graph Regularization (The Degree-2 Gadget):} The theoretical proof strictly requires all vertices to have in-degree and out-degree at most 2. Any graph $G=(V, E)$ must undergo a cycle substitution, replacing each vertex $v$ with a strongly connected cycle of zero-weight edges. For a 4-way intersection, this gadget replaces 1 vertex with 8 auxiliary vertices and 8 internal edges, inflating graph size by $3\times$ to $4\times$, multiplying memory footprint, and destroying cache locality.
+    \item \textbf{Path Uniqueness \& Extended Tie-Breaking:} To ensure predecessor subgraphs maintain a strict tree structure without cycles, every tentative distance must be tracked as an extended lexicographical tuple $\langle l, \alpha, v_\alpha, \dots, v_1 \rangle$, adding scalar comparison overhead to every edge relaxation.
+    \item \textbf{Recursive BMSSP Mechanics:} Instead of a single monotonic priority queue, the algorithm coordinates $\mathcal{O}(\log^{1/3} n)$ nested recursion levels, each maintaining dynamic pivot sets and specialized partial-sorting heaps.
+\end{enumerate}
+
+\subsection{Research Objectives}
+This project investigates the following objectives:
+\begin{itemize}
+    \item \textbf{Objective 1:} Formally deconstruct the mathematical mechanisms of the 2025 Duan et al. paper, identifying all structural assumptions, graph transformations, and data structure invariants.
+    \item \textbf{Objective 2:} Quantify the exact memory and pointer expansion overhead imposed by the degree-2 cycle regularization transformation on physical and synthetic road topologies.
+    \item \textbf{Objective 3:} Implement an empirical Dijkstra baseline to establish the real-world performance threshold that any new SSSP method must surpass.
+    \item \textbf{Objective 4:} Provide a critical feasibility ledger assessing whether a full or simplified variant of Duan et al. can be practically deployed in applied routing systems.
+\end{itemize}
+
+\subsection{Group Structure and Division of Work}
+Our investigation is executed by Group 4 (Department of Computer Science, NUST):
+\begin{itemize}
+    \item \textbf{Theoretical Formalization:} Tanatswa B. Nyautore \& Melissa S. Dube.
+    \item \textbf{Baseline Engineering:} Keith T. Mutabvuri.
+    \item \textbf{Feasibility \& Architecture Assessment:} Fabilous Lashid.
+    \item \textbf{Synthetic Graph Generation:} Tapiwa Chigome.
+    \item \textbf{Measurement \& Evaluation:} Mphathisi Ndlovu.
+    \item \textbf{Documentation \& Defence:} Tapiwanashe J. Tarusenga, Nyashadzashe Hondo, Siyabonga P. Khumalo, and Hopewell Z. Ndlovu.
+\end{itemize}
+
+\section{Literature Review \& Theoretical Foundations}
+
+\subsection{The Sorting Barrier and Decision-Tree Optimality}
+Dijkstra's algorithm \cite{dijkstra1959} repeatedly extracts the minimal tentative distance vertex, finalizing vertices in sorted order of true distance:
+\begin{equation}
+d(v_1) \le d(v_2) \le \dots \le d(v_n)
+\end{equation}
+In 2024, Haeupler et al. \cite{haeupler2024} established that any algorithm in the comparison-addition model outputting vertices in sorted order requires $\Omega(m + n \log n)$ operations. Thus, Dijkstra is optimal for distance sorting. However, SSSP only requires destination distance $d(t)$ and predecessor path $\text{Pred}[t]$. Relative ordering between independent components is irrelevant to correctness.
+
+\subsection{Architectural Anatomy of the 2025 Duan et al. Algorithm}
+Duan et al. \cite{duan2025} break the sorting barrier via four pillars:
+\begin{enumerate}
+    \item \textbf{Graph Regularization:} Substituting vertices with zero-weight cycles to enforce degree $\le 2$, with $|V'| = \mathcal{O}(m)$ and $|E'| = \mathcal{O}(m)$.
+    \item \textbf{The BMSSP Subroutine:} $\text{BMSSP}(\ell, B, S)$ takes level $\ell \in [0, \lceil (\log n)/t \rceil]$ (with $t = \lfloor \log^{2/3} n \rfloor$), boundary $B$, and frontier $S$, outputting updated boundary $B' \le B$ and completed set $U$.
+    \item \textbf{Frontier Compression via \texttt{FindPivots}:} A $k$-hop Bellman-Ford search ($k = \lfloor \log^{1/3} n \rfloor$) completes light subtrees ($< k$ nodes) without heaps. Heavy pivots ($\ge k$ nodes) are bounded by $|U|/k$, shrinking the active frontier by $1/k$.
+    \item \textbf{The Bucketing Data Structure $\mathcal{D}$:} Manages compressed pivots supporting \texttt{Insert}, \texttt{ExtractMinBuckets}, and \texttt{BatchPrepend}.
+\end{enumerate}
+
+\subsection{Road Network Topologies vs. Arbitrary Directed Graphs}
+Physical road networks are naturally degree-bounded ($3 \le \bar{d} \le 6$) and planar. Cycle regularization artificially triples memory without topological benefit. Furthermore, road networks satisfy geometric triangle inequalities, allowing coordinate-guided techniques like A* \cite{goldberg2005} and Contraction Hierarchies \cite{geisberger2008} to answer queries in microseconds.
+
+\section{Methodology \& Experimental Framework}
+
+\subsection{Research Design \& Methodological Workflow}
+Our methodology employs a four-phase structure:
+\begin{itemize}
+    \item \textbf{Phase 1 (Mathematical Overhead Analysis):} Quantification of gadget expansion factors and crossover thresholds.
+    \item \textbf{Phase 2 (Regularization Transformation Profiling):} Construction of an explicit $G \to G'$ converter to measure memory and cache inflation.
+    \item \textbf{Phase 3 (Empirical Benchmarking):} Modular Dijkstra benchmarking across synthetic transport graph topologies.
+    \item \textbf{Phase 4 (Feasibility Synthesis):} Evaluation of implementation complexity, constant factors, and operational feasibility.
+\end{itemize}
+
+\subsection{Graph Generation Suite}
+Tapiwa Chigome generates controlled synthetic graph topologies:
+\begin{enumerate}
+    \item \textbf{Grid Topologies (Urban Road Mesh):} Directed $N \times M$ planar grids simulating urban street corridors ($n \in [10^3, 10^6]$).
+    \item \textbf{Random Planar Graphs:} Delaunay triangulations with random edge removals ($3 \le d \le 6$).
+    \item \textbf{Synthetic Density Ladders:} Graphs with constant $n = 50,000$ and variable $m/n \in [1.2, 10.0]$.
+\end{enumerate}
+
+\subsection{Regularization Converter \& Overhead Profiling}
+Fabilous Lashid evaluates the cost of degree-2 cycle regularization:
+\begin{itemize}
+    \item Vertex Expansion Ratio: $|V'| / |V|$.
+    \item Edge Expansion Ratio: $|E'| / |E|$.
+    \item Pointer Indirection Overhead: Cache lines traversed during adjacent edge relaxations.
+\end{itemize}
+
+\subsection{Benchmark Implementation \& Metrics}
+Keith Mutabvuri and Mphathisi Ndlovu implement:
+\begin{itemize}
+    \item \textbf{Baselines:} Standard Binary Min-Heap and 4-ary Cache-Aligned Min-Heap Dijkstra.
+    \item \textbf{Measurement Protocol:} 30 warm-up runs, 50 measured executions per graph instance.
+    \item \textbf{Metrics:} Wall-clock runtime ($ms$), CPU cycles, heap operations, and peak memory (RSS MB).
+    \item \textbf{Validation:} Automated assertion ensuring $|d_{\text{test}}(v) - d_{\text{baseline}}(v)| < 10^{-9}$.
+\end{itemize}
+
+\subsection{Analytical Crossover Determination}
+We model the crossover point $n^*$ where:
+\begin{equation}
+c_{\text{Dijkstra}} \cdot (m + n \log_2 n) = C_{\text{Duan}} \cdot m \log_2^{2/3} n
+\end{equation}
+This mathematically establishes whether the 2025 sorting-barrier result yields practical benefits in realistic routing domains.
+
+\begin{thebibliography}{00}
+\bibitem{dijkstra1959} E. W. Dijkstra, ``A note on two problems in connexion with graphs,'' \textit{Numer. Math.}, vol. 1, no. 1, pp. 269--271, 1959.
+\bibitem{fredman1987} M. L. Fredman and R. E. Tarjan, ``Fibonacci heaps and their uses in improved network optimization algorithms,'' \textit{J. ACM}, vol. 34, no. 3, pp. 596--615, 1987.
+\bibitem{duan2025} R. Duan, J. Mao, X. Mao, X. Shu, and L. Yin, ``Breaking the sorting barrier for directed single-source shortest paths,'' \textit{arXiv preprint arXiv:2504.17033}, 2025.
+\bibitem{haeupler2024} B. Haeupler, F. Hlad\'{\i}k, V. Rozho\v{n}, R. E. Tarjan, and J. T\v{e}tek, ``Universally optimal shortest paths algorithms: Breaking the sorting barrier,'' \textit{arXiv preprint arXiv:2404.15391}, 2024.
+\bibitem{goldberg2005} A. V. Goldberg and C. Harrelson, ``Computing the shortest path: A* search meets graph theory,'' in \textit{Proc. 16th Annu. ACM-SIAM Symp. Discrete Algorithms (SODA)}, pp. 156--165, 2005.
+\bibitem{geisberger2008} R. Geisberger, P. Sanders, D. Schultes, and D. Delling, ``Contraction hierarchies: Faster and simpler hierarchical routing in road networks,'' in \textit{Proc. 7th Int. Workshop Exp. Algorithms (WEA)}, pp. 319--333, 2008.
+\end{thebibliography}
+
+\end{document}

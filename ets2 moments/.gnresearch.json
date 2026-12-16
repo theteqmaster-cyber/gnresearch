@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "name": "ETS2 Moments",
+  "category": "Inbox & Planned",
+  "subcategory": "Media & Notes",
+  "status": "planned",
+  "completion_pct": 0,
+  "summary": "New workspace folder for ETS2 Moments, initialized and awaiting user instructions.",
+  "problem": "Awaiting user requirements and scope definition.",
+  "solution": "Directory initialized under gnresearch workspace and indexed for mRead/QLinker.",
+  "stack": [],
+  "impact": "Project folder created and indexed.",
+  "key_files": [],
+  "launch_cmd": "",
+  "next_steps": ["Receive instructions from user"],
+  "tags": ["ets2", "moments"],
+  "updated_at": "2026-12-08T12:49:00+02:00"
+}
+

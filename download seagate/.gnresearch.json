@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "name": "Download Seagate + QLinker Bot",
+  "category": "Systems & Linux Ops",
+  "subcategory": "Download Manager & Conversational Bot",
+  "status": "active",
+  "completion_pct": 100,
+  "summary": "Clean PyQt6 + aria2c JSON-RPC concurrent download manager with a native QLinker conversational bot for instant link detection, multi-stream downloads, and desktop completion notifications.",
+  "problem": "Need a dedicated, clutter-free daily Linux download manager that makes pasting links, managing queues, surviving TelOne LTE single-stream throttling/Error 8 hosts, and getting notified on completion effortless.",
+  "solution": "Cleaned unrelated game scripts from the folder, upgraded aria2_backend.py (8x split at 2M min-split, async Content-Disposition & bounded-range 0-1023 probing, remembered single-stream host list, dynamic 512 GB SSD default, single-instance lock), added range_patcher.py for binary .aria2 Error-8 hole patching, and embedded a native QLinker Bot panel with natural commands, quick-action chips, optional clipboard auto-catch, and native notify-send desktop alerts.",
+  "stack": [
+    "Python 3",
+    "PyQt6",
+    "aria2c JSON-RPC",
+    "QLinker Bot",
+    "notify-send"
+  ],
+  "impact": "End-to-end verified: rescued 9.1 GB of partial multi-part archives to 100% (5/5 valid RAR volumes) on the 512 GB NVMe SSD (/home/mphatic/Downloads/Seagate), reclaimed 11 GB on covert, and prevented future Error 8 range failures automatically.",
+  "key_files": [
+    "README.md",
+    "seagate_gui.py",
+    "qlinker_bot.py",
+    "aria2_backend.py",
+    "range_patcher.py",
+    "launch_seagate.sh",
+    "links_queue.json"
+  ],
+  "launch_cmd": "./launch_seagate.sh",
+  "next_steps": [
+    "Paste links into QLinker Bot and enjoy automatic download detection and completion notifications"
+  ],
+  "tags": [
+    "seagate",
+    "qlinker",
+    "bot",
+    "aria2",
+    "downloader",
+    "pyqt6",
+    "notifications",
+    "linux",
+    "covert"
+  ],
+  "updated_at": "2026-12-08T12:23:00+02:00"
+}

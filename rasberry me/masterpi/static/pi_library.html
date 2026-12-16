@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pi Library — Master Pi</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body>
+  <div id="appRoot">
+    <div class="vault-wrap">
+      <div class="vault-head">
+        <div>
+          <h1>🍓 Pi Library <span class="nav-pill emerald" id="vaultStats" style="vertical-align:middle;margin-left:8px">0 docs • 0 MB</span></h1>
+          <p>Offline files saved directly to your Pi 4 SD card — always accessible even when Gateway is off.</p>
+        </div>
+        <div class="vault-toolbar">
+          <input class="input" id="searchBox" style="min-width:260px" placeholder="Search saved offline documents..." />
+          <a href="/qlinker" class="btn primary">+ Find in QLinker</a>
+          <button type="button" class="btn" id="btnRefresh" title="Refresh Vault">↻</button>
+        </div>
+      </div>
+
+      <div class="vault-grid" id="vaultGrid">
+        <div style="color:var(--text-secondary);padding:24px">Loading offline vault...</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/shell.js"></script>
+  <script>
+    MasterPi.init('pi-library', 'Pi Library (Offline Vault)');
+
+    function cardIcon(it) {
+      const k = it.viewable_kind || '';
+      if (k === 'pdf') return { cls: 'pdf', glyph: '📕' };
+      if (k === 'markdown' || k === 'text') return { cls: '', glyph: '📝' };
+      if (k === 'image') return { cls: '', glyph: '🖼️' };
+      return { cls: 'bin', glyph: '📦' };
+    }
+
+    async function loadVault() {
+      const q = document.getElementById('searchBox').value.trim();
+      const grid = document.getElementById('vaultGrid');
+      try {
+        const r = await fetch(`/api/pi_library/list?q=${encodeURIComponent(q)}`, { cache: 'no-store' });
+        const d = await r.json();
+        document.getElementById('vaultStats').textContent = `${d.stats.count} docs • ${d.stats.total_mb} MB`;
+
+        if (!d.items.length) {
+          grid.innerHTML = `
+            <div style="grid-column:1/-1;text-align:center;padding:56px 24px;color:var(--text-secondary);line-height:1.7">
+              <div style="font-size:2.6rem;margin-bottom:10px">🍓</div>
+              <div style="font-size:1.05rem;font-weight:700;color:#fff;margin-bottom:6px">${q ? 'No matching offline files' : 'Your Pi Library is empty'}</div>
+              <div>Search any note or PDF in <a href="/qlinker" style="color:var(--sky);text-decoration:underline">iLearn QLinker</a> and tap <b>🍓 Add to Pi Library</b> to pin it here for 100% offline reading.</div>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = d.items.map(it => {
+          const ico = cardIcon(it);
+          const vUrl = `/view?origin=pi_library&id=${encodeURIComponent(it.safe_id)}&back=/pi-library`;
+          const dlUrl = `/api/pi_library/file?id=${encodeURIComponent(it.safe_id)}&download=1`;
+          const extLbl = (it.extension || 'DOC').toUpperCase();
+          const openLbl = it.viewable_kind === 'download' ? '↗ Open Page' : '👁 Open';
+          return `
+            <article class="vault-card">
+              <a href="${vUrl}" style="display:flex;align-items:flex-start;gap:14px">
+                <div class="vault-card-icon ${ico.cls}">${ico.glyph}</div>
+                <div style="min-width:0;flex:1">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px">
+                    <span class="nav-pill ${ico.cls === 'pdf' ? 'rose' : (ico.cls === 'bin' ? 'amber' : 'emerald')}">${MasterPi.esc(extLbl)}</span>
+                    <span style="font-size:0.72rem;color:var(--text-muted);font-family:monospace">${MasterPi.fmtSize(it.size)}</span>
+                  </div>
+                  <h2 style="font-size:1rem;font-weight:700;color:#fff;line-height:1.35;word-break:break-word">${MasterPi.esc(it.title)}</h2>
+                  <div style="font-size:0.76rem;color:var(--sky);margin-top:3px">${MasterPi.esc(it.course || 'General')}</div>
+                </div>
+              </a>
+              <div class="vault-card-preview">${MasterPi.esc(it.preview || (it.viewable_kind === 'pdf' ? 'PDF document ready for full-screen offline viewing.' : `Saved ${it.saved_at || ''} • Tap Open or Download.`))}</div>
+              <div class="vault-card-foot">
+                <a href="${vUrl}" class="btn sm primary" style="flex:1">${openLbl}</a>
+                <a href="${dlUrl}" class="btn sm" download title="Download File">⬇ Download</a>
+                <button type="button" class="btn sm danger" data-del="${MasterPi.esc(it.safe_id)}" title="Remove Local Copy">🗑</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-del]').forEach(btn => {
+          btn.onclick = async () => {
+            if (!confirm('Remove this offline copy from Pi Library? (Original in iLearn is untouched.)')) return;
+            const res = await MasterPi.postJson('/api/pi_library/delete', { id: btn.dataset.del });
+            if (res.ok) {
+              MasterPi.toast('Removed local copy');
+              loadVault();
+              MasterPi.pollStatus();
+            }
+          };
+        });
+      } catch {
+        grid.innerHTML = '<div style="color:var(--rose);padding:24px">Error loading Pi Library.</div>';
+      }
+    }
+
+    let srchTmr = null;
+    document.getElementById('searchBox').oninput = () => { clearTimeout(srchTmr); srchTmr = setTimeout(loadVault, 180); };
+    document.getElementById('btnRefresh').onclick = loadVault;
+    loadVault();
+  </script>
+</body>
+</html>

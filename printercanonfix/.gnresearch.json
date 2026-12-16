@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "name": "Canon MegaTank 5B00 Reset Workspace",
+  "category": "Flagship & AI Systems",
+  "subcategory": "Hardware Reverse Engineering",
+  "status": "archived",
+  "completion_pct": 90,
+  "summary": "Linux USB reverse-engineering workspace and reference tools for resetting Canon MegaTank 5B00 ink absorber counters.",
+  "problem": "Resetting Canon MegaTank 5B00 error normally requires proprietary Windows-only ServiceTool executables.",
+  "solution": "Collected upstream pyusb EEPROM reset CLI (canon-megatank-reset), USB pcapng traces, Ghidra analysis scripts, and reference Windows ServiceTool v4906/v5103 packages.",
+  "stack": [
+    "Python",
+    "pyusb",
+    "Ghidra",
+    "USB pcapng"
+  ],
+  "impact": "Complete diagnostic & reset reference toolkit archived locally.",
+  "key_files": [
+    "canon-megatank-reset",
+    "service_tool_canon"
+  ],
+  "launch_cmd": "",
+  "next_steps": [],
+  "tags": [
+    "canon",
+    "printer",
+    "usb",
+    "hardware",
+    "5b00",
+    "eeprom"
+  ],
+  "updated_at": "2026-10-23T13:33:00+02:00"
+}

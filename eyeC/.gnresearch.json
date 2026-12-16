@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "name": "eyeC (BancABC 2026)",
+  "category": "Flagship & AI Systems",
+  "subcategory": "Banking Analytics & AI",
+  "status": "completed",
+  "completion_pct": 95,
+  "summary": "Evidence-aware banking analytics, deduplication audit, calibrated LightGBM + TreeSHAP risk scoring, and offline policy-gated staff cockpit for BancABC 2026 National Hackathon (NUST Final Top 10).",
+  "problem": "Raw 1,048,575-row bank dataset contained severe customer duplication (13.53x balance inflation), synthetic leakage artefacts, and unmasked PII.",
+  "solution": "Audited and deduplicated data into 50,000 clean customer profiles in DuckDB/Parquet, enforced PII masking at ingestion, trained calibrated LightGBM (0.9788 AUC, 6.97x lower Brier error) with TreeSHAP reason codes, and shipped a 100% offline FastAPI 4-view cockpit with Heal/Retain/Expand deterministic safety gates.",
+  "stack": [
+    "Python",
+    "DuckDB",
+    "Parquet",
+    "LightGBM",
+    "TreeSHAP",
+    "FastAPI",
+    "HTML/CSS/JS"
+  ],
+  "impact": "Selected for BancABC 2026 NUST Final Top 10 with 9/9 automated verification checks passing and full Stage 2 presentation deck & demo playbook.",
+  "key_files": [
+    "eyeC_CODEBASE_CONFIDENTIAL.md",
+    "DELIVERABLE_2_STAGE2_DEMO_PLAYBOOK.md",
+    "eyeC_BancABC_2026_Presentation.pptx"
+  ],
+  "launch_cmd": "",
+  "next_steps": [
+    "Deliver Stage 2 virtual demo presentation"
+  ],
+  "tags": [
+    "bancabc",
+    "hackathon",
+    "fintech",
+    "duckdb",
+    "lightgbm",
+    "shap",
+    "fastapi",
+    "pii"
+  ],
+  "updated_at": "2026-11-18T22:00:00+02:00"
+}

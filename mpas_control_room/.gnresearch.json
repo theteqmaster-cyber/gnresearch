@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "name": "MPAS Control Room Ecosystem Map",
+  "category": "Systems & Linux Ops",
+  "subcategory": "Infrastructure & Domains",
+  "status": "active",
+  "completion_pct": 80,
+  "summary": "Subdomain architecture and routing map for personal self-hosted services and web ecosystem.",
+  "problem": "Keep growing self-hosted apps, ports, and subdomains organized cleanly across LAN and Cloudflare tunnels.",
+  "solution": "Documented complete subdomain topology and service map in subdomain_ecosystem_map.md.",
+  "stack": [
+    "Markdown",
+    "Cloudflare",
+    "Nginx",
+    "Networking"
+  ],
+  "impact": "Single reference blueprint for personal server routing.",
+  "key_files": [
+    "subdomain_ecosystem_map.md"
+  ],
+  "launch_cmd": "",
+  "next_steps": [
+    "Expand into live status dashboard if needed"
+  ],
+  "tags": [
+    "subdomains",
+    "infrastructure",
+    "architecture",
+    "self-hosted"
+  ],
+  "updated_at": "2026-10-26T14:20:00+02:00"
+}

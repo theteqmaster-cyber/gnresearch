@@ -1,0 +1,18 @@
+version: 3.0.3
+apkFileName: _OceanofAPK.com_NarutoSenki_UltimateNinjaStorm4_mod.apk
+usesFramework:
+  ids:
+  - 1
+sdkInfo:
+  minSdkVersion: 19
+  targetSdkVersion: 31
+versionInfo:
+  versionCode: 17
+  versionName: V2 Hacked by Tiger
+resourcesInfo:
+  packageId: 127
+  keepRawValues: true
+doNotCompress:
+- arsc
+- ogg
+- png

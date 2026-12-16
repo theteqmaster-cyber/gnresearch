@@ -1,0 +1,17 @@
+# Python virtual environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Confidential Bank Data (Section 11 compliance)
+BancABC_2026/*.csv
+BancABC_2026/*.xlsx
+BancABC_2026/*.zip
+*.csv
+data/*.parquet
+data/*.csv
+
+# Local run logs
+*.log
+

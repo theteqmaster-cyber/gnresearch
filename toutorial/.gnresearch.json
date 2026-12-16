@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "name": "eyeC Technical Tutorial Decks",
+  "category": "Academic & Research",
+  "subcategory": "Team Onboarding Decks",
+  "status": "completed",
+  "completion_pct": 100,
+  "summary": "Four visual PowerPoint explainers teaching teammates eyeC data audit, chronological AI, Heal/Retain/Expand gates, and demo flow.",
+  "problem": "Ensure all hackathon teammates can confidently explain eyeC architecture and handle Q&A without stumbling.",
+  "solution": "Generated 4 focused tutorial PPTX decks breaking down deduplication, ML calibration vs recency rules, safety gates, and live demo choreography.",
+  "stack": [
+    "PPTX",
+    "Documentation",
+    "eyeC"
+  ],
+  "impact": "Complete team Q&A prep suite ready for Stage 2 virtual demo.",
+  "key_files": [
+    "01_Data_Audit_and_Deduplication_Explained.pptx",
+    "04_Live_Prototype_Demo_Playbook.pptx"
+  ],
+  "launch_cmd": "",
+  "next_steps": [],
+  "tags": [
+    "tutorial",
+    "eyec",
+    "slides",
+    "hackathon",
+    "onboarding"
+  ],
+  "updated_at": "2026-11-14T22:04:00+02:00"
+}

@@ -1,0 +1,39 @@
+[
+  {
+    "id": "zimknows",
+    "name": "ZimKnows",
+    "category": "Knowledge & Local Intelligence",
+    "status": "In Development",
+    "year": "2026",
+    "summary": "A local-context knowledge and discovery platform making trusted Zimbabwean information, learning resources, and community insights instant and accessible.",
+    "tags": ["AI", "Knowledge is Power", "Tech for All"],
+    "contributors": ["mphathisi", "siya", "vongai"],
+    "url": "",
+    "highlight": "Knowledge Flagship"
+  },
+  {
+    "id": "exornet",
+    "name": "EXORNET",
+    "category": "AI Security & Authenticity",
+    "status": "Live Prototype",
+    "year": "2026",
+    "summary": "AI-assisted product verification and anti-counterfeit protection engineered for local retail realities — empowering consumers to verify everyday goods in seconds.",
+    "tags": ["AI", "Security", "Mobile & Web"],
+    "contributors": ["mphathisi", "siya", "vongai"],
+    "url": "",
+    "highlight": "Hackathon Build"
+  },
+  {
+    "id": "mboard",
+    "name": "mBoard",
+    "category": "Infrastructure & Productivity",
+    "status": "Active Build",
+    "year": "2026",
+    "summary": "A snappy collaborative operations board built to organize ideas, coordinate innovation sprints, and turn raw concepts into shipped software.",
+    "tags": ["Networking", "Productivity", "Architecture"],
+    "contributors": ["mphathisi", "siya", "vongai"],
+    "url": "",
+    "highlight": "Internal → Public"
+  }
+]
+

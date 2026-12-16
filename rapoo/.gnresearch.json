@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "name": "Rapoo BLE Disconnect Hardware Fix",
+  "category": "Systems & Linux Ops",
+  "subcategory": "Hardware & Bluetooth",
+  "status": "completed",
+  "completion_pct": 100,
+  "summary": "Root-cause diagnosis and permanent udev rule fixing random Rapoo Bluetooth LE mouse/keyboard disconnects on Linux.",
+  "problem": "Intel 8087:0a2b USB Bluetooth controller triggered 2-second USB autosuspend causing random BLE drops and 50ms lag.",
+  "solution": "Documented sysfs diagnosis in rapoo_diagnosis.md and deployed permanent /etc/udev/rules.d/50-bluetooth-no-autosuspend.rules via fix_rapoo_disconnect.sh.",
+  "stack": [
+    "Bash",
+    "BlueZ",
+    "udev",
+    "sysfs"
+  ],
+  "impact": "Deployed live on host; eliminated BLE mouse/keyboard disconnects.",
+  "key_files": [
+    "rapoo_diagnosis.md",
+    "fix_rapoo_disconnect.sh"
+  ],
+  "launch_cmd": "",
+  "next_steps": [],
+  "tags": [
+    "bluetooth",
+    "ble",
+    "udev",
+    "rapoo",
+    "hardware",
+    "linux"
+  ],
+  "updated_at": "2026-10-25T10:16:00+02:00"
+}

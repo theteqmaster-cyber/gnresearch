@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "name": "iDevMight29K Manager",
+  "category": "Flagship & AI Systems",
+  "subcategory": "Multi-Site Static Engine & Brand Ecosystem",
+  "status": "completed",
+  "completion_pct": 100,
+  "summary": "Single-source-of-truth PHP 8.3 + pre-compiled Tailwind CSS v4 static build tower powering all 5 live interconnected iDevMight29K (MPAS) Vercel sites with the Isometric 29K Prism brand identity.",
+  "problem": "Establish a $0-hosting, ultra-snappy, Google Knowledge Graph-indexed digital trail across 5 repos (Official Hub, Official Blog, and 3 leadership portfolios) with change-once-change-everywhere maintainability.",
+  "solution": "Built a local PHP CLI + Tailwind v4 generator (data/*.json + shared partials + Markdown blog engine + RSS + unified leadership portfolio template + schema.org Organization/Blog/BlogPosting/ProfilePage/Person JSON-LD + Light Editorial with Dark Mode toggle) compiling pure static HTML (~17-22 KB gzipped per site) into all 5 GitHub/Vercel repos.",
+  "stack": [
+    "PHP 8.3 CLI",
+    "Tailwind CSS v4",
+    "Static HTML",
+    "Markdown",
+    "Schema.org JSON-LD",
+    "Vercel Edge CDN",
+    "Google Search Console"
+  ],
+  "impact": "All 5 properties live on Vercel (idevmight29k.vercel.app, idevmight29kblog.vercel.app, mphathisim.vercel.app, siyapk.vercel.app, vongaim.vercel.app), verified in Google Search Console with sitemaps submitted, paired with exported Isometric 29K Prism SVG/PNG social brand assets.",
+  "key_files": [
+    "README.md",
+    "VERCEL_AND_GOOGLE_SEO_CHECKLIST.md",
+    "build.php",
+    "preview.sh",
+    "preview-all.sh",
+    "publish.sh",
+    "assets/logo.svg",
+    "assets/brand_pack/idevmight29k-avatar-1024.png",
+    "data/ecosystem.json",
+    "data/team.json",
+    "data/focus_areas.json",
+    "data/projects.json",
+    "data/posts_index.json",
+    "templates/hub/index.php",
+    "templates/blog/index.php",
+    "templates/blog/post.php",
+    "templates/member/index.php"
+  ],
+  "launch_cmd": "./preview-all.sh",
+  "next_steps": [
+    "Add real project details/links for ZimKnows, EXORNET, and mBoard in data/projects.json and replace placeholder contact emails in data/ecosystem.json",
+    "Publish new hackathon stories and guides by dropping Markdown files in data/posts/ and running php build.php && ./publish.sh push all"
+  ],
+  "tags": [
+    "idevmight",
+    "idevmight29k",
+    "mpas",
+    "php",
+    "tailwind",
+    "vercel",
+    "seo",
+    "google-search-console",
+    "static-site",
+    "portfolio",
+    "blog",
+    "svg"
+  ],
+  "updated_at": "2026-12-09T14:36:00+02:00"
+}

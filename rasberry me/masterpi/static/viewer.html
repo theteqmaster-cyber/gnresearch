@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Document Viewer — Master Pi</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body>
+  <div id="appRoot" data-bleed="1">
+    <div class="open-workspace">
+      <div class="open-subbar">
+        <div style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">
+          <a href="/qlinker" id="btnBack" class="btn sm">← Back</a>
+          <div style="min-width:0;flex:1">
+            <h1 id="docTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Loading document...</h1>
+            <small id="docMeta">Preparing viewer...</small>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap" id="docActions">
+          <span class="nav-pill" id="docExtPill">DOC</span>
+          <a class="btn sm primary" id="btnDownload" href="#" download>⬇ Download</a>
+          <button type="button" class="btn sm emerald" id="btnPinPi" style="display:none">🍓 Add to Pi Library</button>
+          <button type="button" class="btn sm danger" id="btnRemovePi" style="display:none">🗑 Remove Copy</button>
+        </div>
+      </div>
+
+      <div id="viewerHost" class="viewer-body">
+        <div class="viewer-prose" style="color:var(--text-secondary);padding:32px 0">Loading content...</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/shell.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const origin = params.get('origin') || 'ilearn';
+    const docId = params.get('id') || '';
+    const srcParam = params.get('source') || '';
+    const backUrl = params.get('back') || (origin === 'pi_library' ? '/pi-library' : '/qlinker');
+
+    MasterPi.init(origin === 'pi_library' ? 'pi-library' : 'qlinker', 'Document Viewer');
+    document.getElementById('btnBack').href = backUrl;
+    document.getElementById('btnBack').textContent = origin === 'pi_library' ? '← Pi Library' : '← QLinker';
+
+    const host = document.getElementById('viewerHost');
+    const titleEl = document.getElementById('docTitle');
+    const metaEl = document.getElementById('docMeta');
+    const extPill = document.getElementById('docExtPill');
+    const btnDl = document.getElementById('btnDownload');
+    const btnPin = document.getElementById('btnPinPi');
+    const btnRem = document.getElementById('btnRemovePi');
+
+    let docMeta = {
+      id: docId,
+      source: srcParam || 'ilearn',
+      title: params.get('title') || 'Document',
+      course: params.get('course') || 'General',
+      extension: (params.get('ext') || '').toLowerCase(),
+      file_name: params.get('fname') || '',
+      size: Number(params.get('size') || 0),
+      viewable_kind: params.get('kind') || '',
+      in_pi_library: origin === 'pi_library',
+    };
+
+    function setUnsupportedView(dlUrl, canPin) {
+      host.className = 'viewer-body';
+      host.innerHTML = `
+        <div class="viewer-unsupported">
+          <div style="font-size:3rem;margin-bottom:14px">📦</div>
+          <h2 style="font-size:1.25rem;margin-bottom:8px;word-break:break-word">${MasterPi.esc(docMeta.title)}</h2>
+          <p style="color:var(--text-secondary);font-size:0.88rem;line-height:1.6;margin-bottom:22px">
+            <b>.${MasterPi.esc((docMeta.extension || 'file').toUpperCase())}</b> files cannot be previewed inline in the browser.<br/>
+            Download it directly to open in your preferred app${canPin ? ', or save an offline copy to Pi Library.' : '.'}
+          </p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <a class="btn indigo" href="${MasterPi.esc(dlUrl)}" download>⬇ Download File (${MasterPi.fmtSize(docMeta.size)})</a>
+            ${canPin ? `<button type="button" class="btn emerald" id="btnPinCenter">🍓 Add to Pi Library</button>` : ''}
+          </div>
+        </div>
+      `;
+      const pc = document.getElementById('btnPinCenter');
+      if (pc) pc.onclick = () => pinToPiLibrary(pc);
+    }
+
+    async function pinToPiLibrary(triggerBtn) {
+      const btns = [btnPin, triggerBtn].filter(Boolean);
+      btns.forEach(b => { b.disabled = true; b.textContent = 'Saving to Pi...'; });
+      try {
+        const res = await MasterPi.postJson('/api/pi_library/import_from_gateway', docMeta);
+        if (res.ok) {
+          docMeta.in_pi_library = true;
+          btns.forEach(b => { b.textContent = '✓ Saved in Pi Library'; b.disabled = true; });
+          MasterPi.toast('Saved offline copy to Pi Library!');
+          MasterPi.pollStatus();
+        } else {
+          btns.forEach(b => { b.disabled = false; b.textContent = '🍓 Add to Pi Library'; });
+          MasterPi.toast(res.error || 'Could not save to Pi Library');
+        }
+      } catch {
+        btns.forEach(b => { b.disabled = false; b.textContent = '🍓 Add to Pi Library'; });
+        MasterPi.toast('Gateway unreachable while saving');
+      }
+    }
+
+    btnPin.onclick = () => pinToPiLibrary(null);
+
+    btnRem.onclick = async () => {
+      if (!confirm('Remove this offline copy from Pi Library? (Original in iLearn is untouched.)')) return;
+      const res = await MasterPi.postJson('/api/pi_library/delete', { id: docId });
+      if (res.ok) {
+        MasterPi.toast('Removed from Pi Library');
+        window.location.href = '/pi-library';
+      } else {
+        MasterPi.toast(res.error || 'Delete failed');
+      }
+    };
+
+    async function loadViewer() {
+      if (!docId) {
+        host.innerHTML = '<div class="viewer-unsupported"><h2>No Document Selected</h2><p style="color:var(--text-secondary);margin-top:8px">Open any file from iLearn QLinker or Pi Library.</p></div>';
+        return;
+      }
+
+      if (origin === 'pi_library') {
+        try {
+          const r = await fetch(`/api/pi_library/item?id=${encodeURIComponent(docId)}`);
+          const d = await r.json();
+          if (!d.ok) {
+            host.innerHTML = `<div class="viewer-unsupported"><h2>Unavailable</h2><p style="color:var(--rose);margin-top:8px">${MasterPi.esc(d.error || 'Not found')}</p></div>`;
+            return;
+          }
+          docMeta = { ...docMeta, ...d.item, in_pi_library: true };
+          titleEl.textContent = docMeta.title;
+          document.title = `${docMeta.title} — Pi Library`;
+          metaEl.textContent = `${docMeta.course} • Offline Pi Library • ${MasterPi.fmtSize(docMeta.size)} • Saved ${docMeta.saved_at || ''}`;
+          extPill.textContent = (docMeta.extension || 'DOC').toUpperCase();
+          extPill.className = 'nav-pill emerald';
+          btnDl.href = d.download_url || `/api/pi_library/file?id=${encodeURIComponent(docMeta.safe_id || docId)}&download=1`;
+          btnRem.style.display = 'inline-flex';
+
+          const kind = docMeta.viewable_kind || (d.content !== undefined ? 'markdown' : 'download');
+          if (d.content !== undefined) {
+            if (kind === 'markdown') {
+              host.className = 'viewer-body';
+              host.innerHTML = `<article class="viewer-prose md-body">${MasterPi.renderMd(d.content)}</article>`;
+            } else {
+              host.className = 'viewer-body';
+              host.innerHTML = `<pre class="viewer-code">${MasterPi.esc(d.content)}</pre>`;
+            }
+          } else if (kind === 'pdf') {
+            host.className = 'viewer-pdf-wrap';
+            host.innerHTML = `<iframe src="${MasterPi.esc(d.file_url)}" title="${MasterPi.esc(docMeta.title)}"></iframe>`;
+          } else if (kind === 'image') {
+            host.className = 'viewer-body';
+            host.innerHTML = `<div style="text-align:center"><img src="${MasterPi.esc(d.file_url)}" alt="${MasterPi.esc(docMeta.title)}" style="max-width:100%;max-height:80vh;border-radius:12px;border:1px solid var(--border-glass)" /></div>`;
+          } else {
+            setUnsupportedView(btnDl.href, false);
+          }
+        } catch {
+          host.innerHTML = '<div class="viewer-unsupported"><h2>Error Loading Offline File</h2></div>';
+        }
+        return;
+      }
+
+      // Origin: iLearn Gateway
+      try {
+        const mr = await fetch(`/api/ilearn/meta?id=${encodeURIComponent(docId)}&source=${encodeURIComponent(srcParam)}`);
+        const md = await mr.json();
+        if (md.ok && md.item) docMeta = { ...docMeta, ...md.item };
+      } catch {}
+
+      const dlUrl = `/api/ilearn/download?id=${encodeURIComponent(docId)}&source=${encodeURIComponent(docMeta.source || '')}`;
+      const streamUrl = `/api/ilearn/stream?id=${encodeURIComponent(docId)}&source=${encodeURIComponent(docMeta.source || '')}`;
+
+      titleEl.textContent = docMeta.title || 'iLearn Document';
+      document.title = `${docMeta.title || 'Document'} — Master Pi`;
+      metaEl.textContent = `${docMeta.course || 'General'} • iLearn Gateway (Read-Only) • ${MasterPi.fmtSize(docMeta.size)}`;
+      extPill.textContent = (docMeta.extension || 'DOC').toUpperCase();
+      extPill.className = 'nav-pill cyan';
+      btnDl.href = dlUrl;
+
+      btnPin.style.display = 'inline-flex';
+      if (docMeta.in_pi_library) {
+        btnPin.textContent = '✓ In Pi Library';
+        btnPin.disabled = true;
+      }
+
+      const kind = docMeta.viewable_kind || (docMeta.extension === 'pdf' ? 'pdf' : (docMeta.is_text ? 'markdown' : 'download'));
+
+      if (kind === 'markdown' || kind === 'text') {
+        try {
+          const nr = await fetch(`/api/ilearn/note?id=${encodeURIComponent(docId)}&source=${encodeURIComponent(docMeta.source || '')}`);
+          const nd = await nr.json();
+          if (nd.ok || nd.success) {
+            host.className = 'viewer-body';
+            if (kind === 'markdown') {
+              host.innerHTML = `<article class="viewer-prose md-body">${MasterPi.renderMd(nd.content || '')}</article>`;
+            } else {
+              host.innerHTML = `<pre class="viewer-code">${MasterPi.esc(nd.content || '')}</pre>`;
+            }
+          } else {
+            setUnsupportedView(dlUrl, !docMeta.in_pi_library);
+          }
+        } catch {
+          host.innerHTML = '<div class="viewer-unsupported"><h2>Gateway Unreachable</h2><p style="color:var(--amber);margin-top:8px">Could not fetch this iLearn document right now.</p></div>';
+        }
+      } else if (kind === 'pdf') {
+        host.className = 'viewer-pdf-wrap';
+        host.innerHTML = `<iframe src="${MasterPi.esc(streamUrl)}" title="${MasterPi.esc(docMeta.title)}"></iframe>`;
+      } else if (kind === 'image') {
+        host.className = 'viewer-body';
+        host.innerHTML = `<div style="text-align:center"><img src="${MasterPi.esc(streamUrl)}" alt="${MasterPi.esc(docMeta.title)}" style="max-width:100%;max-height:80vh;border-radius:12px;border:1px solid var(--border-glass)" /></div>`;
+      } else {
+        setUnsupportedView(dlUrl, !docMeta.in_pi_library);
+      }
+    }
+
+    loadViewer();
+  </script>
+</body>
+</html>
+

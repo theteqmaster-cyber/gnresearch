@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "name": "Bathroom System State",
+  "category": "Flagship & AI Systems",
+  "subcategory": "ESP32 Smart Home & IoT",
+  "status": "active",
+  "completion_pct": 55,
+  "summary": "Minimal 7-wire, 1-light Auto-ON ESP32 Wi-Fi Access Point smart bathroom lighting system powered by a 5V USB charger with a parallel 220-ohm breadboard resistor bank and single red Wi-Fi status LED.",
+  "problem": "Needed a minimal, rock-solid first smart bathroom light that powers on automatically when the wall socket switches on and turns off/on from a phone over ESP32's own Wi-Fi hotspot without needing a router, battery, or physical button.",
+  "solution": "Simplified the wiring architecture to 7 wires using Relay Channel 1 (D26, Active-LOW Auto-ON at boot), parallel 220-ohm resistors on the breadboard's right-half rails (cols 31-60), a single red status LED on D25, and ESP32 built-in 2.4 GHz Wi-Fi AP broadcasting SmartBathroom (192.168.4.1).",
+  "stack": ["ESP32", "MicroPython", "HTML5", "SVG", "JavaScript"],
+  "impact": "Simplified interactive wiring visualizer to the exact 7-wire 1-light Auto-ON build with live plug-in simulation and parallel resistor calculator; ready to flash ESP32 once reconnected on USB.",
+  "key_files": [
+    "wiring_visualizer.html"
+  ],
+  "launch_cmd": "xdg-open \"wiring_visualizer.html\"",
+  "next_steps": [
+    "Reconnect ESP32 to laptop USB (/dev/ttyUSB0)",
+    "Install lightweight esptool + mpremote (~3 MB total) and flash MicroPython + Auto-ON SmartBathroom Wi-Fi AP firmware",
+    "Test Auto-ON at boot and OFF/ON toggle from phone at http://192.168.4.1"
+  ],
+  "tags": ["bathroom", "smart-home", "esp32", "iot", "relay", "wifi-ap", "auto-on", "wiring", "5v"],
+  "updated_at": "2026-12-14T16:58:00+02:00"
+}

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cannai's mRead — Master Pi</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body>
+  <div id="appRoot" data-bleed="1">
+    <div class="mread-frame">
+      <!-- Collapsible Persistent Cross-Device Chat History Drawer -->
+      <aside class="history-drawer hidden" id="histDrawer">
+        <div class="history-head">
+          <div>
+            <b style="font-size:0.88rem">Chat History</b>
+            <div style="font-size:0.7rem;color:var(--text-muted)" id="histSyncNote">Synced across all devices</div>
+          </div>
+          <button type="button" class="btn xs indigo" id="btnNewChat">+ New</button>
+        </div>
+        <div class="history-list" id="histList">
+          <div style="color:var(--text-muted);font-size:0.8rem;padding:12px">Loading history...</div>
+        </div>
+      </aside>
+
+      <!-- Open, Box-Free Main Chat Canvas -->
+      <div class="open-workspace">
+        <div class="open-subbar">
+          <div style="display:flex;align-items:center;gap:12px;min-width:0">
+            <button type="button" class="btn sm" id="btnToggleHist" title="Toggle Persistent Chat History">☰ History</button>
+            <div style="min-width:0">
+              <h1>Cannai's mRead</h1>
+              <small id="sessionSub">Grounded study assistant • Persistent cross-device history</small>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <select id="mreadScope" class="select" style="padding:7px 11px;font-size:0.81rem;max-width:360px">
+              <option value="__ALL__">All Indexed Courses</option>
+            </select>
+            <button type="button" class="btn sm primary" id="btnNewChatTop">+ New Chat</button>
+          </div>
+        </div>
+
+        <div class="open-stream" id="mreadScroll">
+          <div class="open-stream-inner" id="mreadChat"></div>
+        </div>
+
+        <div class="open-composer-wrap">
+          <form class="open-composer" id="mreadForm">
+            <input id="mreadInput" autocomplete="off" placeholder="Ask Cannai's mRead anything from your indexed iLearn courses..." />
+            <button type="submit" class="btn indigo" id="btnAsk">Ask Cannai</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/shell.js"></script>
+  <script>
+    let activeSessionId = '';
+    let sessionsList = [];
+    let mreadHistory = [];
+    let coursesLoaded = false;
+    let sessionsLoaded = false;
+    let isAsking = false;
+
+    // Initialize shared shell FIRST before binding DOM references
+    MasterPi.init('mread', "Cannai's mRead", d => {
+      if (d.gateway && d.gateway.online) {
+        if (!coursesLoaded) loadCourses();
+        if (!sessionsLoaded) loadSessions(false);
+      }
+    });
+
+    const chatBox = document.getElementById('mreadChat');
+    const scrollBox = document.getElementById('mreadScroll');
+    const inputEl = document.getElementById('mreadInput');
+    const scopeEl = document.getElementById('mreadScope');
+    const histDrawer = document.getElementById('histDrawer');
+    const histList = document.getElementById('histList');
+    const btnToggleHist = document.getElementById('btnToggleHist');
+    const btnAsk = document.getElementById('btnAsk');
+
+    function renderWelcome() {
+      chatBox.innerHTML = `
+        <div class="chat-msg bot">
+          <div class="chat-role-lbl"><span>🧠 Cannai's mRead</span><span style="color:var(--text-muted);font-weight:500">• Grounded in iLearn</span></div>
+          <div class="chat-bubble">
+            Ask anything from your indexed courses. Every conversation is automatically saved and synced across your laptop, phone, and Master Pi — click <b>☰ History</b> anytime to continue any past session.
+          </div>
+        </div>
+      `;
+    }
+
+    function appendTurn(role, content, citations = [], model = '') {
+      const wrap = document.createElement('div');
+      wrap.className = 'chat-msg ' + (role === 'user' ? 'user' : 'bot');
+      if (role === 'user') {
+        wrap.innerHTML = `<div class="chat-bubble">${MasterPi.esc(content)}</div>`;
+      } else {
+        const cites = (citations || []).slice(0, 6).map(c => {
+          const title = (typeof c === 'object' && c) ? (c.title || c.doc_id || 'Source') : String(c);
+          if (typeof c === 'object' && c && c.doc_id) {
+            const href = `/view?origin=ilearn&id=${encodeURIComponent(c.doc_id)}&source=${encodeURIComponent(c.source || '')}&title=${encodeURIComponent(title)}&back=/mread`;
+            return `<a class="cite-pill" href="${href}" title="Open source in Document Viewer">📄 ${MasterPi.esc(title)}</a>`;
+          }
+          return `<span class="cite-pill">📄 ${MasterPi.esc(title)}</span>`;
+        }).join('');
+        wrap.innerHTML = `
+          <div class="chat-role-lbl"><span>🧠 Cannai's mRead</span>${model ? `<span style="color:var(--text-muted);font-weight:500">• ${MasterPi.esc(model)}</span>` : ''}</div>
+          <div class="chat-bubble">
+            <div class="md-body">${MasterPi.renderMd(content)}</div>
+            ${cites ? `<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:4px">${cites}</div>` : ''}
+          </div>
+        `;
+      }
+      chatBox.appendChild(wrap);
+      scrollBox.scrollTop = scrollBox.scrollHeight;
+      return wrap;
+    }
+
+    function renderSessions() {
+      btnToggleHist.textContent = sessionsList.length ? `☰ History (${sessionsList.length})` : '☰ History';
+      if (!sessionsList.length) {
+        histList.innerHTML = '<div style="color:var(--text-muted);font-size:0.8rem;padding:12px">No saved sessions yet. Ask a question to start your first persistent study thread.</div>';
+        return;
+      }
+      histList.innerHTML = sessionsList.map(s => {
+        const dt = (s.updated_at || s.created_at || '').slice(0, 16).replace('T', ' ');
+        const cnt = s.message_count != null ? `${s.message_count} msgs` : '';
+        return `
+          <div class="hist-item ${s.id === activeSessionId ? 'active' : ''}" data-sid="${MasterPi.esc(s.id)}">
+            <div style="min-width:0;flex:1">
+              <div class="hist-title">${MasterPi.esc(s.title || 'Study Session')}</div>
+              <div class="hist-meta">${MasterPi.esc(s.course_label || 'All Courses')}${cnt ? ' • ' + cnt : ''}${dt ? ' • ' + dt : ''}</div>
+            </div>
+            <button type="button" class="hist-del" data-del="${MasterPi.esc(s.id)}" title="Delete chat">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      histList.querySelectorAll('[data-sid]').forEach(el => {
+        el.onclick = e => {
+          if (e.target.dataset.del) return;
+          openSession(el.dataset.sid);
+          if (window.innerWidth <= 820) histDrawer.classList.add('hidden');
+        };
+      });
+      histList.querySelectorAll('[data-del]').forEach(btn => {
+        btn.onclick = async e => {
+          e.stopPropagation();
+          const sid = btn.dataset.del;
+          if (!confirm('Delete this saved mRead conversation across all devices?')) return;
+          const d = await MasterPi.postJson('/api/mread/delete_session', { id: sid });
+          if (d.ok) {
+            sessionsList = d.sessions || [];
+            if (activeSessionId === sid) startFreshView();
+            renderSessions();
+            MasterPi.toast('Conversation deleted');
+          }
+        };
+      });
+    }
+
+    function startFreshView() {
+      activeSessionId = '';
+      mreadHistory = [];
+      document.getElementById('sessionSub').textContent = 'New study session • Synced across all devices';
+      renderWelcome();
+      renderSessions();
+      inputEl.focus();
+    }
+
+    async function loadCourses() {
+      if (coursesLoaded) return;
+      try {
+        const r = await fetch('/api/mread/courses', { cache: 'no-store' });
+        const d = await r.json();
+        if (!d.ok || !Array.isArray(d.courses)) return;
+        coursesLoaded = true;
+        const prevVal = scopeEl.value;
+        scopeEl.innerHTML = `<option value="__ALL__">All Indexed Courses (${d.total_docs || 0} docs)</option>` +
+          d.courses.map(c => {
+            const name = c.label || c.course || c.slug || 'Course';
+            return `<option value="${MasterPi.esc(c.slug)}">${MasterPi.esc(name)} (${c.doc_count})</option>`;
+          }).join('');
+        if (prevVal && Array.from(scopeEl.options).some(o => o.value === prevVal)) {
+          scopeEl.value = prevVal;
+        }
+      } catch {}
+    }
+
+    async function loadSessions(autoOpenLatest = false) {
+      try {
+        const r = await fetch('/api/mread/sessions', { cache: 'no-store' });
+        const d = await r.json();
+        if (!d.ok) {
+          if (!chatBox.children.length) renderWelcome();
+          return;
+        }
+        sessionsLoaded = true;
+        sessionsList = d.sessions || [];
+        document.getElementById('histSyncNote').textContent = d.offline_cache
+          ? 'Offline cached copy on Pi'
+          : `${sessionsList.length} synced threads`;
+        renderSessions();
+        if (autoOpenLatest && !activeSessionId && sessionsList.length > 0) {
+          await openSession(sessionsList[0].id);
+        } else if (!activeSessionId && !chatBox.children.length) {
+          renderWelcome();
+        }
+      } catch {
+        if (!chatBox.children.length) renderWelcome();
+      }
+    }
+
+    async function openSession(sid) {
+      activeSessionId = sid;
+      renderSessions();
+      chatBox.innerHTML = '<div style="color:var(--text-secondary);padding:16px">Loading conversation...</div>';
+      try {
+        const r = await fetch(`/api/mread/session?id=${encodeURIComponent(sid)}`, { cache: 'no-store' });
+        const d = await r.json();
+        if (!d.ok) {
+          renderWelcome();
+          return MasterPi.toast(d.error || 'Could not load session');
+        }
+        const sess = d.session || {};
+        document.getElementById('sessionSub').textContent = `${sess.title || 'Session'} • ${sess.course_label || 'All Courses'}${d.offline_cache ? ' (Offline Cache)' : ''}`;
+        if (sess.course_filter && Array.from(scopeEl.options).some(o => o.value === sess.course_filter)) {
+          scopeEl.value = sess.course_filter;
+        }
+        chatBox.innerHTML = '';
+        mreadHistory = [];
+        const msgs = d.messages || [];
+        if (!msgs.length) {
+          renderWelcome();
+        } else {
+          msgs.forEach(m => {
+            mreadHistory.push({ role: m.role, content: m.content });
+            appendTurn(m.role, m.content, m.citations || [], m.model || '');
+          });
+        }
+      } catch {
+        renderWelcome();
+      }
+    }
+
+    async function ask(promptText) {
+      const prompt = promptText.trim();
+      if (!prompt || isAsking) return;
+      isAsking = true;
+      if (!mreadHistory.length && !activeSessionId) chatBox.innerHTML = '';
+
+      appendTurn('user', prompt);
+      const pending = document.createElement('div');
+      pending.className = 'chat-msg bot';
+      pending.innerHTML = `
+        <div class="chat-role-lbl"><span>🧠 Cannai's mRead</span></div>
+        <div class="chat-bubble" style="color:var(--text-secondary)">Searching your indexed notes &amp; reasoning...</div>
+      `;
+      chatBox.appendChild(pending);
+      scrollBox.scrollTop = scrollBox.scrollHeight;
+
+      btnAsk.disabled = true;
+      btnAsk.textContent = 'Thinking...';
+      try {
+        const d = await MasterPi.postJson('/api/mread/ask', {
+          prompt,
+          course_filter: scopeEl.value,
+          session_id: activeSessionId,
+          history: mreadHistory.slice(-6),
+        });
+        pending.remove();
+        if (d.ok) {
+          if (d.session_id) activeSessionId = d.session_id;
+          if (Array.isArray(d.sessions)) sessionsList = d.sessions;
+          mreadHistory.push({ role: 'user', content: prompt }, { role: 'assistant', content: d.answer });
+          appendTurn('assistant', d.answer, d.citations || [], d.model || '');
+          if (d.session) {
+            document.getElementById('sessionSub').textContent = `${d.session.title} • ${d.course_label || 'All Courses'}`;
+          }
+          renderSessions();
+        } else {
+          appendTurn('assistant', `⚠️ ${d.error || "Gateway or Cannai's mRead unavailable right now."}`);
+        }
+      } catch {
+        pending.remove();
+        appendTurn('assistant', "⚠️ Could not connect to Gateway Cannai's mRead.");
+      } finally {
+        isAsking = false;
+        btnAsk.disabled = false;
+        btnAsk.textContent = 'Ask Cannai';
+        inputEl.focus();
+      }
+    }
+
+    btnToggleHist.onclick = () => histDrawer.classList.toggle('hidden');
+    document.getElementById('btnNewChat').onclick = startFreshView;
+    document.getElementById('btnNewChatTop').onclick = startFreshView;
+    document.getElementById('mreadForm').onsubmit = e => {
+      e.preventDefault();
+      const v = inputEl.value;
+      if (!v.trim() || isAsking) return;
+      inputEl.value = '';
+      ask(v);
+    };
+
+    const initQ = new URLSearchParams(window.location.search).get('q');
+    loadCourses().then(() => {
+      if (initQ) {
+        loadSessions(false);
+        ask(initQ);
+      } else {
+        loadSessions(true);
+      }
+    });
+  </script>
+</body>
+</html>

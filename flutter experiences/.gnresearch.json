@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "name": "Flutter Experiences",
+  "category": "Academic & Research",
+  "subcategory": "Flutter Mobile Development Learning Lab",
+  "status": "active",
+  "completion_pct": 100,
+  "summary": "Headache-free Flutter 3.44 and Android Studio learning workspace with 3 clean starter lab folders, KVM-accelerated Android 14 emulator (Flutter_Pixel_7), pre-warmed Gradle cache, and one-line debug helper scripts.",
+  "problem": "Setting up Android Studio, Flutter SDK paths, Android Emulator AVDs, and debug CLI workflows often blocks beginners before writing their first widget.",
+  "solution": "Configured ANDROID_HOME and SDK/Studio CLI tools in ~/.bashrc, installed Android 14 (API 34) x86_64 emulator image and created KVM-accelerated Flutter_Pixel_7 AVD, scaffolded 3 stock starter Flutter projects (lab_01_basics, lab_02_layouts, lab_03_navigation) with tuned 2GB Gradle RAM limits, pre-warmed Gradle via a verified debug APK build, and added helper scripts plus README cheat sheet.",
+  "stack": ["Flutter 3.44", "Dart 3.12", "Android Studio", "Android SDK 36", "Android 14 AVD (KVM)", "Bash"],
+  "impact": "flutter doctor passes 100% with zero issues, KVM v12 acceleration and Flutter_Pixel_7 AVD are verified usable, all 3 starter labs pass flutter analyze, and lab_01_basics compiled a verified Android debug APK.",
+  "key_files": ["README.md", "setup-emulator.sh", "start-emulator.sh", "debug-run.sh", "new-lab.sh", "open-studio.sh"],
+  "launch_cmd": "./debug-run.sh lab_01_basics",
+  "next_steps": ["Install Flutter plugin in Android Studio Marketplace (if not yet added)", "Start learning and coding in lab_01_basics/lib/main.dart"],
+  "tags": ["flutter", "dart", "android-studio", "emulator", "kvm", "mobile-dev", "learning"],
+  "updated_at": "2026-12-07T11:52:00+02:00"
+}

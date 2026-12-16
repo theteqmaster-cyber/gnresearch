@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Okum Music Hub — Master Pi</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+
+<body>
+  <div id="appRoot" data-bleed="1">
+    <div class="mspot-shell">
+      <!-- Top Slim Search & Output Strip -->
+      <div class="mspot-topbar">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:1.05rem;font-weight:800;letter-spacing:-0.02em">🎵 Okum Music</span>
+          <span class="nav-pill emerald" id="outPill">via BT3401</span>
+          <span class="nav-pill cyan" id="engineStatePill">mpv • Ready</span>
+        </div>
+
+        <div class="mspot-search-wrap">
+          <span class="mspot-search-ico">🔍</span>
+          <input id="searchBox" autocomplete="off" placeholder="Search 4,800+ songs by title, artist, album..." />
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px">
+          <button type="button" class="btn sm primary" id="btnPlayAll" style="display:none">▶ Play Results</button>
+          <button type="button" class="btn sm" id="btnSync" title="Refresh mSpot Catalog">↻ Sync</button>
+        </div>
+      </div>
+
+      <!-- 3-Column Open Workspace: Library | Now Playing Hero | Up Next & Recent -->
+      <div class="mspot-main">
+        <!-- LEFT: Music Library -->
+        <aside class="mspot-lib">
+          <div class="mspot-lib-head">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <span
+                style="font-size:0.75rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-secondary)"
+                id="libHeading">MUSIC LIBRARY (0)</span>
+              <span class="nav-pill indigo" id="libStateBadge">Ready</span>
+            </div>
+            <div class="mspot-tabs">
+              <button type="button" class="mspot-tab active" data-flt="all">All <span id="cntAll"></span></button>
+              <button type="button" class="mspot-tab" data-flt="favorites">♥ Favs <span id="cntFav"></span></button>
+              <button type="button" class="mspot-tab" data-flt="most_played">🔥 Top <span id="cntTop"></span></button>
+              <button type="button" class="mspot-tab" data-flt="recent">🕒 Recent</button>
+            </div>
+          </div>
+
+          <div class="mspot-list" id="trackList">
+            <div style="color:var(--text-secondary);text-align:center;padding:28px;font-size:0.84rem">Loading mSpot
+              tracks...</div>
+          </div>
+
+          <div class="mspot-pager">
+            <button type="button" class="btn xs" id="btnPrevPage">◀ Prev</button>
+            <span id="pageInfo">Page 1</span>
+            <button type="button" class="btn xs" id="btnNextPage">Next ▶</button>
+          </div>
+        </aside>
+
+        <!-- CENTER: Open Now Playing Hero Stage -->
+        <section class="mspot-hero">
+          <div class="mspot-hero-top">
+            <span class="nav-pill cyan" id="heroSourcePill">OKUM • MPV IPC</span>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button type="button" class="btn sm" id="btnHeroQueue">+ Queue</button>
+              <button type="button" class="btn sm" id="btnHeroFav">♡ Favorite</button>
+            </div>
+          </div>
+
+          <img id="heroArt" class="mspot-cover" alt="Album Cover"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='18' fill='url(%23g)'/%3E%3Ctext x='60' y='74' font-size='48' text-anchor='middle' fill='%23fff'%3E%E2%99%AB%3C/text%3E%3C/svg%3E" />
+
+          <h1 class="mspot-hero-title" id="trTitle">Nothing Playing</h1>
+          <div class="mspot-hero-artist" id="trArtist">Pick any song from the library to stream via BT3401</div>
+
+          <div class="mspot-hero-pills">
+            <span class="nav-pill amber" id="trPlaysPill" style="display:none">🔥 0 plays</span>
+            <span class="nav-pill" id="lblState" style="display:none"></span>
+          </div>
+
+          <div class="mspot-sinks-row" id="sinkChips"></div>
+        </section>
+
+        <!-- RIGHT: Up Next & Recent -->
+        <aside class="mspot-queue">
+          <div class="mspot-q-tabs">
+            <button type="button" class="btn sm chip-on" id="tabUpNext">⏭ Up Next</button>
+            <button type="button" class="btn sm" id="tabRecent">🕒 Recent</button>
+          </div>
+          <div id="queuePane"
+            style="flex:1;min-height:0;overflow-y:auto;padding:4px 10px 12px;display:flex;flex-direction:column;gap:4px">
+            <div style="color:var(--text-muted);text-align:center;padding:24px;font-size:0.82rem">Queue ready</div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- PINNED FULL-WIDTH BOTTOM TRANSPORT BAR -->
+      <footer class="mspot-dock">
+        <div class="dock-left">
+          <img id="dockArt" class="dock-art" alt=""
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' rx='12' fill='%231e293b'/%3E%3Ctext x='40' y='50' font-size='28' text-anchor='middle' fill='%2394a3b8'%3E%E2%99%AB%3C/text%3E%3C/svg%3E" />
+          <div style="min-width:0;flex:1">
+            <div id="dockTitle"
+              style="font-size:0.86rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Not
+              Playing</div>
+            <div id="dockArtist"
+              style="font-size:0.74rem;color:var(--sky);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px">
+              BT3401 Ready</div>
+          </div>
+          <button type="button" class="ms-mini-btn" id="btnDockFav" title="Toggle Favorite">♡</button>
+        </div>
+
+        <div class="dock-center">
+          <div class="dock-btns">
+            <button type="button" class="dock-btn" id="btnShuffle" title="Cosmic Shuffle">🔀</button>
+            <button type="button" class="dock-btn" id="btnPrev" title="Previous / Restart >3s">⏮</button>
+            <button type="button" class="dock-play" id="btnPlay" title="Play / Pause">▶</button>
+            <button type="button" class="dock-btn" id="btnNext" title="Next Track">⏭</button>
+            <button type="button" class="dock-btn" id="btnLoop" title="Loop Mode">🔁</button>
+          </div>
+          <div class="dock-progress">
+            <span class="dock-time" id="lblCur" style="text-align:right">0:00</span>
+            <input type="range" class="dock-scrub" id="scrub" min="0" max="100" step="0.5" value="0" />
+            <span class="dock-time" id="lblDur">0:00</span>
+          </div>
+        </div>
+
+        <div class="dock-right">
+          <span style="font-size:0.85rem;color:var(--text-secondary)">🔊</span>
+          <input type="range" class="dock-vol" id="volSlider" min="0" max="100" value="80" />
+          <span id="volPct" style="font-family:monospace;font-size:0.76rem;min-width:34px">80%</span>
+          <button type="button" class="btn xs danger" id="btnStop" title="Stop Playback">⏹</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="/assets/shell.js"></script>
+  <script>
+    const PAGE_SIZE = 50;
+    let activeFilter = 'all';
+    let currentPage = 0;
+    let totalTracks = 0;
+    let currentTrackId = null;
+    let lastArtTrackId = '';
+    let visibleIds = [];
+    let tracksLoadedOnce = false;
+    let rightTab = 'upnext';
+    let lastMusicObj = null;
+
+    // Resilient true-progress interpolation anchored to real mpv decoder time-pos
+    let anchorPos = 0, anchorDur = 0, anchorWall = 0;
+    let isPlaying = false, isBuffering = false, userScrubbing = false, seekLockUntil = 0;
+
+    let scrub, lblCur, lblDur;
+
+    function artUrl(id) {
+      return `/api/music/art?id=${encodeURIComponent(id)}`;
+    }
+
+    function renderProgress() {
+      if (userScrubbing || !scrub) return;
+      let cur = anchorPos;
+      if (isPlaying && !isBuffering && anchorDur > 0) {
+        cur = Math.min(anchorDur, anchorPos + (performance.now() - anchorWall) / 1000.0);
+      }
+      scrub.max = Math.max(1, anchorDur || 1);
+      scrub.value = Math.min(cur, scrub.max);
+      lblCur.textContent = MasterPi.fmtTime(cur);
+      lblDur.textContent = MasterPi.fmtTime(anchorDur);
+    }
+    setInterval(renderProgress, 250);
+
+    function bindScrubber() {
+      scrub = document.getElementById('scrub');
+      lblCur = document.getElementById('lblCur');
+      lblDur = document.getElementById('lblDur');
+      scrub.oninput = () => {
+        userScrubbing = true;
+        lblCur.textContent = MasterPi.fmtTime(Number(scrub.value));
+      };
+      scrub.onchange = async () => {
+        const target = Number(scrub.value);
+        anchorPos = target;
+        anchorWall = performance.now();
+        seekLockUntil = performance.now() + 1000;
+        userScrubbing = false;
+        renderProgress();
+        await MasterPi.postJson('/api/music/seek', { seconds: target });
+        setTimeout(() => MasterPi.pollStatus(), 350);
+      };
+    }
+
+    async function playTrack(id, queueOverride = null) {
+      MasterPi.toast('Streaming via mpv...');
+      await MasterPi.postJson('/api/music/play', { id, queue_ids: queueOverride || visibleIds });
+      MasterPi.pollStatus();
+    }
+
+    async function queueTrack(id) {
+      const res = await MasterPi.postJson('/api/music/up_next', { id });
+      if (res.ok) {
+        MasterPi.toast(`Added to Up Next (#${res.up_next_count})`);
+        MasterPi.pollStatus();
+      }
+    }
+
+    async function toggleFav(id = null) {
+      const d = await MasterPi.postJson('/api/music/favorite', id ? { id } : {});
+      if (d.ok) {
+        MasterPi.toast(d.is_favorite ? '♥ Saved to Favorites' : 'Removed from Favorites');
+        MasterPi.pollStatus();
+        loadTracks();
+      }
+    }
+
+    async function loadTracks() {
+      const q = document.getElementById('searchBox').value.trim();
+      document.getElementById('btnPlayAll').style.display = q ? 'inline-flex' : 'none';
+      const box = document.getElementById('trackList');
+      const offset = currentPage * PAGE_SIZE;
+
+      try {
+        const r = await fetch(`/api/music/tracks?q=${encodeURIComponent(q)}&filter=${activeFilter}&limit=${PAGE_SIZE}&offset=${offset}`);
+        const d = await r.json();
+        if (!d.ok) {
+          box.innerHTML = `<div style="color:var(--amber);text-align:center;padding:24px">⚠️ ${MasterPi.esc(d.error || 'Gateway music unavailable')}</div>`;
+          visibleIds = [];
+          return;
+        }
+        totalTracks = d.total || 0;
+        const c = d.counts || {};
+        document.getElementById('libHeading').textContent = `MUSIC LIBRARY (${(c.all || totalTracks).toLocaleString()})`;
+        document.getElementById('cntAll').textContent = c.all ? c.all : '';
+        document.getElementById('cntFav').textContent = c.favorites != null ? c.favorites : '';
+        document.getElementById('cntTop').textContent = c.most_played != null ? c.most_played : '';
+
+        const totalPages = Math.max(1, Math.ceil(totalTracks / PAGE_SIZE));
+        document.getElementById('pageInfo').textContent = `Page ${currentPage + 1} of ${totalPages} (${totalTracks.toLocaleString()})`;
+        document.getElementById('btnPrevPage').disabled = currentPage <= 0;
+        document.getElementById('btnNextPage').disabled = (currentPage + 1) >= totalPages;
+
+        if (!d.tracks.length) {
+          box.innerHTML = '<div style="color:var(--text-secondary);text-align:center;padding:28px">No matching tracks.</div>';
+          visibleIds = [];
+          return;
+        }
+
+        tracksLoadedOnce = true;
+        visibleIds = d.tracks.map(t => String(t.id));
+        box.innerHTML = d.tracks.map((t, i) => {
+          const active = String(t.id) === String(currentTrackId);
+          const num = offset + i + 1;
+          const plays = t.play_count ? ` • ${t.play_count} plays` : '';
+          return `
+            <div class="ms-row ${active ? 'active' : ''}" data-tid="${MasterPi.esc(t.id)}">
+              <span class="ms-num">${active ? 'ılı' : num}</span>
+              <img class="ms-thumb" loading="lazy" src="${artUrl(t.id)}" alt="" />
+              <div class="ms-meta">
+                <span class="ms-title">${MasterPi.esc(t.title || t.filename)}</span>
+                <span class="ms-sub">${MasterPi.esc(t.artist || 'Local Music')}${plays}</span>
+              </div>
+              <span class="ms-dur">${MasterPi.fmtTime(t.duration_sec)}</span>
+              <button type="button" class="ms-mini-btn" data-upnext="${MasterPi.esc(t.id)}" title="Add to Up Next">+</button>
+              <button type="button" class="ms-mini-btn ${t.is_favorite ? 'fav' : ''}" data-fav="${MasterPi.esc(t.id)}" title="Favorite">${t.is_favorite ? '♥' : '♡'}</button>
+            </div>
+          `;
+        }).join('');
+
+        box.querySelectorAll('.ms-row').forEach(row => {
+          row.onclick = e => {
+            if (e.target.dataset.upnext || e.target.dataset.fav) return;
+            playTrack(row.dataset.tid);
+          };
+        });
+        box.querySelectorAll('[data-upnext]').forEach(btn => {
+          btn.onclick = e => { e.stopPropagation(); queueTrack(btn.dataset.upnext); };
+        });
+        box.querySelectorAll('[data-fav]').forEach(btn => {
+          btn.onclick = e => { e.stopPropagation(); toggleFav(btn.dataset.fav); };
+        });
+      } catch {
+        box.innerHTML = '<div style="color:var(--amber);text-align:center;padding:24px">Gateway offline.</div>';
+      }
+    }
+
+    function renderRightQueue() {
+      const pane = document.getElementById('queuePane');
+      if (!lastMusicObj) return;
+      const mus = lastMusicObj;
+
+      if (rightTab === 'recent') {
+        const rec = mus.recent_tracks || [];
+        if (!rec.length) {
+          pane.innerHTML = '<div style="color:var(--text-muted);text-align:center;padding:28px;font-size:0.82rem">No recently played tracks yet.</div>';
+          return;
+        }
+        pane.innerHTML = `<div class="mspot-q-lbl"><span>RECENTLY PLAYED (${rec.length})</span></div>` +
+          rec.map((t, i) => `
+            <div class="ms-row" data-qplay="${MasterPi.esc(t.id)}">
+              <span class="ms-num">${i + 1}</span>
+              <img class="ms-thumb" loading="lazy" src="${artUrl(t.id)}" alt="" />
+              <div class="ms-meta">
+                <span class="ms-title">${MasterPi.esc(t.title)}</span>
+                <span class="ms-sub">${MasterPi.esc(t.artist)}${t.play_count ? ' • ' + t.play_count + ' plays' : ''}</span>
+              </div>
+              <button type="button" class="ms-mini-btn" data-qadd="${MasterPi.esc(t.id)}" title="Add to Up Next">+</button>
+            </div>
+          `).join('');
+      } else {
+        const prio = mus.up_next_tracks || [];
+        const pool = mus.upcoming_pool || [];
+        let html = '';
+        if (prio.length) {
+          html += `
+            <div class="mspot-q-lbl">
+              <span style="color:var(--sky)">PRIORITY UP NEXT (${mus.up_next_count})</span>
+              <button type="button" class="btn xs danger" id="btnClearPrio">Clear</button>
+            </div>
+          ` + prio.map((t, i) => `
+            <div class="ms-row" data-qplay="${MasterPi.esc(t.id)}">
+              <span class="ms-num" style="color:var(--sky)">${i + 1}</span>
+              <img class="ms-thumb" loading="lazy" src="${artUrl(t.id)}" alt="" />
+              <div class="ms-meta">
+                <span class="ms-title">${MasterPi.esc(t.title)}</span>
+                <span class="ms-sub">${MasterPi.esc(t.artist)}</span>
+              </div>
+            </div>
+          `).join('');
+        }
+        html += `<div class="mspot-q-lbl"><span>UPCOMING IN POOL</span></div>`;
+        if (!pool.length) {
+          html += '<div style="color:var(--text-muted);text-align:center;padding:24px;font-size:0.82rem">Play any track to fill pool.</div>';
+        } else {
+          html += pool.map((t, i) => `
+            <div class="ms-row" data-qplay="${MasterPi.esc(t.id)}">
+              <span class="ms-num">${i + 1}</span>
+              <img class="ms-thumb" loading="lazy" src="${artUrl(t.id)}" alt="" />
+              <div class="ms-meta">
+                <span class="ms-title">${MasterPi.esc(t.title)}</span>
+                <span class="ms-sub">${MasterPi.esc(t.artist)}${t.play_count ? ' • ' + t.play_count + ' plays' : ''}</span>
+              </div>
+              <button type="button" class="ms-mini-btn" data-qadd="${MasterPi.esc(t.id)}" title="Add to Up Next">+</button>
+            </div>
+          `).join('');
+        }
+        pane.innerHTML = html;
+        const clr = document.getElementById('btnClearPrio');
+        if (clr) clr.onclick = async () => {
+          await MasterPi.postJson('/api/music/up_next', { clear: true });
+          MasterPi.toast('Priority queue cleared');
+          MasterPi.pollStatus();
+        };
+      }
+
+      pane.querySelectorAll('[data-qplay]').forEach(row => {
+        row.onclick = e => {
+          if (e.target.dataset.qadd) return;
+          playTrack(row.dataset.qplay);
+        };
+      });
+      pane.querySelectorAll('[data-qadd]').forEach(btn => {
+        btn.onclick = e => { e.stopPropagation(); queueTrack(btn.dataset.qadd); };
+      });
+    }
+
+    MasterPi.init('music', 'Okum Music Hub', d => {
+      const mus = d.music, aud = d.audio, gw = d.gateway;
+      lastMusicObj = mus;
+
+      document.getElementById('outPill').textContent = `via ${aud.active_label}`;
+      const stTxt = mus.buffering ? 'Buffering...' : (mus.play_state === 'playing' ? '● Live mpv' : (mus.play_state === 'paused' ? 'Paused' : 'Ready'));
+      document.getElementById('engineStatePill').textContent = stTxt;
+      document.getElementById('libStateBadge').textContent = mus.play_state === 'playing' ? 'Playing' : (mus.play_state === 'paused' ? 'Paused' : 'Idle');
+
+      isPlaying = mus.play_state === 'playing';
+      isBuffering = !!mus.buffering;
+      if (performance.now() >= seekLockUntil) {
+        anchorPos = Number(mus.elapsed_sec || 0);
+        anchorDur = Number(mus.duration_sec || 0);
+        anchorWall = performance.now();
+      }
+
+      const stEl = document.getElementById('lblState');
+      const stMsg = mus.buffering ? 'Buffering stream...' : (mus.last_error || '');
+      stEl.style.display = stMsg ? 'inline-flex' : 'none';
+      stEl.textContent = stMsg;
+      renderProgress();
+
+      document.getElementById('btnPlay').textContent = isPlaying ? '⏸' : '▶';
+      document.getElementById('btnShuffle').classList.toggle('on', !!mus.shuffle);
+      const loopBtn = document.getElementById('btnLoop');
+      loopBtn.textContent = mus.loop_mode === 'one' ? '🔂' : '🔁';
+      loopBtn.classList.toggle('on', mus.loop_mode !== 'off');
+      loopBtn.title = `Loop: ${mus.loop_mode}`;
+
+      if (mus.current_track) {
+        const t = mus.current_track;
+        const prev = currentTrackId;
+        currentTrackId = String(t.id);
+        const title = t.title || t.filename || 'Untitled';
+        const artist = t.artist || 'Local Music';
+
+        document.getElementById('trTitle').textContent = title;
+        document.getElementById('trArtist').textContent = artist;
+        document.getElementById('dockTitle').textContent = title;
+        document.getElementById('dockArtist').textContent = `${artist}${t.play_count ? ' • ' + t.play_count + ' plays' : ''}`;
+        document.getElementById('heroSourcePill').textContent = `${(t.source || 'MSPOT').toUpperCase()} • ${(t.ext || 'MP3').toUpperCase()}`;
+
+        const playsPill = document.getElementById('trPlaysPill');
+        if (t.play_count) {
+          playsPill.style.display = 'inline-flex';
+          playsPill.textContent = `🔥 ${t.play_count} plays`;
+        } else {
+          playsPill.style.display = 'none';
+        }
+
+        const isFav = !!t.is_favorite;
+        const hFav = document.getElementById('btnHeroFav');
+        hFav.textContent = isFav ? '♥ Favorited' : '♡ Favorite';
+        hFav.className = 'btn sm' + (isFav ? ' danger' : '');
+        const dFav = document.getElementById('btnDockFav');
+        dFav.textContent = isFav ? '♥' : '♡';
+        dFav.className = 'ms-mini-btn' + (isFav ? ' fav' : '');
+
+        if (currentTrackId !== lastArtTrackId) {
+          lastArtTrackId = currentTrackId;
+          const a = artUrl(currentTrackId);
+          document.getElementById('heroArt').src = a;
+          document.getElementById('dockArt').src = a;
+        }
+        if (prev !== currentTrackId && tracksLoadedOnce) {
+          document.querySelectorAll('#trackList .ms-row').forEach(r => {
+            const isAct = r.dataset.tid === currentTrackId;
+            r.classList.toggle('active', isAct);
+          });
+        }
+      }
+
+      // Volume & Speaker Sinks
+      const volEl = document.getElementById('volSlider');
+      if (document.activeElement !== volEl) {
+        volEl.value = aud.volume;
+        document.getElementById('volPct').textContent = aud.volume + '%';
+      }
+      const sinkBox = document.getElementById('sinkChips');
+      sinkBox.innerHTML = (aud.sinks || []).map(s =>
+        `<button type="button" class="btn xs ${s.default ? 'chip-on' : ''}" data-sink="${s.id}">${s.default ? '● ' : ''}${MasterPi.esc(s.label)}</button>`
+      ).join('');
+      sinkBox.querySelectorAll('[data-sink]').forEach(b => {
+        b.onclick = async () => {
+          await MasterPi.postJson('/api/audio/sink', { sink_id: Number(b.dataset.sink) });
+          MasterPi.toast('Switched speaker output');
+          MasterPi.pollStatus();
+        };
+      });
+
+      renderRightQueue();
+      if (gw.online && gw.paired.mspot && !tracksLoadedOnce) loadTracks();
+    });
+
+    bindScrubber();
+    document.getElementById('btnPlay').onclick = () => MasterPi.musicCmd('toggle');
+    document.getElementById('btnNext').onclick = () => MasterPi.musicCmd('next');
+    document.getElementById('btnPrev').onclick = () => MasterPi.musicCmd('prev');
+    document.getElementById('btnStop').onclick = () => MasterPi.musicCmd('stop');
+    document.getElementById('btnShuffle').onclick = () => MasterPi.musicCmd('shuffle');
+    document.getElementById('btnLoop').onclick = () => MasterPi.musicCmd('loop');
+    document.getElementById('btnHeroFav').onclick = () => toggleFav();
+    document.getElementById('btnDockFav').onclick = () => toggleFav();
+    document.getElementById('btnHeroQueue').onclick = () => { if (currentTrackId) queueTrack(currentTrackId); };
+
+    document.getElementById('tabUpNext').onclick = () => {
+      rightTab = 'upnext';
+      document.getElementById('tabUpNext').classList.add('chip-on');
+      document.getElementById('tabRecent').classList.remove('chip-on');
+      renderRightQueue();
+    };
+    document.getElementById('tabRecent').onclick = () => {
+      rightTab = 'recent';
+      document.getElementById('tabRecent').classList.add('chip-on');
+      document.getElementById('tabUpNext').classList.remove('chip-on');
+      renderRightQueue();
+    };
+
+    let volTmr = null;
+    document.getElementById('volSlider').oninput = e => {
+      document.getElementById('volPct').textContent = e.target.value + '%';
+      clearTimeout(volTmr);
+      volTmr = setTimeout(() => MasterPi.postJson('/api/audio/volume', { volume: Number(e.target.value) }), 100);
+    };
+
+    document.querySelectorAll('[data-flt]').forEach(btn => {
+      btn.onclick = () => {
+        activeFilter = btn.dataset.flt;
+        currentPage = 0;
+        document.querySelectorAll('[data-flt]').forEach(b => b.classList.toggle('active', b === btn));
+        loadTracks();
+      };
+    });
+    document.getElementById('btnPrevPage').onclick = () => { if (currentPage > 0) { currentPage--; loadTracks(); } };
+    document.getElementById('btnNextPage').onclick = () => { currentPage++; loadTracks(); };
+
+    let srchTmr = null;
+    document.getElementById('searchBox').oninput = () => {
+      clearTimeout(srchTmr);
+      srchTmr = setTimeout(() => { currentPage = 0; loadTracks(); }, 200);
+    };
+    document.getElementById('btnPlayAll').onclick = async () => {
+      if (!visibleIds.length) return;
+      await playTrack(visibleIds[0], visibleIds);
+    };
+    document.getElementById('btnSync').onclick = async () => {
+      MasterPi.toast('Refreshing mSpot catalog...');
+      await MasterPi.postJson('/api/music/refresh', {});
+      loadTracks();
+    };
+
+    const initQ = new URLSearchParams(window.location.search).get('q');
+    if (initQ) document.getElementById('searchBox').value = initQ;
+    loadTracks();
+  </script>
+</body>
+
+</html>

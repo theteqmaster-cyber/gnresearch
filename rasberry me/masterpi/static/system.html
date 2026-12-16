@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pi &amp; QR Control — Master Pi</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body>
+  <div id="appRoot">
+    <div style="max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px;padding-bottom:32px">
+      <!-- Top Row: Live QR Connect + Gateway 3-Bridge Pairing -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px">
+        <section class="card" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+          <div id="qrBox" style="background:#fff;padding:7px;border-radius:12px;width:156px;height:156px;display:grid;place-items:center;flex-shrink:0"></div>
+          <div style="flex:1;min-width:190px">
+            <div style="font-size:0.72rem;color:var(--sky);font-weight:700;letter-spacing:0.06em;text-transform:uppercase">Direct Wi-Fi Connect (Zero .local)</div>
+            <h2 id="sysUrl" style="font-family:ui-monospace,monospace;font-size:1.22rem;margin:6px 0">http://...</h2>
+            <p id="sysSsid" style="font-size:0.81rem;color:var(--text-secondary);margin-bottom:13px">Detecting Wi-Fi...</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn sm primary" id="btnCopy">📋 Copy URL</button>
+              <button type="button" class="btn sm" id="btnRefreshGw">↻ Ping Gateway</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Unified 3-Bridge Gateway Pairing (mSpot + iLearn + mRead) -->
+        <section class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">
+            <div>
+              <h2 style="font-size:1rem">Gateway Bridge Link</h2>
+              <small style="color:var(--text-secondary);font-size:0.78rem">Pair once to unlock mSpot, iLearn QLinker &amp; Cannai's mRead</small>
+            </div>
+            <span class="nav-pill" id="gwStatePill">Checking</span>
+          </div>
+          <div id="bridgeBadges" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px"></div>
+          <form id="pairForm" style="display:flex;gap:8px;flex-wrap:wrap">
+            <input class="input" id="pairIp" style="width:144px;padding:7px 10px" placeholder="Gateway IP" />
+            <input class="input" id="pairPass" type="password" style="flex:1;min-width:140px;padding:7px 10px" placeholder="Gateway password" />
+            <button type="submit" class="btn indigo">Link All 3</button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Telemetry Stats Grid (Open, Airy) -->
+      <div class="stat-grid">
+        <div class="stat-tile"><small>CPU Temp</small><strong id="stTemp">--°C</strong></div>
+        <div class="stat-tile"><small>RAM Usage</small><strong id="stRam">--%</strong></div>
+        <div class="stat-tile"><small>SD Card Free</small><strong id="stDisk">-- GB</strong></div>
+        <div class="stat-tile"><small>BT3401 Battery</small><strong id="stBt">--</strong></div>
+        <div class="stat-tile"><small>BT3401 Clock Sync</small><strong id="stClock">--</strong></div>
+        <div class="stat-tile"><small>Pi Library Vault</small><strong id="stVault">--</strong></div>
+      </div>
+
+      <!-- Master Pi Native Android APK Installer Strip -->
+      <section class="card" id="apkCard" style="display:none;background:linear-gradient(135deg,rgba(16,185,129,0.14),rgba(17,24,39,0.72));border-color:rgba(16,185,129,0.35)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:16px;flex:1;min-width:240px">
+            <div id="apkQr" style="background:#fff;padding:6px;border-radius:11px;width:96px;height:96px;display:grid;place-items:center;flex-shrink:0"></div>
+            <div>
+              <span class="nav-pill emerald" style="margin-bottom:6px;display:inline-block">📱 NATIVE ANDROID APP</span>
+              <h2 style="font-size:1.05rem">Master Pi Mobile (Flutter APK)</h2>
+              <p style="font-size:0.81rem;color:var(--text-secondary);margin-top:4px;line-height:1.5">
+                Auto-discovers Master Pi over Wi-Fi (UDP :45458 + subnet fallback) with smooth native controls for Music, QLinker, Cannai's mRead, Pi Library, IMX500 Camera &amp; System.
+              </p>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a id="btnApkDl" href="#" class="btn emerald">⬇ Download APK</a>
+            <button type="button" class="btn" id="btnApkCopy">📋 Copy APK Link</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Controls & Safe Power -->
+      <section class="card" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <button type="button" class="btn primary" id="btnBtRecon">🔵 Reconnect BT3401</button>
+          <button type="button" class="btn emerald" id="btnSyncClock">🕒 Sync BT3401 Clock</button>
+          <button type="button" class="btn" id="btnChime">🔔 Test Boot Chime</button>
+        </div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <button type="button" class="btn danger" id="btnReboot">↻ Safe Reboot Pi</button>
+          <button type="button" class="btn danger" id="btnShutdown">⏻ Safe Shutdown Pi</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/assets/shell.js"></script>
+  <script>
+    let lastQr = '';
+    let lastApkUrl = '';
+
+    MasterPi.init('system', 'Pi & QR Control', d => {
+      const sys = d.system, bt = d.bt, gw = d.gateway, pil = d.pi_library;
+      document.getElementById('sysUrl').textContent = sys.url;
+      document.getElementById('sysSsid').textContent = `Wi-Fi: ${sys.wifi_ssid || 'LAN'} • ${sys.uptime}`;
+      if (sys.url && sys.url !== lastQr) {
+        lastQr = sys.url;
+        document.getElementById('qrBox').innerHTML = MasterPi.makeQrSvg(sys.url, 142);
+      }
+
+      if (d.apk_url && gw.online && d.apk_url !== lastApkUrl) {
+        lastApkUrl = d.apk_url;
+        document.getElementById('apkCard').style.display = 'block';
+        document.getElementById('btnApkDl').href = d.apk_url;
+        if (d.apk_url.length <= 53) {
+          document.getElementById('apkQr').innerHTML = MasterPi.makeQrSvg(d.apk_url, 84);
+        }
+      }
+
+      if (!document.getElementById('pairIp').value && gw.gateway_ip) {
+        document.getElementById('pairIp').value = gw.gateway_ip;
+      }
+
+      const gwPill = document.getElementById('gwStatePill');
+      gwPill.textContent = gw.online ? '● Online' : '● Offline';
+      gwPill.className = 'nav-pill ' + (gw.online ? 'emerald' : '');
+
+      const p = gw.paired || {};
+      document.getElementById('bridgeBadges').innerHTML = [
+        ['mSpot Music', p.mspot],
+        ['iLearn QLinker', p.ilearn],
+        ["Cannai's mRead", p.mread],
+      ].map(([lbl, ok]) =>
+        `<span class="nav-pill ${ok ? 'emerald' : ''}">${ok ? '✓' : '○'} ${lbl}</span>`
+      ).join('');
+
+      document.getElementById('stTemp').textContent = `${sys.temp_c}°C`;
+      document.getElementById('stRam').textContent = `${sys.ram_used_pct}% (${sys.ram_avail_mb} MB free)`;
+      document.getElementById('stDisk').textContent = `${sys.disk_free_gb} / ${sys.disk_total_gb} GB`;
+      document.getElementById('stBt').textContent = bt.connected ? `Connected (${bt.battery != null ? bt.battery + '%' : 'ON'})` : 'Disconnected';
+      document.getElementById('stClock').textContent = bt.clock_sync ? bt.clock_sync.local_time.slice(11, 19) : 'Ready';
+      document.getElementById('stVault').textContent = `${pil.count} docs (${pil.total_mb} MB)`;
+    });
+
+    document.getElementById('pairForm').onsubmit = async e => {
+      e.preventDefault();
+      const password = document.getElementById('pairPass').value.trim();
+      const gateway_ip = document.getElementById('pairIp').value.trim();
+      if (!password) return MasterPi.toast('Enter your Gateway password');
+      MasterPi.toast('Linking mSpot, iLearn & mRead...');
+      const d = await MasterPi.postJson('/api/gateway/pair', { password, gateway_ip });
+      if (d.ok) {
+        document.getElementById('pairPass').value = '';
+        MasterPi.toast('All 3 Gateway bridges linked!');
+        MasterPi.pollStatus();
+      } else {
+        MasterPi.toast(d.error || 'Pairing failed');
+      }
+    };
+
+    document.getElementById('btnCopy').onclick = async () => {
+      const u = document.getElementById('sysUrl').textContent;
+      try { await navigator.clipboard.writeText(u); MasterPi.toast('URL copied!'); } catch { MasterPi.toast(u); }
+    };
+    document.getElementById('btnApkCopy').onclick = async () => {
+      if (!lastApkUrl) return;
+      try { await navigator.clipboard.writeText(lastApkUrl); MasterPi.toast('APK link copied!'); } catch { MasterPi.toast(lastApkUrl); }
+    };
+    document.getElementById('btnRefreshGw').onclick = async () => {
+      MasterPi.toast('Pinging Gateway...');
+      await MasterPi.postJson('/api/gateway/refresh');
+      MasterPi.pollStatus();
+    };
+    document.getElementById('btnBtRecon').onclick = async () => {
+      MasterPi.toast('Reconnecting BT3401...');
+      await MasterPi.postJson('/api/bt/reconnect');
+      MasterPi.pollStatus();
+    };
+    document.getElementById('btnSyncClock').onclick = async () => {
+      MasterPi.toast('Syncing BT3401 clock...');
+      await MasterPi.postJson('/api/bt/sync_clock');
+      setTimeout(MasterPi.pollStatus, 2500);
+    };
+    document.getElementById('btnChime').onclick = async () => {
+      await MasterPi.postJson('/api/system/chime');
+      MasterPi.toast('Chime played');
+    };
+    document.getElementById('btnReboot').onclick = async () => {
+      if (confirm('Safely reboot Raspberry Pi 4?')) {
+        await MasterPi.postJson('/api/system/power', { action: 'reboot' });
+        MasterPi.toast('Rebooting Pi...');
+      }
+    };
+    document.getElementById('btnShutdown').onclick = async () => {
+      if (confirm('Safely power off Pi 4? Wait 10s before unplugging.')) {
+        await MasterPi.postJson('/api/system/power', { action: 'shutdown' });
+        MasterPi.toast('Shutting down Pi...');
+      }
+    };
+  </script>
+</body>
+</html>

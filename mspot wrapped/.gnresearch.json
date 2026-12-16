@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "name": "MSpot Wrapped 2026",
+  "category": "Flagship & AI Systems",
+  "subcategory": "Music Analytics & Recap",
+  "status": "active",
+  "completion_pct": 100,
+  "summary": "Offline-first Spotify/Apple/YouTube-style 2026 Pure Music Wrapped unifying MSpot, Okum Desktop, Master Pi 4, Galaxy A17, and Mphathisi AI Music Agent data with a featured Gateway card.",
+  "problem": "Listening stats were fragmented across mspot.db, okum.db, paired devices, Apache stream logs, and AI acquisition runs without per-event history or an annual recap view.",
+  "solution": "Built a unified Python analytics engine with mutagen ID3 normalization, duplicate track folding, and sessionized device logs, paired with an 11-slide interactive audio Story Deck, Full Archive explorer, offline Canvas PNG poster exporter, Gateway card, and append-only play_events logging in mspot.db and okum.db.",
+  "stack": ["Python", "SQLite", "Mutagen", "PHP", "HTML5 Canvas", "CSS", "JavaScript"],
+  "impact": "Live at /mspot-wrapped/ via the Gateway card, summarizing 2,328+ plays and 172.1 listening hours across 1,074 canonical songs and 4 hardware surfaces with future-proof event logging.",
+  "key_files": ["wrapped_engine.py", "web/index.php", "web/api.php", "web/assets/wrapped.js", "web/assets/poster.js", "web/assets/wrapped.css", "data/wrapped_2026.json"],
+  "problem": "Listening stats were fragmented across mspot.db, okum.db, paired devices, Apache stream logs, and AI acquisition runs without per-event history, complete high-res cover art, or an annual recap view.",
+  "solution": "Built a unified Python analytics engine with mutagen ID3 normalization, duplicate folding, sessionized device logs, and a multi-source cover art hunter (Deezer, iTunes, MusicBrainz, YouTube), paired with an 11-slide interactive audio Story Deck, Full Archive explorer, offline Canvas PNG poster exporter, Gateway card, and append-only play_events logging in mspot.db and okum.db.",
+  "stack": ["Python", "SQLite", "Mutagen", "Pillow", "PHP", "HTML5 Canvas", "CSS", "JavaScript"],
+  "impact": "Live at /mspot-wrapped/ via the Gateway card, summarizing 2,338+ plays and 172.8 listening hours across 1,077 canonical songs and 4 hardware surfaces with 100% verified high-res square cover art across all Top 50 tracks and artists.",
+  "key_files": ["wrapped_engine.py", "hunt_wrapped_art.py", "web/index.php", "web/api.php", "web/assets/wrapped.js", "web/assets/poster.js", "web/assets/wrapped.css", "data/wrapped_2026.json"],
+  "launch_cmd": "python3 wrapped_engine.py --summary",
+  "next_steps": ["Optional monthly/year-end refresh as new play_events accumulate through December 2026 and 2027"],
+  "tags": ["mspot", "okum", "wrapped", "2026", "music", "analytics", "gateway", "masterpi"],
+  "updated_at": "2026-12-04T08:43:00+02:00"
+  "next_steps": ["Optional year-end refresh and art hunt as new December 2026 tracks enter the Top 50"],
+  "tags": ["mspot", "okum", "wrapped", "2026", "music", "analytics", "gateway", "masterpi", "cover-art"],
+  "updated_at": "2026-12-04T09:07:50+02:00"
+}

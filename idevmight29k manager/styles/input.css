@@ -1,0 +1,160 @@
+@import "tailwindcss" source("../templates");
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Space Grotesk", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #FAFBF9;
+  --color-surface: #FFFFFF;
+  --color-ink: #0F172A;
+  --color-brand: #059669;
+  --color-brand-dark: #047857;
+  --color-gold: #D97706;
+}
+
+/* Smooth scrolling & crisp typography rendering */
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #FAFBF9;
+  color: #0F172A;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+.dark body {
+  background-color: #080D18;
+  color: #F1F5F9;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-label {
+  font-family: var(--font-mono);
+}
+
+/* Subtle architectural grid background (light editorial texture) */
+.bg-editorial-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.dark .bg-editorial-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Light, tasteful animations — subtle, snappy, never heavy */
+@keyframes softFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -10px, 0) scale(1.03); }
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(0.95); opacity: 0.75; }
+  70% { transform: scale(1.85); opacity: 0; }
+  100% { transform: scale(1.85); opacity: 0; }
+}
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.animate-soft-float {
+  animation: softFloat 9s ease-in-out infinite;
+}
+
+.animate-soft-float-delayed {
+  animation: softFloat 11s ease-in-out 2.5s infinite;
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.text-gradient-brand {
+  background: linear-gradient(120deg, #059669 0%, #0D9488 45%, #D97706 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientShift 10s ease infinite;
+}
+
+.dark .text-gradient-brand {
+  background: linear-gradient(120deg, #34D399 0%, #2DD4BF 45%, #FBBF24 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientShift 10s ease infinite;
+}
+
+/* Scroll reveal (progressive enhancement: visible immediately if JS disabled) */
+.js-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.js-ready [data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Tactile editorial card hover lift */
+.card-lift {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 220ms ease,
+              box-shadow 220ms ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-3px);
+}
+
+/* Top subtle scroll progress bar */
+#scrollProgress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2.5px;
+  width: 0%;
+  background: linear-gradient(90deg, #059669, #10B981, #D97706);
+  z-index: 60;
+  transition: width 80ms linear;
+}
+
+/* Respect accessibility motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-soft-float,
+  .animate-soft-float-delayed,
+  .animate-pulse-ring,
+  .text-gradient-brand {
+    animation: none !important;
+  }
+  .js-ready [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .card-lift:hover {
+    transform: none !important;
+  }
+}

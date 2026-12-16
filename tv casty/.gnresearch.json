@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "name": "TV Casty",
+  "category": "Flagship & AI Systems",
+  "subcategory": "Wireless Display",
+  "status": "active",
+  "completion_pct": 92,
+  "summary": "Custom low-latency Intel VA-API Miracast sender and cable-free extended 2nd monitor for Samsung Smart TV (UA32N5300).",
+  "problem": "Default Linux screen casting fell back to slow CPU encoding, lacked virtual 2nd monitor support on Cinnamon X11, and suffered fragile Miracast negotiation.",
+  "solution": "Built direct NetworkManager wifi-p2p invite driver, custom Miracast RTSP M1-M7/M13/M16 server, GStreamer vah264lpenc (CQP) pipeline with WFD PIDs (0x1011/0x1100), zero-sudo xrandr HDMI-1 virtual display, and native PyQt6 GUI + system tray.",
+  "stack": [
+    "Python",
+    "PyQt6",
+    "GStreamer",
+    "Intel VA-API",
+    "NetworkManager D-Bus",
+    "xrandr",
+    "PipeWire"
+  ],
+  "impact": "Live verified 720p60 hardware-encoded screen mirroring and cable-free extended 2nd monitor on Samsung UA32N5300 (~75 MB RAM).",
+  "key_files": [
+    "tv_casty_gui.py",
+    "tv_casty_service.py",
+    "display_manager.py",
+    "gst_streamer.py",
+    "wfd_rtsp.py",
+    "p2p_manager.py"
+  ],
+  "launch_cmd": "./launch_tv_casty.sh",
+  "next_steps": [
+    "Add global keyboard shortcut to toggle Extend/Mirror",
+    "Add optional PipeWire TV-only audio sink switch"
+  ],
+  "tags": [
+    "miracast",
+    "samsung",
+    "vaapi",
+    "wireless-display",
+    "second-monitor",
+    "xrandr",
+    "pyqt6"
+  ],
+  "updated_at": "2026-11-20T08:20:00+02:00"
+}

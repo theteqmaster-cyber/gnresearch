@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "name": "Burial Plan",
+  "category": "Career & Client",
+  "subcategory": "Print Layout & Documents",
+  "status": "completed",
+  "completion_pct": 100,
+  "summary": "Editable Microsoft Word (.docx) funeral programme with an ink-saver monochrome light-gray edition optimized for high-volume 2-pages-per-sheet A4 printing.",
+  "problem": "Needed a clean, print-ready, editable funeral programme whose solid black banners and borders would not drain black printer ink across 100 printed copies.",
+  "solution": "Cropped the uniform portrait with Pillow, built a python-docx generator, and patched the user-edited 4-page booklet docx in-place into an InkSaver edition replacing solid black rectangles and heavy borders with soft light-gray fills (#EAEAEA), thin gray hairlines (#A6A6A6), and eco-charcoal text (#2B2B2B).",
+  "stack": ["Python", "python-docx", "lxml", "Pillow", "LibreOffice"],
+  "impact": "Preserved all manual booklet edits while reducing banner and border black-ink coverage by ~85-90% for 100-copy B&W printing; visually verified via LibreOffice PDF and PNG inspection.",
+  "key_files": [
+    "Mrs_Mable_Mudzembwe_Funeral_Programme_InkSaver.docx",
+    "Mrs_Mable_Mudzembwe_Funeral_Programme_InkSaver.pdf",
+    "Mrs_Mable_Mudzembwe_Funeral_Programme.docx",
+    "build_programme_docx.py",
+    "assets/portrait_uniform_clean.jpg"
+  ],
+  "launch_cmd": "onlyoffice-desktopeditors \"Mrs_Mable_Mudzembwe_Funeral_Programme_InkSaver.docx\"",
+  "next_steps": [
+    "Open the InkSaver docx or PDF and print a 1-sheet test copy in Grayscale / Draft or Normal mode before running all 100 copies"
+  ],
+  "tags": ["burial", "programme", "docx", "print", "monochrome", "inksaver", "layout"],
+  "updated_at": "2026-12-09T20:30:00+02:00"
+}

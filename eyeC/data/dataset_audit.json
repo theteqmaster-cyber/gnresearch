@@ -1,0 +1,54 @@
+{
+  "grain_hierarchy": {
+    "level_1_raw_transaction_rows": 1048575,
+    "level_2_unique_accounts": 98475,
+    "level_3_unique_customers": 50000,
+    "customer_initiated_tx_rows": 873812,
+    "bank_service_fee_tx_rows": 174763,
+    "date_span": "2022-10-01 to 2026-10-30"
+  },
+  "balance_deduplication_proof": {
+    "naive_raw_row_balance_sum_usd": 401660220608.82,
+    "naive_raw_row_balance_sum_billions": 401.66,
+    "deduplicated_customer_balance_sum_usd": 29692208500.0,
+    "deduplicated_customer_balance_sum_billions": 29.69,
+    "inflation_factor_removed": "13.53x",
+    "avg_customer_balance_usd": 593844.17,
+    "synthetic_scale_caveat": "Average ~$593.8k customer balances (~$29.69B portfolio sum) reflect uniform synthetic dataset generation, NOT actual commercial bank capital at risk."
+  },
+  "synthetic_artefacts_detected": {
+    "excel_row_cap_truncation": {
+      "customers_with_21_tx": 48575,
+      "customers_with_20_tx": 1425,
+      "explanation": "48,575 * 21 + 1,425 * 20 = 1,048,575 rows (exact Microsoft Excel 1,048,576 row limit minus 1 header row). Raw transaction count must be excluded from historical ML features to prevent row-cap leakage."
+    },
+    "fee_to_income_shock": {
+      "customers_gte_3x_monthly_income": 5150,
+      "max_fee_to_income_multiple": 25.18,
+      "explanation": "Fixed synthetic SERVICE FEE sizes decoupled from estimated_monthly_income_usd ($350-$9,999)."
+    },
+    "branch_city_mapping_anomalies": [
+      {
+        "branch_id": "511",
+        "branch_name": "Borrowdale",
+        "branch_city": "Mutare",
+        "branch_province": "Manicaland",
+        "customers": 25000
+      },
+      {
+        "branch_id": "517",
+        "branch_name": "Bulawayo Main",
+        "branch_city": "Gweru",
+        "branch_province": "Midlands",
+        "customers": 25000
+      }
+    ]
+  },
+  "cohort_summary": {
+    "active_customers": 30039,
+    "dormant_customers": 10000,
+    "restricted_customers_friction_not_churn": 9961,
+    "late_cycle_active_watchlist_270_364d": 7899,
+    "pending_or_unverified_kyc_customers": 33333
+  }
+}

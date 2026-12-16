@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SCS 2212 Algorithms — Master Lecture Slides & Study Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0a0e17;
+      --bg-secondary: #121826;
+      --bg-card: #182234;
+      --bg-card-hover: #1f2c42;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(99, 102, 241, 0.4);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-indigo: #6366f1;
+      --accent-cyan: #06b6d4;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-emerald: #10b981;
+      --accent-purple: #a855f7;
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-code: 'Fira Code', monospace;
+      --slide-width: 1080px;
+      --slide-height: 640px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Top Navigation Bar */
+    header {
+      background: rgba(18, 24, 38, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent-indigo), var(--accent-cyan));
+      color: white;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.3px;
+    }
+
+    .lecture-selector {
+      display: flex;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .lecture-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: var(--font-body);
+    }
+
+    .lecture-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .lecture-btn.active {
+      background: var(--accent-indigo);
+      color: white;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-focus);
+    }
+
+    /* Main Slide Stage */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+    }
+
+    .slide-container {
+      width: 100%;
+      max-width: var(--slide-width);
+      min-height: var(--slide-height);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-header {
+      padding: 24px 32px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .slide-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .tag-blue { background: rgba(99, 102, 241, 0.2); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.3); }
+    .tag-cyan { background: rgba(6, 182, 212, 0.2); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3); }
+    .tag-amber { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .tag-rose { background: rgba(244, 63, 94, 0.2); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); }
+    .tag-emerald { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    .slide-breadcrumbs {
+      font-size: 13px;
+      color: var(--text-dim);
+      font-weight: 500;
+    }
+
+    .slide-number {
+      font-family: var(--font-code);
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .slide-content {
+      flex: 1;
+      padding: 28px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      overflow-y: auto;
+    }
+
+    .slide-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .slide-subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-top: -6px;
+      line-height: 1.5;
+    }
+
+    /* CGP Style Callouts & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .info-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+      transition: all 0.2s;
+    }
+
+    .info-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .card-body strong {
+      color: var(--text-main);
+    }
+
+    /* Special Callout Boxes */
+    .hidden-concept-box {
+      background: linear-gradient(145deg, rgba(99, 102, 241, 0.12), rgba(168, 85, 247, 0.08));
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 12px;
+      padding: 16px 20px;
+      position: relative;
+    }
+
+    .hidden-concept-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      color: #a5b4fc;
+      margin-bottom: 6px;
+    }
+
+    .hidden-concept-text {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    .exam-alert-box {
+      background: linear-gradient(145deg, rgba(244, 63, 94, 0.12), rgba(245, 158, 11, 0.08));
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+
+    .exam-alert-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 13.5px;
+      color: #fda4af;
+      margin-bottom: 4px;
+    }
+
+    .exam-alert-text {
+      font-size: 13px;
+      line-height: 1.5;
+      color: #fecdd3;
+    }
+
+    /* Math & Code Blocks */
+    .code-block {
+      background: #0d121c;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: var(--font-code);
+      font-size: 13px;
+      color: #38bdf8;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+
+    .formula-badge {
+      display: inline-block;
+      background: rgba(6, 182, 212, 0.15);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      color: #67e8f9;
+      font-family: var(--font-code);
+      font-size: 13px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    /* Question & Quiz Styles */
+    .quiz-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .quiz-question {
+      font-weight: 600;
+      font-size: 15px;
+      color: #ffffff;
+      line-height: 1.5;
+    }
+
+    .quiz-toggle-btn {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      color: #cbd5e1;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .quiz-toggle-btn:hover {
+      background: var(--accent-indigo);
+      color: white;
+      border-color: var(--accent-indigo);
+    }
+
+    .quiz-answer {
+      display: none;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 13.5px;
+      color: #a7f3d0;
+      line-height: 1.6;
+    }
+
+    .quiz-answer.show {
+      display: block;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    /* Footer Controls */
+    .slide-footer {
+      padding: 14px 28px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(10, 14, 23, 0.5);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .progress-track {
+      flex: 1;
+      max-width: 320px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-indigo), var(--accent-cyan));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      background: var(--accent-indigo);
+      border-color: var(--accent-indigo);
+      color: white;
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .keyboard-hint {
+      font-size: 12px;
+      color: var(--text-dim);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .kbd {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: var(--font-code);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Comparison Table */
+    table.cgp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    table.cgp-table th {
+      background: var(--bg-card);
+      color: var(--accent-cyan);
+      text-align: left;
+      padding: 10px 14px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    table.cgp-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    table.cgp-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-main);
+    }
+
+    /* Big Callout Text */
+    .big-quote {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      color: #e2e8f0;
+      border-left: 4px solid var(--accent-cyan);
+      padding-left: 16px;
+      margin: 8px 0;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .lecture-selector { overflow-x: auto; }
+      .slide-container { min-height: auto; }
+      .slide-content { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header>
+    <div class="brand">
+      <span class="brand-badge">SCS 2212</span>
+      <span class="brand-title">Design & Analysis of Algorithms</span>
+    </div>
+
+    <div class="lecture-selector">
+      <button class="lecture-btn active" onclick="switchLecture(1)">Lecture 1: Why Analysis & Design</button>
+      <button class="lecture-btn" onclick="switchLecture(2)">Lecture 2: Asymptotic Notations</button>
+      <button class="lecture-btn" onclick="switchLecture(3)">Lecture 3: Divide & Conquer / Strassen</button>
+    </div>
+
+    <div class="header-actions">
+      <button class="nav-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+    </div>
+  </header>
+
+  <!-- Slide Canvas -->
+  <main>
+    <div class="slide-container" id="slideStage">
+      <!-- Dynamic slide injected here by JavaScript -->
+    </div>
+  </main>
+
+  <script>
+    // ==========================================
+    // SLIDE DATA REPOSITORY
+    // ==========================================
+    const lectures = {
+      1: {
+        title: "Why Algorithm Analysis & Design is Necessary",
+        lecturer: "Mr K.G. Mahute (Part 2 Lab)",
+        tag: "Lecture 1 • Foundations",
+        slides: [
+          // Slide 1: Title
+          {
+            tag: "Foundation",
+            tagClass: "tag-blue",
+            breadcrumb: "SCS 2212 • Part 2.2 • NUST CS",
+            title: "Why Algorithm Analysis & Design is Necessary",
+            subtitle: "Bridging the gap between writing code that works and engineering code that scales.",
+            html: `
+              <div class="big-quote">
+                "An algorithm is said to be correct if, and only if, for every valid input it produces the expected output. If it fails for even one edge case, it is mathematically incorrect."
+              </div>
+              <div class="grid-3" style="margin-top: 14px;">
+                <div class="info-card">
+                  <div class="card-title">👨‍🏫 Lecturer Context</div>
+                  <div class="card-body">Delivered by <strong>Mr K.G. Mahute</strong> in the Part 2 Lab. Emphasizes problem definition, correctness proofs, and modularity.</div>
+                </div>
+                <div class="info-card">
+                  <div class="card-title">🎯 The 2 Pillars</div>
+                  <div class="card-body"><strong>1. Design</strong> (strategy: Greedy, D&C, DP)<br><strong>2. Analysis</strong> (cost: Time & Space complexity).</div>
+                </div>
+                <div class="info-card">
+                  <div class="card-title">🎓 Education 5.0</div>
+                  <div class="card-body">Lecturers guide 50% of the journey; deep mastery comes from <strong>ideation backed by a working artifact</strong>.</div>
+                </div>
+              </div>
+            `
+          },
+          // Slide 2: What is an Algorithm?
+          {
+            tag: "Definition",
+            tagClass: "tag-cyan",
+            breadcrumb: "Part 1 • The Problem & The Solution",
+            title: "What is a Problem vs. What is an Algorithm?",
+            subtitle: "The Chef Analogy and the formal computational boundary.",
+            html: `
+              <div class="grid-2">
+                <div class="info-card">
+                  <div class="card-title">🍳 The Chef & Recipe Analogy</div>
+                  <div class="card-body">
+                    A recipe says: <em>"Bake until golden brown."</em> For a human chef, this is fine.<br><br>
+                    For a computer, <strong>"golden brown" is undefined</strong>. What exact hex code? What temperature? What timer?
+                    An algorithm cannot contain intuitive guesses—every single instruction must be computable and exact.
+                  </div>
+                </div>
+                <div class="info-card">
+                  <div class="card-title">📐 Formal Definition</div>
+                  <div class="card-body">
+                    An <strong>algorithm</strong> is a finite sequence of unambiguous, computer-implementable instructions designed to solve a specific computational problem or produce an output from given inputs.
+                  </div>
+                </div>
+              </div>
+              <div class="hidden-concept-box">
+                <div class="hidden-concept-header">🔍 Hidden Concept Revealed: Why "Correctness" is Brutal</div>
+                <div class="hidden-concept-text">
+                  In software development, 99.9% uptime is celebrated. In <strong>Algorithm Analysis</strong>, if your sorting function works for 1,000,000 positive integers but crashes or loops on an empty array or negative numbers, <strong>the algorithm is formally incorrect</strong>. Correctness requires proof for <em>all</em> inputs in the domain.
+                </div>
+              </div>
+            `
+          },
+          // Slide 3: 6 Characteristics of an Algorithm
+          {
+            tag: "Exam Alert",
+            tagClass: "tag-rose",
+            breadcrumb: "Part 2 • Core Characteristics",
+            title: "The 6 Defining Characteristics of an Algorithm",
+            subtitle: "Memorize these 6 points—this is historically Question 1 on the SCS 2212 exam!",
+            html: `
+              <div class="grid-3">
+                <div class="info-card">
+                  <div class="card-title">1. Definiteness</div>
+                  <div class="card-body">Each step must be <strong>crystal clear and unambiguous</strong>. Every operation must have exactly one possible interpretation.</div>
+                </div>
+                <div class="info-card">
+                  <div class="card-title">2. Input</div>
+                  <div class="card-body">Must accept <strong>zero or more</strong> well-defined external quantities as input.</div>
+                </div>
+                <div class="info-card">
+                  <div class="card-title">3. Output</div>
+                  <div class="card-body">Must produce <strong>at least one</strong> well-defined result or quantity that relates directly to the input.</div>
+                </div>
+                <div class="info-card">
+                  <div class="card-title">4. Finiteness</div>
+                  <div class="card-body">Must terminate after a <strong>finite number of steps</strong>. An infinite loop is technically <em>not</em> an algorithm.</div>
+                </div>
+                <div class="info-card">
+                  <div class="card-title">5. Effectiveness</div>
+                  <div class="card-body">Every operation must be <strong>feasible and basic</strong> enough that it can be carried out in a finite amount of time.</div>
+                </div>
+                <div class="info-card">
+                  <div class="card-title">6. Language Independence</div>
+                  <div class="card-body">The logic exists <strong>independent of programming syntax</strong> (C++, Python, Java, or raw pseudocode).</div>
+                </div>
+              </div>
+              <div class="exam-alert-box">
+                <div class="exam-alert-header">⚠️ Exam Tip From Notak Records</div>
+                <div class="exam-alert-text">
+                  Mr Mahute explicitly stated: <em>"Question 1 exam usually asks to define the characteristics of an algorithm."</em> Use these 6 exact terms to guarantee full marks.
+                </div>
+              </div>
+            `
+          },
+          // Slide 4: Proving Speed: Math vs Code
+          {
+            tag: "Methodology",
+            tagClass: "tag-amber",
+            breadcrumb: "Part 3 • Mathematical vs Empirical Proof",
+            title: "Proving Efficiency: Math vs. Code",
+            subtitle: "Why we don't just use a stopwatch to test algorithms.",
+            html: `
+              <table class="cgp-table">
+                <thead>
+                  <tr>
+                    <th>Empirical Benchmark (Stopwatch)</th>
+                    <th>Theoretical Analysis (Asymptotic Math)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Varies based on CPU clock speed, RAM, and background OS processes.</td>
+                    <td><strong>Machine-independent:</strong> Counts fundamental operations as a function of input size <span class="formula-badge">n</span>.</td>
+                  </tr>
+                  <tr>
+                    <td>Requires fully writing, compiling, and running code on specific hardware.</td>
+                    <td>Can evaluate the algorithm <strong>on paper</strong> before a single line of code is written.</td>
+                  </tr>
+                  <tr>
+                    <td>Only tests the sample inputs you fed it; misses hidden edge cases.</td>
+                    <td>Proves performance mathematically across <strong>all possible inputs</strong> as <span class="formula-badge">n → ∞</span>.</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="hidden-concept-box">
+                <div class="hidden-concept-header">💡 Hidden Concept Revealed: The Math-Code Bridge</div>
+                <div class="hidden-concept-text">
+                  Lecturers often say <em>"If you're good at math, prove it mathematically; if good at code, write code."</em> 
+                  The hidden link is that <strong>every line of code corresponds to a mathematical cost</strong>. A simple loop executing <span class="formula-badge">n</span> times with 3 inner operations is literally the summation <span class="formula-badge">∑ i=1 to n of (3) = 3n</span>. The math is simply a closed-form summary of the loop!
+                </div>
+              </div>
+            `
+          },
+          // Slide 5: Modularity & Scalability
+          {
+            tag: "Architecture",
+            tagClass: "tag-emerald",
+            breadcrumb: "Part 4 • Real-World Engineering",
+            title: "Modularity & Scalability: Avoiding Single Points of Failure",
+            subtitle: "The Banking System Architecture Analogy.",
+            html: `
+              <div class="grid-2">
+                <div class="info-card">
+                  <div class="card-title">🏦 The Banking Software Analogy</div>
+                  <div class="card-body">
+                    Consider 4 decoupled modules:<br>
+                    • <strong>Balance Inquiry</strong><br>
+                    • <strong>Cash Withdrawal</strong><br>
+                    • <strong>Bank Statement Generator</strong><br>
+                    • <strong>Fund Transfer</strong><br><br>
+                    If the <em>Bank Statement Generator</em> runs an inefficient <span class="formula-badge">O(n²)</span> sorting algorithm and crashes due to high load, <strong>Cash Withdrawal must continue operating unaffected</strong>.
+                  </div>
+                </div>
+                <div class="info-card">
+                  <div class="card-title">📈 Scalability = Growth Management</div>
+                  <div class="card-body">
+                    • <strong>Scaling Down:</strong> Deconstructing massive business requirements into bite-sized algorithmic subroutines.<br><br>
+                    • <strong>Scaling Up:</strong> Ensuring an algorithm that works for 100 users doesn't blow up exponentially when the university or bank reaches 1,000,000 users.
+                  </div>
+                </div>
+              </div>
+              <div class="info-card" style="margin-top: 6px;">
+                <div class="card-title">🚀 Innovation, Ideation & Artifacts</div>
+                <div class="card-body">
+                  In NUST Computer Science (Education 5.0):<br>
+                  <strong>Problem Statement</strong> ➔ <strong>Ideation (Concept on paper)</strong> ➔ <strong>Working Artifact (Executable software & proof)</strong>.<br>
+                  An idea without an artifact is just conversation.
+                </div>
+              </div>
+            `
+          },
+          // Slide 6: Checkup Questions 1-5
+          {
+            tag: "Active Recall",
+            tagClass: "tag-rose",
+            breadcrumb: "End of Lecture 1 • 5 Checkup Questions",
+            title: "Lecture 1 Checkup Quiz: Test Your Understanding",
+            subtitle: "Try answering each question in your head before clicking 'Reveal Answer'.",
+            html: `
+              <div class="grid-2">
+                <div class="quiz-card">
+                  <div class="quiz-question">Q1. What are the 6 mandatory characteristics that qualify a procedure as an algorithm?</div>
+                  <button class="quiz-toggle-btn" onclick="toggleAnswer(this)">Reveal Answer</button>
+                  <div class="quiz-answer">
+                    <strong>1. Definiteness:</strong> Clear, unambiguous steps.<br>
+                    <strong>2. Input:</strong> 0 or more specified inputs.<br>
+                    <strong>3. Output:</strong> At least 1 result produced.<br>
+                    <strong>4. Finiteness:</strong> Must terminate after finite steps.<br>
+                    <strong>5. Effectiveness:</strong> Feasible, basic operations.<br>
+                    <strong>6. Language Independence:</strong> Syntax agnostic.
+                  </div>
+                </div>
+
+                <div class="quiz-card">
+                  <div class="quiz-question">Q2. Why is empirical clock-timing (benchmarking) considered flawed for evaluating algorithm efficiency?</div>
+                  <button class="quiz-toggle-btn" onclick="toggleAnswer(this)">Reveal Answer</button>
+                  <div class="quiz-answer">
+                    Clock benchmarks depend heavily on hardware speed, compiler optimization flags, and background operating system processes. Asymptotic analysis counts fundamental operations independently of the machine.
+                  </div>
+                </div>
+
+                <div class="quiz-card">
+                  <div class="quiz-question">Q3. If an algorithm works for 999,999 inputs but enters an infinite loop for 1 edge case, is it correct?</div>
+                  <button class="quiz-toggle-btn" onclick="toggleAnswer(this)">Reveal Answer</button>
+                  <div class="quiz-answer">
+                    <strong>No.</strong> An algorithm is only correct if it halts and produces the expected output for <em>every</em> valid input in its problem domain.
+                  </div>
+                </div>
+
+                <div class="quiz-card">
+                  <div class="quiz-question">Q4. In software engineering, why do we enforce modularity using algorithms (e.g. banking software)?</div>
+                  <button class="quiz-toggle-btn" onclick="toggleAnswer(this)">Reveal Answer</button>
+                  <div class="quiz-answer">
+                    To eliminate <strong>central points of failure</strong>. If an intensive task (like report/statement generation) crashes, critical independent services (like cash withdrawal) remain active.
+                  </div>
+                </div>
+              </div>
+
+              <div class="quiz-card" style="margin-top: 10px;">
+                <div class="quiz-question">Q5. What are the two distinct pillars of algorithm study, and what does each focus on?</div>
+                <button class="quiz-toggle-btn" onclick="toggleAnswer(this)">Reveal Answer</button>
+                <div class="quiz-answer">
+                  <strong>1. Design:</strong> The paradigm/strategy used to structure the solution (e.g., Greedy, Divide and Conquer, Dynamic Programming).<br>
+                  <strong>2. Analysis:</strong> Evaluating resource consumption—specifically <strong>Time Complexity</strong> (operation count growth) and <strong>Space Complexity</strong> (memory usage).
+                </div>
+              </div>
+            `
+          }
+        ]
+      },
+
+      2: {
+        title: "Asymptotic Notations & Complexity Analysis",
+        lecturer: "Mr M. Mguni (Session 3)",
+        tag: "Lecture 2 • Asymptotic Analysis",
+        slides: [
+          // Slide 1: Title
+          {
+            tag: "Complexity",
+            tagClass: "tag-blue",
+            breadcrumb: "SCS 2212 • Session 3 • Mr Mguni",
+            title: "Asymptotic Notations & Complexity Analysis",
+            subtitle: "Big-O is not a time in seconds—it is the geometric shape of growth.",
+            html: `
+              <div class="big-quote">
+                "Big-O is the shape of growth. As input size n heads towards infinity, constants fade and only the dominant curve matters."
+              </div>
+              <div class="grid-3" style="margin-top: 16px;">
+                <div class="info-card">
+                  <div class="card-title">📈 Big-O (O)</div>
+                  <div class="card-body"><strong>Upper Bound (Ceiling)</strong><br>Guarantees the algorithm will never take <em>more</em> than this growth rate.</div>
+                </div>
+                <div class="info-card">
+                  <div class="card-title">📉 Big-Omega (Ω)</div>
+                  <div class="card-body"><strong>Lower Bound (Floor)</strong><br>Guarantees the algorithm will take <em>at least</em> this much work in the best case.</div>
+                </div>
+                <div class="info-card">
+                  <div class="card-title">🎯 Big-Theta (Θ)</div>
+                  <div class="card-body"><strong>Tight Bound (Sandwich)</strong><br>Both upper and lower bounds match. The exact growth rate.</div>
+                </div>
+              </div>
+            `
+          },
+          // Slide 2: The Three Shapes & Growth Hierarchy
+          {
+            tag: "Visual Shapes",
+            tagClass: "tag-cyan",
+            breadcrumb: "Part 1 • The Geometry of Growth",
+            title: "The Three Fundamental Shapes & The Growth Ladder",
+            subtitle: "Understanding how algorithms behave when n becomes large.",
+            html: `
+              <div class="grid-3">
+                <div class="info-card">
+                  <div class="card-title">1. Flat — O(1)</div>
+                  <div class="card-body">Work remains identical regardless of whether <span class="formula-badge">n = 10</span> or <span class="formula-badge">n = 10,000,000</span>. Example: Accessing <span class="formula-badge">arr[0]</span>.</div>
+                </div>
+                <div class="info-card">
+                  <div class="card-title">2. Diagonal — O(n)</div>
+                  <div class="card-body">Work grows in direct 1:1 proportion to input. Double the items, double the steps. Example: Single loop through an array.</div>
+                </div>
+                <div class="info-card">
+                  <div class="card-title">3. Steep — O(n²)</div>
+                  <div class="card-body">Work squares! 10 items = 100 steps; 10,000 items = 100,000,000 steps. Example: Nested comparison loops (Bubble Sort).</div>
+                </div>
+              </div>
+
+              <div class="info-card" style="margin-top: 10px;">
+                <div class="card-title">🪜 The Official Ladder of Growth (Slowest to Fastest Explosion)</div>
+                <div class="card-body" style="font-family: var(--font-code); color: #38bdf8; font-size: 14px;">
+                  O(1) &lt; O(log n) &lt; O(n) &lt; O(n log n) &lt; O(n²) &lt; O(n³) &lt; O(2ⁿ) &lt; O(n!)
+                </div>
+              </div>
+
+              <div class="hidden-concept-box">
+                <div class="hidden-concept-header">💡 What log₂(n) Physically Means</div>
+                <div class="hidden-concept-text">
+                  Whenever you see <span class="formula-badge">log n</span>, think: <em>"How many times can I cut an array of size n in half until only 1 element remains?"</em> For 1,000,000 items, you only cut it 20 times! That is why <span class="formula-badge">O(log n)</span> algorithms (like Binary Search) are blazing fast.
+                </div>
+              </div>
+            `
+          },
+          // Slide 3: Formal Mathematical Definitions
+          {
+            tag: "Definitions",
+            tagClass: "tag-amber",
+            breadcrumb: "Part 2 • Mathematical Rigor",
+            title: "Formal Definitions: Big-O, Big-Omega, Big-Theta",
+            subtitle: "The exact inequalities you must write down in the exam.",
+            html: `
+              <div class="grid-3">
+                <div class="info-card">
+                  <div class="card-title" style="color: #818cf8;">Big-O: f(n) = O(g(n))</div>
+                  <div class="card-body">
+                    There exist positive constants <span class="formula-badge">c</span> and <span class="formula-badge">n₀</span> such that:<br><br>
+                    <div style="font-size: 15px; font-weight: 700; color: #fff;">0 ≤ f(n) ≤ c · g(n)</div>
+                    for all <span class="formula-badge">n ≥ n₀</span>.
+                  </div>
+                </div>
+
+                <div class="info-card">
+                  <div class="card-title" style="color: #34d399;">Big-Omega: f(n) = Ω(g(n))</div>
+                  <div class="card-body">
+                    There exist positive constants <span class="formula-badge">c</span> and <span class="formula-badge">n₀</span> such that:<br><br>
+                    <div style="font-size: 15px; font-weight: 700; color: #fff;">0 ≤ c · g(n) ≤ f(n)</div>
+                    for all <span class="formula-badge">n ≥ n₀</span>.
+                  </div>
+                </div>
+
+                <div class="info-card">
+                  <div class="card-title" style="color: #f43f5e;">Big-Theta: f(n) = Θ(g(n))</div>
+                  <div class="card-body">
+                    There exist positive constants <span class="formula-badge">c₁</span>, <span class="formula-badge">c₂</span>, and <span class="formula-badge">n₀</span> such that:<br><br>
+                    <div style="font-size: 14px; font-weight: 700; color: #fff;">c₁ · g(n) ≤ f(n) ≤ c₂ · g(n)</div>
+                    for all <span class="formula-badge">n ≥ n₀</span>.
+                  </div>
+                </div>
+              </div>
+
+              <div class="hidden-concept-box">
+                <div class="hidden-concept-header">🔍 Hidden Concept Revealed: Why Do c and n₀ Exist?</div>
+                <div class="hidden-concept-text">
+                  Why not just say <span class="formula-badge">f(n) ≤ g(n)</span>? Because:
+                  <strong>1. The Constant c:</strong> Different computers execute operations at different speeds. The factor <span class="formula-badge">c</span> scales <span class="formula-badge">g(n)</span> so hardware differences don't break the formula.<br>
+                  <strong>2. The Threshold n₀:</strong> For small inputs (e.g. <span class="formula-badge">n = 1</span>), a constant startup cost might make a linear algorithm look worse than a quadratic one. <span class="formula-badge">n₀</span> marks the cutoff where the long-term trend permanently takes over.
+                </div>
+              </div>
+            `
+          },
+          // Slide 4: 9-Mark Exam Proof Masterclass
+          {
+            tag: "Exam Masterclass",
+            tagClass: "tag-rose",
+            breadcrumb: "Part 3 • Step-by-Step Proof",
+            title: "The 9-Mark Exam Proof: Finding c and n₀",
+            subtitle: "From Mr Mguni's Lecture Notes: Proving f(n) = 4n + 2.",
+            html: `
+              <div class="grid-2">
+                <div class="info-card">
+                  <div class="card-title">Step 1: Prove f(n) = 4n + 2 is O(n)</div>
+                  <div class="card-body">
+                    We must find <span class="formula-badge">c</span> and <span class="formula-badge">n₀</span> such that:<br>
+                    <span class="formula-badge">4n + 2 ≤ c · n</span> for all <span class="formula-badge">n ≥ n₀</span>.<br><br>
+                    <strong>The Exam Trick:</strong> Assume <span class="formula-badge">n ≥ 1</span>. Then <span class="formula-badge">2 ≤ 2n</span>.<br>
+                    Therefore: <span class="formula-badge">4n + 2 ≤ 4n + 2n = 6n</span>.<br><br>
+                    ✅ <strong>Result:</strong> Choose <span class="formula-badge">c = 6</span> and <span class="formula-badge">n₀ = 1</span>. 
+                    Since <span class="formula-badge">4n + 2 ≤ 6n</span> for all <span class="formula-badge">n ≥ 1</span>, <span class="formula-badge">f(n) = O(n)</span>.
+                  </div>
+                </div>
+
+                <div class="info-card">
+                  <div class="card-title">Step 2: Prove f(n) = 4n + 2 is Ω(n)</div>
+                  <div class="card-body">
+                    We must find <span class="formula-badge">c</span> and <span class="formula-badge">n₀</span> such that:<br>
+                    <span class="formula-badge">4n + 2 ≥ c · n</span> for all <span class="formula-badge">n ≥ n₀</span>.<br><br>
+                    Since <span class="formula-badge">n ≥ 0</span>, <span class="formula-badge">4n + 2 ≥ 4n</span> is clearly true.<br><br>
+                    ✅ <strong>Result:</strong> Choose <span class="formula-badge">c = 4</span> and <span class="formula-badge">n₀ = 0</span>. 
+                    Since <span class="formula-badge">4n + 2 ≥ 4n</span> for all <span class="formula-badge">n ≥ 0</span>, <span class="formula-badge">f(n) = Ω(n)</span>.
+                  </div>
+                </div>
+              </div>
+
+              <div class="info-card" style="margin-top: 10px;">
+                <div class="card-title">Step 3: Prove f(n) = 4n + 2 is Θ(n)</div>
+                <div class="card-body">
+                  Combining both bounds: <span class="formula-badge">4n ≤ 4n + 2 ≤ 6n</span> for all <span class="formula-badge">n ≥ 1</span>.<br>
+                  Choosing <span class="formula-badge">c₁ = 4</span>, <span class="formula-badge">c₂ = 6</span>, and <span class="formula-badge">n₀ = 1</span> confirms that <span class="formula-badge">f(n) = Θ(n)</span>.
+                </div>
+              </div>
+            `
+          },
+          // Slide 5: The 3 Rules & The Hidden Trap
+          {
+            tag: "Rules of Thumb",
+            tagClass: "tag-emerald",
+            breadcrumb: "Part 4 • Practical Analysis",
+            title: "The 3 Rules of Thumb & The Worst-Case Trap",
+            subtitle: "How to quickly evaluate complexity without getting tricked.",
+            html: `
+              <div class="grid-3">
+                <div class="info-card">
+                  <div class="card-title">1. Drop Constants</div>
+                  <div class="card-body"><span class="formula-badge">500n → O(n)</span>. In the limit as <span class="formula-badge">n → ∞</span>, scalar multipliers do not change the classification of growth.</div>
+                </div>
+                <div class="info-card">
+                  <div class="card-title">2. Drop Lower Terms</div>
+                  <div class="card-body"><span class="formula-badge">n² + 1000n + 50000 → O(n²)</span>. The highest power of <span class="formula-badge">n</span> completely dwarfs all smaller polynomial terms.</div>
+                </div>
+                <div class="info-card">
+                  <div class="card-title">3. Establish Worst Case</div>
+                  <div class="card-body">Focus on the maximum operations required for the most difficult input configuration.</div>
+                </div>
+              </div>
+
+              <div class="hidden-concept-box">
+                <div class="hidden-concept-header">⚠️ Hidden Trap: Big-O is NOT "Worst Case"!</div>
+                <div class="hidden-concept-text">
+                  A massive misconception among students: <em>"Big-O means worst case, Big-Omega means best case."</em><br>
+                  <strong>This is false.</strong> Big-O is simply an <em>upper bound on any mathematical function</em>.<br>
+                  You can calculate the Big-O of the <strong>best case</strong> (e.g. Insertion sort best case is <span class="formula-badge">O(n)</span>) and the Big-O of the <strong>worst case</strong> (Insertion sort worst case is <span class="formula-badge">O(n²)</span>). Don't confuse the mathematical envelope with the scenario!
+                </div>
+              </div>
+            `
+          },
+          // Slide 6: Checkup Quiz 2
+          {
+            tag: "Active Recall",
+            tagClass: "tag-rose",
+            breadcrumb: "End of Lecture 2 • 5 Checkup Questions",
+            title: "Lecture 2 Checkup Quiz: Test Your Understanding",
+            subtitle: "Active recall check on Big-O, Big-Omega, Big-Theta, and proofs.",
+            html: `
+              <div class="grid-2">
+                <div class="quiz-card">
+                  <div class="quiz-question">Q1. State the formal mathematical definition of Big-O: f(n) = O(g(n)).</div>
+                  <button class="quiz-toggle-btn" onclick="toggleAnswer(this)">Reveal Answer</button>
+                  <div class="quiz-answer">
+                    There exist positive constants <strong>c</strong> and <strong>n₀</strong> such that: <strong>0 ≤ f(n) ≤ c · g(n)</strong> for all <strong>n ≥ n₀</strong>.
+                  </div>
+                </div>
+
+                <div class="quiz-card">
+                  <div class="quiz-question">Q2. For f(n) = 3n² + 5n log n + 7, prove that f(n) = O(n²) by finding suitable c and n₀.</div>
+                  <button class="quiz-toggle-btn" onclick="toggleAnswer(this)">Reveal Answer</button>
+                  <div class="quiz-answer">
+                    For n ≥ 1, log n ≤ n, so 5n log n ≤ 5n². Also 7 ≤ 7n².<br>
+                    Thus: 3n² + 5n log n + 7 ≤ 3n² + 5n² + 7n² = <strong>15n²</strong>.<br>
+                    Choose <strong>c = 15</strong> and <strong>n₀ = 1</strong>.
+                  </div>
+                </div>
+
+                <div class="quiz-card">
+                  <div class="quiz-question">Q3. What is the difference between Big-Omega (Ω) and Big-Theta (Θ)?</div>
+                  <button class="quiz-toggle-btn" onclick="toggleAnswer(this)">Reveal Answer</button>
+                  <div class="quiz-answer">
+                    <strong>Big-Omega (Ω)</strong> provides only a lower bound (floor)—the algorithm will take at least that much work.<br>
+                    <strong>Big-Theta (Θ)</strong> is a tight bound (both ceiling and floor match within constant factors), describing the exact growth rate.
+                  </div>
+                </div>
+
+                <div class="quiz-card">
+                  <div class="quiz-question">Q4. True or False: "Big-O always refers to the worst-case running time." Explain why.</div>
+                  <button class="quiz-toggle-btn" onclick="toggleAnswer(this)">Reveal Answer</button>
+                  <div class="quiz-answer">
+                    <strong>False.</strong> Big-O is a mathematical upper bound that can be applied to <em>any</em> function—including the best-case running time of an algorithm (e.g. Best-case of Linear Search is O(1)).
+                  </div>
+                </div>
+              </div>
+
+              <div class="quiz-card" style="margin-top: 10px;">
+                <div class="quiz-question">Q5. Order the following functions from slowest growing to fastest exploding: n², 2ⁿ, log n, n!, n log n, 1.</div>
+                <button class="quiz-toggle-btn" onclick="toggleAnswer(this)">Reveal Answer</button>
+                <div class="quiz-answer">
+                  <strong>1 &lt; log n &lt; n &lt; n log n &lt; n² &lt; 2ⁿ &lt; n!</strong>
+                </div>
+              </div>
+            `
+          }
+        ]
+      },
+
+      3: {
+        title: "Divide & Conquer, Strassen's Algorithm & Master Theorem",
+        lecturer: "Mr M. Mguni (Session 4)",
+        tag: "Lecture 3 • Divide & Conquer",
+        slides: [
+          // Slide 1: Title & Greedy Recap
+          {
+            tag: "Paradigms",
+            tagClass: "tag-blue",
+            breadcrumb: "SCS 2212 • Session 4 • Mr Mguni",
+            title: "Divide & Conquer, Strassen's Algorithm & Master Theorem",
+            subtitle: "How breaking problems down beats naive computation every single time.",
+            html: `
+              <div class="exam-alert-box">
+                <div class="exam-alert-header">🚨 CRITICAL EXAM ALERT: Dijkstra's Algorithm</div>
+                <div class="exam-alert-text">
+                  In Session 4, Mr Mguni recapped Greedy Algorithms with a direct warning: 
+                  <em>"Dijkstra's Algorithm is a greedy algorithm. You will be examined on it in the final exam and in-class test. Do not forget it."</em>
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-top: 14px;">
+                <div class="info-card">
+                  <div class="card-title">🧭 The Greedy Paradigm</div>
+                  <div class="card-body">
+                    Builds solutions piece-by-piece, always choosing the <strong>immediate local optimum</strong> without backtracking.<br>
+                    • <strong>Wins on:</strong> Fractional Knapsack, Prim's, Kruskal's, Dijkstra's.<br>
+                    • <strong>Fails on:</strong> 0/1 Knapsack, Longest Simple Path.
+                  </div>
+                </div>
+
+                <div class="info-card">
+                  <div class="card-title">⚔️ The Divide & Conquer Paradigm</div>
+                  <div class="card-body">
+                    <strong>1. Divide:</strong> Break problem into smaller subproblems.<br>
+                    <strong>2. Conquer:</strong> Solve subproblems recursively (or directly at base case).<br>
+                    <strong>3. Combine:</strong> Merge subproblem answers into the final solution.
+                  </div>
+                </div>
+              </div>
+            `
+          },
+          // Slide 2: Matrix Multiplication Challenge
+          {
+            tag: "Matrix Multiplication",
+            tagClass: "tag-amber",
+            breadcrumb: "Part 1 • The Standard 2x2 Baseline",
+            title: "Standard Matrix Multiplication: Why It's O(n³)",
+            subtitle: "The 8-multiplication bottleneck that puzzled computer scientists.",
+            html: `
+              <div class="grid-2">
+                <div class="info-card">
+                  <div class="card-title">✖️ Multiplying Two 2×2 Matrices</div>
+                  <div class="card-body">
+                    Given matrices A and B, calculating <span class="formula-badge">C = A × B</span> gives:<br><br>
+                    <span class="formula-badge">c₁₁ = a₁₁b₁₁ + a₁₂b₂₁</span><br>
+                    <span class="formula-badge">c₁₂ = a₁₁b₁₂ + a₁₂b₂₂</span><br>
+                    <span class="formula-badge">c₂₁ = a₂₁b₁₁ + a₂₂b₂₁</span><br>
+                    <span class="formula-badge">c₂₂ = a₂₁b₁₂ + a₂₂b₂₂</span><br><br>
+                    Notice: Each quadrant requires 2 multiplications. Total = <strong>8 scalar multiplications</strong> and 4 additions.
+                  </div>
+                </div>
+
+                <div class="info-card">
+                  <div class="card-title">📉 Traditional Recurrence</div>
+                  <div class="card-body">
+                    When applying block division recursively to an <span class="formula-badge">n × n</span> matrix:<br><br>
+                    <div style="font-size: 16px; font-weight: 700; color: #38bdf8;">T(n) = 8T(n/2) + O(n²)</div><br>
+                    • <span class="formula-badge">8T(n/2)</span>: The 8 recursive quadrant multiplications.<br>
+                    • <span class="formula-badge">O(n²)</span>: Time to add quadrants together.<br><br>
+                    Solving this recurrence yields: <strong>O(n³)</strong>.
+                  </div>
+                </div>
+              </div>
+
+              <div class="hidden-concept-box">
+                <div class="hidden-concept-header">💡 Why O(n³) is Catastrophic at Scale</div>
+                <div class="hidden-concept-text">
+                  For a 3D graphics mesh or neural network with <span class="formula-badge">n = 1024</span>:<br>
+                  <span class="formula-badge">n³ = (1024)³ ≈ 1,073,741,824</span> (over 1 BILLION operations)! 
+                  If we can reduce the exponent even slightly, processing millions of matrices becomes feasible.
+                </div>
+              </div>
+            `
+          },
+          // Slide 3: Strassen's 1969 Breakthrough
+          {
+            tag: "Strassen's Breakthrough",
+            tagClass: "tag-cyan",
+            breadcrumb: "Part 2 • Trading Multiplication for Addition",
+            title: "Volker Strassen's 1969 Breakthrough: 8 Down to 7",
+            subtitle: "Trading expensive multiplication operations for cheap additions.",
+            html: `
+              <div class="hidden-concept-box">
+                <div class="hidden-concept-header">⚡ The Computer Architecture Secret Behind Strassen</div>
+                <div class="hidden-concept-text">
+                  Why obsess over multiplications? In silicon hardware (ALUs), <strong>multiplication requires significantly more clock cycles and chip area than addition</strong>. Strassen traded 1 multiplication for 14 extra additions, reducing 8 recursive multiplications down to <strong>7</strong>!
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-top: 12px;">
+                <div class="info-card">
+                  <div class="card-title">✨ The 7 Products (P, Q, R, S, T, U, V)</div>
+                  <div class="card-body" style="font-family: var(--font-code); font-size: 12.5px; line-height: 1.5;">
+                    P = (a₁₁ + a₂₂)(b₁₁ + b₂₂)<br>
+                    Q = (a₂₁ + a₂₂)b₁₁<br>
+                    R = a₁₁(b₁₂ - b₂₂)<br>
+                    S = a₂₂(b₂₁ - b₁₁)<br>
+                    T = (a₁₁ + a₁₂)b₂₂<br>
+                    U = (a₂₁ - a₁₁)(b₁₁ + b₁₂)<br>
+                    V = (a₁₂ - a₂₂)(b₂₁ + b₂₂)
+                  </div>
+                </div>
+
+                <div class="info-card">
+                  <div class="card-title">🧩 Recombining for C Quadrants</div>
+                  <div class="card-body" style="font-family: var(--font-code); font-size: 13px; line-height: 1.6;">
+                    c₁₁ = P + S - T + V<br>
+                    c₁₂ = R + T<br>
+                    c₂₁ = Q + S<br>
+                    c₂₂ = P + R - Q + U<br><br>
+                    <span style="font-family: var(--font-body); color: #94a3b8;">
+                      Notice: Quadrants are found using <strong>additions and subtractions only</strong>! Zero extra multiplications!
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="info-card" style="margin-top: 8px;">
+                <div class="card-title">🚀 New Recurrence & Complexity</div>
+                <div class="card-body">
+                  <span class="formula-badge">T(n) = 7T(n/2) + O(n²)</span> ➔ By Master Theorem: <span class="formula-badge">O(n^(log₂ 7)) ≈ O(n^2.807)</span>.<br>
+                  Strassen shattered the "impossible" <span class="formula-badge">O(n³)</span> barrier!
+                </div>
+              </div>
+            `
+          },
+          // Slide 4: The Catch & The Master Theorem
+          {
+            tag: "Master Theorem",
+            tagClass: "tag-emerald",
+            breadcrumb: "Part 3 • Master Theorem Engine",
+            title: "Solving Recurrences: The Master Theorem",
+            subtitle: "The universal formula for solving Divide-and-Conquer recurrences.",
+            html: `
+              <div class="info-card">
+                <div class="card-title">📐 General Form: T(n) = a · T(n/b) + f(n)</div>
+                <div class="card-body">
+                  • <strong>a</strong> = Number of subproblems generated in each step.<br>
+                  • <strong>b</strong> = Factor by which the input is divided.<br>
+                  • <strong>f(n)</strong> = Work done outside recursion (dividing and combining).<br>
+                  • Compare <span class="formula-badge">f(n)</span> against the watershed boundary <span class="formula-badge">n^(log_b a)</span>.
+                </div>
+              </div>
+
+              <div class="grid-3" style="margin-top: 12px;">
+                <div class="info-card">
+                  <div class="card-title">Case 1: Leaves Dominate</div>
+                  <div class="card-body">
+                    If <span class="formula-badge">f(n) &lt; n^(log_b a)</span>:<br><br>
+                    <div style="font-weight: 700; color: #fff;">T(n) = Θ(n^(log_b a))</div><br>
+                    <em>Example: Strassen's where n² &lt; n^2.807.</em>
+                  </div>
+                </div>
+
+                <div class="info-card">
+                  <div class="card-title">Case 2: Balanced Tie</div>
+                  <div class="card-body">
+                    If <span class="formula-badge">f(n) = Θ(n^(log_b a))</span>:<br><br>
+                    <div style="font-weight: 700; color: #fff;">T(n) = Θ(n^(log_b a) · log n)</div><br>
+                    <em>Example: Merge Sort T(n) = 2T(n/2) + n ➔ Θ(n log n).</em>
+                  </div>
+                </div>
+
+                <div class="info-card">
+                  <div class="card-title">Case 3: Root Dominates</div>
+                  <div class="card-body">
+                    If <span class="formula-badge">f(n) &gt; n^(log_b a)</span> (and regularity condition holds):<br><br>
+                    <div style="font-weight: 700; color: #fff;">T(n) = Θ(f(n))</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hidden-concept-box">
+                <div class="hidden-concept-header">🔍 The Practical Crossover Trap</div>
+                <div class="hidden-concept-text">
+                  Why don't we use Strassen for small matrices (e.g. 8x8)? Because the <strong>18 additions create a large constant factor</strong>. Standard <span class="formula-badge">O(n³)</span> is actually faster on modern CPUs for <span class="formula-badge">n &lt; 64</span>! Real libraries (like BLAS) switch to Strassen only when <span class="formula-badge">n ≥ 128</span>.
+                </div>
+              </div>
+            `
+          },
+          // Slide 5: Checkup Quiz 3
+          {
+            tag: "Active Recall",
+            tagClass: "tag-rose",
+            breadcrumb: "End of Lecture 3 • 5 Checkup Questions",
+            title: "Lecture 3 Checkup Quiz: Test Your Understanding",
+            subtitle: "Active recall check on Matrix Multiplication, Strassen, and Master Theorem.",
+            html: `
+              <div class="grid-2">
+                <div class="quiz-card">
+                  <div class="quiz-question">Q1. Why does Dijkstra's Algorithm fail if a graph contains negative edge weights?</div>
+                  <button class="quiz-toggle-btn" onclick="toggleAnswer(this)">Reveal Answer</button>
+                  <div class="quiz-answer">
+                    Dijkstra is a <strong>Greedy algorithm</strong> that permanently finalizes the distance to a vertex once visited, assuming adding further edges can only increase cost. A negative edge can retroactively make a path cheaper, breaking Dijkstra's assumption.
+                  </div>
+                </div>
+
+                <div class="quiz-card">
+                  <div class="quiz-question">Q2. How many scalar multiplications are required in naive 2x2 matrix multiplication vs Strassen's algorithm?</div>
+                  <button class="quiz-toggle-btn" onclick="toggleAnswer(this)">Reveal Answer</button>
+                  <div class="quiz-answer">
+                    Naive requires <strong>8 multiplications</strong>. Strassen reduces this to <strong>7 multiplications</strong> (at the expense of 18 additions/subtractions).
+                  </div>
+                </div>
+
+                <div class="quiz-card">
+                  <div class="quiz-question">Q3. State the time complexity of Strassen's algorithm and explain where the exponent comes from.</div>
+                  <button class="quiz-toggle-btn" onclick="toggleAnswer(this)">Reveal Answer</button>
+                  <div class="quiz-answer">
+                    <strong>O(n^2.807)</strong>. It comes from solving T(n) = 7T(n/2) + O(n²) using the Master Theorem: log₂ 7 ≈ 2.807.
+                  </div>
+                </div>
+
+                <div class="quiz-card">
+                  <div class="quiz-question">Q4. Solve the recurrence relation for Merge Sort: T(n) = 2T(n/2) + n using Master Theorem.</div>
+                  <button class="quiz-toggle-btn" onclick="toggleAnswer(this)">Reveal Answer</button>
+                  <div class="quiz-answer">
+                    Here a = 2, b = 2, and f(n) = n.<br>
+                    Calculate n^(log_b a) = n^(log₂ 2) = n¹ = n.<br>
+                    Since f(n) = Θ(n^(log_b a)), this falls under <strong>Case 2</strong>.<br>
+                    Therefore: <strong>T(n) = Θ(n log n)</strong>.
+                  </div>
+                </div>
+              </div>
+
+              <div class="quiz-card" style="margin-top: 10px;">
+                <div class="quiz-question">Q5. Why isn't Strassen's algorithm used for very small matrices (e.g., n = 4 or n = 8)?</div>
+                <button class="quiz-toggle-btn" onclick="toggleAnswer(this)">Reveal Answer</button>
+                <div class="quiz-answer">
+                  The large number of matrix additions and memory allocations creates a <strong>heavy constant overhead</strong> that outweighs the algorithmic benefit. For small n, naive O(n³) is significantly faster. Strassen is only superior beyond a "crossover threshold" (typically n ≥ 64 to 128).
+                </div>
+              </div>
+            `
+          }
+        ]
+      }
+    };
+
+    // ==========================================
+    // APP STATE & CONTROLLER
+    // ==========================================
+    let currentLecture = 1;
+    let currentSlide = 0;
+
+    function renderSlide() {
+      const lectureData = lectures[currentLecture];
+      const slide = lectureData.slides[currentSlide];
+      const stage = document.getElementById('slideStage');
+      const totalSlides = lectureData.slides.length;
+
+      const progressPercent = ((currentSlide + 1) / totalSlides) * 100;
+
+      stage.innerHTML = `
+        <div class="slide-header">
+          <div class="slide-meta">
+            <span class="tag ${slide.tagClass}">${slide.tag}</span>
+            <span class="slide-breadcrumbs">${slide.breadcrumb}</span>
+          </div>
+          <div class="slide-number">Slide ${currentSlide + 1} of ${totalSlides}</div>
+        </div>
+
+        <div class="slide-content">
+          <div>
+            <h1 class="slide-title">${slide.title}</h1>
+            <p class="slide-subtitle">${slide.subtitle}</p>
+          </div>
+          ${slide.html}
+        </div>
+
+        <div class="slide-footer">
+          <div class="keyboard-hint">
+            <span class="kbd">←</span> <span class="kbd">→</span> Navigate
+            <span class="kbd" style="margin-left: 8px;">Space</span> Next
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" style="width: ${progressPercent}%;"></div>
+          </div>
+
+          <div class="btn-group">
+            <button class="ctrl-btn" onclick="prevSlide()" ${currentSlide === 0 ? 'disabled' : ''}>← Previous</button>
+            <button class="ctrl-btn" onclick="nextSlide()" ${currentSlide === totalSlides - 1 ? 'disabled' : ''}>Next →</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchLecture(num) {
+      currentLecture = num;
+      currentSlide = 0;
+      document.querySelectorAll('.lecture-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx + 1 === num);
+      });
+      renderSlide();
+    }
+
+    function nextSlide() {
+      if (currentSlide < lectures[currentLecture].slides.length - 1) {
+        currentSlide++;
+        renderSlide();
+      }
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        renderSlide();
+      }
+    }
+
+    function toggleAnswer(btn) {
+      const answerDiv = btn.nextElementSibling;
+      if (answerDiv.classList.contains('show')) {
+        answerDiv.classList.remove('show');
+        btn.innerText = 'Reveal Answer';
+      } else {
+        answerDiv.classList.add('show');
+        btn.innerText = 'Hide Answer';
+      }
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        prevSlide();
+      } else if (e.key === '1') {
+        switchLecture(1);
+      } else if (e.key === '2') {
+        switchLecture(2);
+      } else if (e.key === '3') {
+        switchLecture(3);
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      }
+    });
+
+    // Initial render
+    renderSlide();
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+name: masterpi_flutter
+description: "Master Pi — Resilient Native Android Companion for Raspberry Pi 4 Headless Hub"
+publish_to: 'none'
+version: 4.0.0+1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  http: ^1.6.0
+  shared_preferences: ^2.5.5
+  path_provider: ^2.1.6
+  flutter_markdown: ^0.7.7+1
+  open_filex: ^4.7.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

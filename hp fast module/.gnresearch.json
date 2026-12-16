@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "name": "HP Fast Module (Linux Speed & Dual-SSD)",
+  "category": "Systems & Linux Ops",
+  "subcategory": "OS Performance Tuning",
+  "status": "completed",
+  "completion_pct": 95,
+  "summary": "Forensic Linux performance audit, journal/swap/power optimization, and dual-SSD setup scripts for laptop responsiveness.",
+  "problem": "Laptop experienced 1-4s UI stalls, disk-swap thrashing, 4.6 GB systemd journal bloat, and unutilized second SSD space.",
+  "solution": "Built verify_proof.sh benchmark harness, 1_boost_performance.sh, 2_setup_dual_ssd.sh, and full SSD storage mapping report.",
+  "stack": [
+    "Bash",
+    "systemd",
+    "sysctl",
+    "Linux Storage"
+  ],
+  "impact": "Reclaimed 26 GB root disk space (22G -> 48G free), switched power profile to performance, and mounted /dev/sda4 cleanly.",
+  "key_files": [
+    "INVESTIGATION_REPORT.md",
+    "SSD_STORAGE_MAP.md",
+    "1_boost_performance.sh",
+    "verify_proof.sh"
+  ],
+  "launch_cmd": "",
+  "next_steps": [],
+  "tags": [
+    "linux",
+    "performance",
+    "ssd",
+    "swap",
+    "bash",
+    "optimization"
+  ],
+  "updated_at": "2026-11-10T18:18:00+02:00"
+}

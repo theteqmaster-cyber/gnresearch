@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "name": "Latitude Control Desk",
+  "category": "Systems & Linux Ops",
+  "subcategory": "Disk Migration & Recovery",
+  "status": "active",
+  "completion_pct": 100,
+  "summary": "Direct-Ethernet visual migration cockpit and 7-point truth verifier for cloning Linux Mint 22.1 + Gateway + configs onto a 512 GB SSD in a spare Latitude (booted from Mint USB) for zero-reinstall transplant into an old Latitude E7470.",
+  "problem": "Migrate a 166 GB UEFI Linux Mint 22.1 workstation over a direct Ethernet cable onto a used 512 GB SSD without starting over, with safe wipe guardrails, real progress truth across pause/resume, guaranteed UEFI first-boot on a different motherboard, and mathematical verification.",
+  "solution": "Built a localhost Python/HTML Control Desk GUI (control_desk.py on :8787) reading real target df bytes and kernel NIC TX stats, clean SIGTERM pause/resume resumable rsync (zstd + AES-GCM), interactive USB-blacklisted 512 GB wipe/GPT formatter, dual-path UEFI GRUB chroot (--no-nvram + --removable BOOTX64.EFI), and a 7-point 100% truth verifier (dry-run diff, folder parity, disk totals, fstab UUIDs, UEFI binaries, swapfile, mountpoints).",
+  "stack": ["Python", "Bash", "HTML/CSS/JS", "rsync", "OpenSSH", "GPT/UEFI", "GRUB"],
+  "impact": "All 6 Bash scripts and control_desk.py syntax-verified and smoke-tested live (200 OK on GUI, script server, and live enp1s0/source telemetry reporting 163.1 GB expected sync).",
+  "key_files": [
+    "launch_control_desk.sh",
+    "control_desk.py",
+    "static/index.html",
+    "01_hp_setup_ethernet.sh",
+    "02_latitude_prepare_target.sh",
+    "03_hp_sync_os.sh",
+    "04_latitude_make_bootable.sh",
+    "05_verify_migration.sh",
+    "excludes.txt",
+    "README.md"
+  ],
+  "launch_cmd": "sudo bash ./launch_control_desk.sh",
+  "next_steps": [
+    "Run sudo bash ./launch_control_desk.sh on HP and run Step 2 one-liner on Spare Latitude Mint USB",
+    "Complete Pass 1, Pass 2, Make Bootable, confirm 7/7 (100%) in Verifier, safely unmount, and swap 512 GB SSD into old Latitude"
+  ],
+  "tags": ["latitude", "ssd-migration", "linux-mint", "rsync", "uefi", "grub", "ethernet", "control-desk", "verifier"],
+  "updated_at": "2026-12-03T12:52:00+02:00"
+}

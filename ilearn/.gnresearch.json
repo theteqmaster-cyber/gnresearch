@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "name": "iLearn SCS2212 Study Decks",
+  "category": "Academic & Research",
+  "subcategory": "Algorithms Lectures",
+  "status": "active",
+  "completion_pct": 85,
+  "summary": "Structured SCS2212 Design & Analysis of Algorithms markdown study deck and generated lecture PowerPoints.",
+  "problem": "Turn dense algorithm theory lectures into visual slide decks and concise exam notes.",
+  "solution": "Created scs2212_full_study_deck.md, cgp_standout_secret.md, and 3 PPTX decks (Analysis, Asymptotic Notations, Divide & Conquer / Strassen).",
+  "stack": [
+    "Markdown",
+    "PPTX",
+    "SCS2212"
+  ],
+  "impact": "Ready-to-review lecture slide decks for core algorithm topics.",
+  "key_files": [
+    "scs2212_full_study_deck.md",
+    "cgp_standout_secret.md"
+  ],
+  "launch_cmd": "",
+  "next_steps": [
+    "Add dynamic programming and greedy algorithm decks"
+  ],
+  "tags": [
+    "scs2212",
+    "algorithms",
+    "ilearn",
+    "slides",
+    "nust"
+  ],
+  "updated_at": "2026-10-26T07:32:00+02:00"
+}

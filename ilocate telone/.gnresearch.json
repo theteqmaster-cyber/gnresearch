@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "name": "iLocate TelOne",
+  "category": "Systems & Linux Ops",
+  "subcategory": "LTE RF Diagnostics & Linux Networking",
+  "status": "completed",
+  "completion_pct": 100,
+  "summary": "TelOne Blaze LTE (Band 20, 800 MHz) RF root-cause investigation and Linux TCP BBR + segmented download resilience toolkit.",
+  "problem": "TelOne Blaze LTE on a fixed-antenna Cudy LT500 V2.0 recorded 15 Mbps off-peak but dropped to ~1 Mbps daytime, with single-file downloads decaying from 2 Mbps to 48 KB/s until manually paused and resumed.",
+  "solution": "Diagnosed 3-way Band 20 co-channel interference (PCI 11/10/149 on EARFCN 6350 yielding negative SINR at peak), measured 2.8x 4-stream vs 1-stream throughput (8.16 vs 2.94 Mbps), and built persistent TCP BBR + fq scripts, an 8-stream auto-resuming aria2c wrapper, and a 5-dimension CSV network probe.",
+  "stack": ["Linux Networking", "TCP BBR", "Bash", "Python 3", "aria2c", "LTE AT Diagnostics"],
+  "impact": "Root-caused peak-hour slowdown to negative SINR + single-flow TCP/CGNAT decay, documented repeatable RF & AT diagnostics for Cudy LT500 (Quectel EC200A), and delivered ready-to-run BBR tuning, multi-stream downloader, and CSV benchmarker.",
+  "key_files": ["README.md", "enable-bbr.sh", "revert-bbr.sh", "fast-dl.sh", "probe.py"],
+  "launch_cmd": "./enable-bbr.sh",
+  "next_steps": ["Run ./enable-bbr.sh once with sudo and compare python3 probe.py before/after results", "Optional future hardware upgrade: high-eave IP65 Passive PoE mount facing the outdoor fast direction"],
+  "tags": ["ilocate", "telone", "blaze", "lte", "bbr", "cudy", "lt500", "sinr", "aria2", "networking", "linux"],
+  "updated_at": "2026-12-08T01:04:00+02:00"
+}

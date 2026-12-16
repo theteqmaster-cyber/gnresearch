@@ -1,0 +1,59 @@
+[
+  {
+    "id": "ai",
+    "title": "Artificial Intelligence",
+    "tag": "AI",
+    "icon": "sparkles",
+    "summary": "Practical, grounded AI tailored to real African markets — from counterfeit verification to offline-first local intelligence."
+  },
+  {
+    "id": "networking",
+    "title": "Networking & Infrastructure",
+    "tag": "NET",
+    "icon": "network",
+    "summary": "Resilient connectivity, low-bandwidth engineering, and dependable local-first digital infrastructure built to overcome constraints."
+  },
+  {
+    "id": "mobile",
+    "title": "Mobile Applications",
+    "tag": "APP",
+    "icon": "smartphone",
+    "summary": "Snappy, accessible mobile experiences built for everyday smartphones so innovation reaches people right in their hands."
+  },
+  {
+    "id": "security",
+    "title": "Cyber Security",
+    "tag": "SEC",
+    "icon": "shield",
+    "summary": "Trustworthy authentication, anti-abuse protection, and proactive defensive engineering for modern digital services."
+  },
+  {
+    "id": "awareness",
+    "title": "Digital Awareness",
+    "tag": "AWR",
+    "icon": "radar",
+    "summary": "Helping communities, students, and small businesses recognize online threats, scams, and emerging tech opportunities."
+  },
+  {
+    "id": "cyber-etiquette",
+    "title": "Cyber Etiquette",
+    "tag": "ETQ",
+    "icon": "compass",
+    "summary": "Championing responsible digital citizenship, ethical conduct, privacy respect, and healthy online communities."
+  },
+  {
+    "id": "tech-for-all",
+    "title": "Tech for All",
+    "tag": "ALL",
+    "icon": "globe",
+    "summary": "Breaking down economic and technical barriers so every student, creator, and entrepreneur can participate in the tech wave."
+  },
+  {
+    "id": "knowledge-is-power",
+    "title": "Knowledge is Power",
+    "tag": "EDU",
+    "icon": "book",
+    "summary": "Documenting every build, sharing open guides, and leaving a public digital trail that empowers the next wave of builders."
+  }
+]
+

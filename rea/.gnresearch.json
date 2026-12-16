@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "name": "REA Reverse-Engineering Tooling Study",
+  "category": "Systems & Linux Ops",
+  "subcategory": "RE Tooling Research",
+  "status": "completed",
+  "completion_pct": 100,
+  "summary": "Deep-dive research report evaluating morluto/rea reverse-engineering assistant architecture and workflows.",
+  "problem": "Assess modern AI-assisted reverse-engineering tooling before Android/embedded RE sprints.",
+  "solution": "Compiled detailed technical evaluation in rea_deep_dive_research.md.",
+  "stack": [
+    "Markdown",
+    "Reverse Engineering"
+  ],
+  "impact": "Guided subsequent Naruto Senki and Egrossa1 RE workflows.",
+  "key_files": [
+    "rea_deep_dive_research.md"
+  ],
+  "launch_cmd": "",
+  "next_steps": [],
+  "tags": [
+    "reverse-engineering",
+    "rea",
+    "research"
+  ],
+  "updated_at": "2026-10-13T09:08:00+02:00"
+}

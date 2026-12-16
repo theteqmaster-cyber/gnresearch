@@ -1,0 +1,8 @@
+{
+  "tv_name": "[TV] SmartTv",
+  "tv_mac": "F2:70:4F:86:5C:E0",
+  "display_mode": "extend",
+  "extend_side": "left",
+  "preset": "1080p30",
+  "audio_enabled": true
+}

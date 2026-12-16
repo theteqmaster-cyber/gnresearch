@@ -1,0 +1,87 @@
+{
+  "brand": {
+    "name": "iDevMight29K",
+    "short_name": "iDevMight29K",
+    "parent_org": "MPAS",
+    "tagline": "Architecture & Innovation for the Local Context — and Beyond.",
+    "subtagline": "An innovation foundation under MPAS building resilient systems, scaling revenue infrastructure, overcoming walls, and turning community-driven engineering into lasting impact.",
+    "location": "Bulawayo, Zimbabwe",
+    "country": "Zimbabwe",
+    "email": "hello@idevmight29k.org",
+    "email_note": "Placeholder contact email — update this single line in data/ecosystem.json to update all 5 sites.",
+    "handle": "@idevmight29k",
+    "founded_year": 2026,
+    "google_site_verification": "YeMw6M6EY0i60hIXDBcv6wgXV7P9U7i05XAFY51YcXc"
+  },
+  "repos_root": "/home/mphatic/Desktop/idevmight29k",
+  "sites": {
+    "idevmight29k": {
+      "repo": "idevmight29k",
+      "url": "https://idevmight29k.vercel.app",
+      "label": "iDevMight29K Hub",
+      "title": "iDevMight29K — Innovation Foundation under MPAS",
+      "description": "iDevMight29K is an innovation foundation under MPAS architecting and building AI, networking, mobile, and cybersecurity systems for Zimbabwe and beyond."
+    },
+    "idevmight29kblog": {
+      "repo": "idevmight29kblog",
+      "url": "https://idevmight29kblog.vercel.app",
+      "label": "iDevMight29K Blog",
+      "title": "iDevMight29K Blog — AI, Security, Cyber Etiquette & Tech for All",
+      "description": "Official journal of iDevMight29K: hackathon trails, AI engineering, networking, mobile apps, digital awareness, and cyber etiquette."
+    },
+    "mphathisim": {
+      "repo": "mphathisim",
+      "url": "https://mphathisim.vercel.app",
+      "label": "Mphathisi Ndlovu",
+      "title": "Mphathisi Ndlovu (Mphatic) — Team Lead at iDevMight29K",
+      "description": "Portfolio of Mphathisi Ndlovu, Team Lead & Systems Architect at iDevMight29K under MPAS."
+    },
+    "siyapk": {
+      "repo": "siyapk",
+      "url": "https://siyapk.vercel.app",
+      "label": "Siyabonga P. Khumalo",
+      "title": "Siyabonga P. Khumalo — Product Manager at iDevMight29K",
+      "description": "Portfolio of Siyabonga P. Khumalo, Product Manager at iDevMight29K under MPAS."
+    },
+    "vongaim": {
+      "repo": "vongaim",
+      "url": "https://vongaim.vercel.app",
+      "label": "Vongai Mukwakwambi",
+      "title": "Vongai Mukwakwambi — Research Lead at iDevMight29K",
+      "description": "Portfolio of Vongai Mukwakwambi, Research Lead at iDevMight29K under MPAS."
+    }
+  },
+  "socials": [
+    {
+      "id": "linkedin",
+      "name": "LinkedIn",
+      "handle": "@idevmight29k",
+      "url": "https://www.linkedin.com/in/idevmight29k"
+    },
+    {
+      "id": "twitter",
+      "name": "X / Twitter",
+      "handle": "@idevmight29k",
+      "url": "https://x.com/idevmight29k"
+    },
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "handle": "@idevmight29k",
+      "url": "https://www.tiktok.com/@idevmight29k"
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "handle": "@idevmight29k",
+      "url": "https://www.instagram.com/idevmight29k"
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "handle": "@idevmight29k",
+      "url": "https://www.facebook.com/idevmight29k"
+    }
+  ]
+}
+

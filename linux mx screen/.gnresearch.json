@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "name": "Linux MX Screen",
+  "category": "Systems & Linux Ops",
+  "subcategory": "Display & Linux Desktop",
+  "status": "active",
+  "completion_pct": 40,
+  "summary": "Linux Mint Cinnamon X11 display scaling investigation for an HP ProBook 450 G6 15.6-inch 1366x768 panel.",
+  "problem": "Applications and split windows feel overly zoomed-in on the 15.6-inch HP ProBook 450 G6 because the native panel is 1366x768 and Cinnamon settings do not allow scaling below 100%.",
+  "solution": "Audited X11 display telemetry (eDP-1 1366x768 at 96 DPI) and identified three safe downscaling presets: native crisp font/UI shrink (~82%), virtual HD+ (1708x960 via xrandr 1.25x with matching --panning and --fb), and virtual Full HD (1920x1080 via xrandr 1.406x).",
+  "stack": ["Linux Mint", "X11", "Cinnamon", "xrandr"],
+  "impact": "Diagnosed root cause of cramped workspace and mapped safe xrandr + font scaling options ready for a 1-click mode switcher.",
+  "key_files": [],
+  "launch_cmd": "",
+  "next_steps": ["Optional: build a 1-click screen-mode.sh switcher for native, crisp, HD+, and FHD presets"],
+  "tags": ["linux", "mx", "screen", "display", "xrandr", "scaling", "cinnamon", "1366x768"],
+  "updated_at": "2026-12-08T12:49:00+02:00"
+}

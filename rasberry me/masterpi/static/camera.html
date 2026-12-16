@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sony IMX500 Camera — Master Pi</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body>
+  <div id="appRoot" data-bleed="1">
+    <div class="open-workspace">
+      <div class="open-subbar">
+        <div>
+          <h1>Sony IMX500 Live Camera</h1>
+          <small>On-demand 1024×768 feed with resilient frame engine — auto-sleeps when stopped to keep Pi cool</small>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="nav-pill" id="camPill">IDLE (COOL)</span>
+          <button type="button" class="btn sm primary" id="btnToggle">▶ Start Live View</button>
+          <button type="button" class="btn sm" id="btnMode" title="Switch between MJPEG stream and Frame-Sync live mode">Mode: Auto</button>
+          <a class="btn sm emerald" href="/api/camera/snapshot" target="_blank" download="masterpi_snapshot.jpg">📷 Snap Photo</a>
+          <button type="button" class="btn sm" id="btnFull" title="Fullscreen">⛶</button>
+        </div>
+      </div>
+
+      <div class="cam-stage" id="camStage">
+        <img id="camImg" alt="IMX500 Live Feed" style="display:none" />
+        <div id="camIdle" style="text-align:center;color:var(--text-secondary);padding:32px;max-width:460px">
+          <div style="font-size:3rem;margin-bottom:12px">📷</div>
+          <div style="font-size:1.1rem;font-weight:700;color:#fff">Sony IMX500 Standing By</div>
+          <p style="font-size:0.86rem;margin-top:8px;line-height:1.6">
+            Tap <b>▶ Start Live View</b> for smooth live preview, or <b>📷 Snap Photo</b> for an instant full 1024×768 JPEG.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/shell.js"></script>
+  <script>
+    MasterPi.init('camera', 'Sony IMX500 Camera');
+
+    let streaming = false;
+    let streamMode = 'auto'; // auto | mjpeg | frames
+    let activeEngine = 'none';
+    let frameTimer = null;
+    let watchdogTimer = null;
+    let frameCount = 0;
+    let fpsStart = 0;
+    let preloader = null;
+
+    const camStage = document.getElementById('camStage');
+    const camImg = document.getElementById('camImg');
+    const camIdle = document.getElementById('camIdle');
+    const btnToggle = document.getElementById('btnToggle');
+    const btnMode = document.getElementById('btnMode');
+    const camPill = document.getElementById('camPill');
+
+    function startFrameLoop() {
+      if (!streaming) return;
+      activeEngine = 'frames';
+      clearTimeout(watchdogTimer);
+      clearTimeout(frameTimer);
+      frameCount = 0;
+      fpsStart = performance.now();
+      camPill.textContent = '● LIVE (SYNC)';
+      camPill.className = 'nav-pill emerald';
+
+      const pump = () => {
+        if (!streaming || activeEngine !== 'frames') return;
+        const img = new Image();
+        preloader = img;
+        const t0 = performance.now();
+        img.onload = () => {
+          if (!streaming || activeEngine !== 'frames') return;
+          camImg.src = img.src;
+          camImg.style.display = 'block';
+          camIdle.style.display = 'none';
+          frameCount++;
+          const elapsed = (performance.now() - fpsStart) / 1000;
+          if (elapsed >= 1.5) {
+            const fps = (frameCount / elapsed).toFixed(1);
+            camPill.textContent = `● LIVE • ${fps} FPS`;
+            frameCount = 0;
+            fpsStart = performance.now();
+          }
+          const delay = Math.max(25, 85 - (performance.now() - t0));
+          frameTimer = setTimeout(pump, delay);
+        };
+        img.onerror = () => {
+          if (!streaming || activeEngine !== 'frames') return;
+          camPill.textContent = 'RECONNECTING...';
+          camPill.className = 'nav-pill amber';
+          frameTimer = setTimeout(pump, 700);
+        };
+        img.src = '/api/camera/frame?t=' + Date.now();
+      };
+      pump();
+    }
+
+    function startMjpeg() {
+      if (!streaming) return;
+      activeEngine = 'mjpeg';
+      camPill.textContent = 'CONNECTING...';
+      camPill.className = 'nav-pill cyan';
+      let gotFirstFrame = false;
+
+      camImg.onload = () => {
+        if (!streaming || activeEngine !== 'mjpeg') return;
+        gotFirstFrame = true;
+        clearTimeout(watchdogTimer);
+        camImg.style.display = 'block';
+        camIdle.style.display = 'none';
+        camPill.textContent = '● LIVE (MJPEG)';
+        camPill.className = 'nav-pill emerald';
+      };
+      camImg.onerror = () => {
+        if (!streaming || activeEngine !== 'mjpeg') return;
+        if (streamMode === 'auto') {
+          startFrameLoop();
+        } else {
+          camPill.textContent = 'STREAM ERROR';
+          camPill.className = 'nav-pill rose';
+        }
+      };
+
+      camImg.src = '/api/camera/stream?t=' + Date.now();
+      // If MJPEG does not deliver its first frame within 3.2s, seamlessly switch to double-buffered Frame Sync
+      clearTimeout(watchdogTimer);
+      watchdogTimer = setTimeout(() => {
+        if (streaming && activeEngine === 'mjpeg' && !gotFirstFrame && streamMode === 'auto') {
+          camImg.onload = null;
+          camImg.onerror = null;
+          camImg.removeAttribute('src');
+          startFrameLoop();
+        }
+      }, 3200);
+    }
+
+    function startStream() {
+      streaming = true;
+      btnToggle.textContent = '⏹ Stop Live View';
+      btnToggle.className = 'btn sm danger';
+      if (streamMode === 'frames') startFrameLoop();
+      else startMjpeg();
+    }
+
+    function stopStream() {
+      streaming = false;
+      activeEngine = 'none';
+      clearTimeout(frameTimer);
+      clearTimeout(watchdogTimer);
+      camImg.onload = null;
+      camImg.onerror = null;
+      if (preloader) { preloader.onload = null; preloader.onerror = null; preloader = null; }
+      camImg.removeAttribute('src');
+      camImg.style.display = 'none';
+      camIdle.style.display = 'block';
+      btnToggle.textContent = '▶ Start Live View';
+      btnToggle.className = 'btn sm primary';
+      camPill.textContent = 'IDLE (COOL)';
+      camPill.className = 'nav-pill';
+      fetch('/api/camera/stop', { method: 'POST' }).catch(() => {});
+    }
+
+    btnToggle.onclick = () => streaming ? stopStream() : startStream();
+    btnMode.onclick = () => {
+      const order = ['auto', 'frames', 'mjpeg'];
+      streamMode = order[(order.indexOf(streamMode) + 1) % order.length];
+      btnMode.textContent = streamMode === 'auto' ? 'Mode: Auto' : (streamMode === 'frames' ? 'Mode: Frame-Sync' : 'Mode: MJPEG');
+      if (streaming) {
+        stopStream();
+        setTimeout(startStream, 250);
+      }
+    };
+    document.getElementById('btnFull').onclick = () => {
+      if (!document.fullscreenElement) camStage.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    };
+    window.addEventListener('beforeunload', () => {
+      if (streaming) navigator.sendBeacon('/api/camera/stop');
+    });
+  </script>
+</body>
+</html>

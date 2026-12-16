@@ -1,0 +1,82 @@
+[
+  {
+    "timestamp": "2026-11-16 01:31:33",
+    "customer_id": "573952",
+    "masked_name": "Gumbo E***",
+    "segment": "SME",
+    "active_gate": "Gate 1: Heal (Friction Quarantine)",
+    "decision_type": "Suppress Credit & Escalate KYC/Dispute",
+    "suppressed_offers": "SME Working Capital Facility (Credit Line); BancABC Visa International Credit Card; Foreign Currency Account (FCA)",
+    "staff_note": "Automated verification test entry"
+  },
+  {
+    "timestamp": "2026-11-16 01:29:18",
+    "customer_id": "573952",
+    "masked_name": "Gumbo E***",
+    "segment": "SME",
+    "active_gate": "Gate 1: Heal (Friction Quarantine)",
+    "decision_type": "Suppress Credit & Escalate KYC/Dispute",
+    "suppressed_offers": "SME Working Capital Facility (Credit Line); BancABC Visa International Credit Card; Foreign Currency Account (FCA)",
+    "staff_note": "Automated verification test entry"
+  },
+  {
+    "timestamp": "2026-11-15 08:31:56",
+    "customer_id": "573952",
+    "masked_name": "Gumbo E***",
+    "segment": "SME",
+    "active_gate": "Gate 1: Heal (Friction Quarantine)",
+    "decision_type": "Suppress Credit & Escalate KYC/Dispute",
+    "suppressed_offers": "SME Working Capital Facility (Credit Line); BancABC Visa International Credit Card; Foreign Currency Account (FCA)",
+    "staff_note": "Automated verification test entry"
+  },
+  {
+    "timestamp": "2026-11-14 22:05:35",
+    "customer_id": "573952",
+    "masked_name": "Gumbo E***",
+    "segment": "SME",
+    "active_gate": "Gate 1: Heal (Friction Quarantine)",
+    "decision_type": "Suppress Credit & Escalate KYC/Dispute",
+    "suppressed_offers": "SME Working Capital Facility (Credit Line); BancABC Visa International Credit Card; Foreign Currency Account (FCA)",
+    "staff_note": "Automated verification test entry"
+  },
+  {
+    "timestamp": "2026-11-14 22:00:00",
+    "customer_id": "573952",
+    "masked_name": "Gumbo E***",
+    "segment": "SME",
+    "active_gate": "Gate 1: Heal (Friction Quarantine)",
+    "decision_type": "Suppress Credit & Escalate KYC/Dispute",
+    "suppressed_offers": "SME Working Capital Facility (Credit Line); BancABC Visa International Credit Card; Foreign Currency Account (FCA)",
+    "staff_note": "Automated verification test entry"
+  },
+  {
+    "timestamp": "2026-11-14 21:59:18",
+    "customer_id": "573952",
+    "masked_name": "Gumbo E***",
+    "segment": "SME",
+    "active_gate": "Gate 1: Heal (Friction Quarantine)",
+    "decision_type": "Suppress Credit & Escalate KYC/Dispute",
+    "suppressed_offers": "SME Working Capital Facility (Credit Line); BancABC Visa International Credit Card; Foreign Currency Account (FCA)",
+    "staff_note": "Automated verification test entry"
+  },
+  {
+    "timestamp": "2026-11-14 21:30:12",
+    "customer_id": "573952",
+    "masked_name": "Gumbo E***",
+    "segment": "SME",
+    "active_gate": "Gate 1: Heal (Friction Quarantine)",
+    "decision_type": "Suppress Credit & Escalate KYC/Dispute",
+    "suppressed_offers": "SME Working Capital Facility (Credit Line); BancABC Visa International Credit Card; Foreign Currency Account (FCA)",
+    "staff_note": "Verified Status=Restricted, KYC=Pending, Ticket=Payment reversal request. Blocked all loan/card prompts; routed to Branch Compliance."
+  },
+  {
+    "timestamp": "2026-11-14 21:31:05",
+    "customer_id": "577454",
+    "masked_name": "Vimbai S***",
+    "segment": "Retail",
+    "active_gate": "Gate 2: Retain (Inactivity Defense)",
+    "decision_type": "Assign RM Retention Call",
+    "suppressed_offers": "Commercial Cross-Sell Deferred Until Re-Engaged",
+    "staff_note": "245d silent vs 9.2d personal rhythm (26.5x gap ratio). Assigned priority retention check-in."
+  }
+]

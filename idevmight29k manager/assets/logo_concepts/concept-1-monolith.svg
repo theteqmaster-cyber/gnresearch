@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="c1Rim" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="55%" stop-color="#0D9488"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="c1Arch" x1="22" y1="49" x2="42" y2="35" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="c1Spark" x1="26" y1="8" x2="38" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <!-- Obsidian Squircle Base -->
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="#0B1220"/>
+  <rect x="3.75" y="3.75" width="56.5" height="56.5" rx="14.25" stroke="url(#c1Rim)" stroke-width="1.5" stroke-opacity="0.75"/>
+  <!-- Architectural M Monolith -->
+  <path d="M14 49V21.5L19.5 21.5L32 34.5L44.5 21.5L50 21.5V49H43.5V31.5L32 43.2L20.5 31.5V49H14Z" fill="#F8FAFC"/>
+  <!-- Rising Emerald Bridge Keystone Underneath -->
+  <path d="M24 49L32 41L40 49H24Z" fill="url(#c1Arch)"/>
+  <!-- Gold Breakthrough 4-Point Innovation Spark Above Apex -->
+  <path d="M32 7.5L34.1 13.4L40 15.5L34.1 17.6L32 23.5L29.9 17.6L24 15.5L29.9 13.4L32 7.5Z" fill="url(#c1Spark)"/>
+</svg>
+

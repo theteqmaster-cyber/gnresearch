@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "name": "Graph Shortest Path Search (SSSP Paper)",
+  "category": "Academic & Research",
+  "subcategory": "Algorithms & IEEE Paper",
+  "status": "active",
+  "completion_pct": 85,
+  "summary": "Empirical systems research paper and IEEE LaTeX/DOCX/PDF drafts analyzing breaking the sorting barrier for directed SSSP.",
+  "problem": "Synthesize theoretical directed SSSP breakthroughs into a rigorous empirical systems paper with IEEE formatting.",
+  "solution": "Built full markdown, IEEE LaTeX (draft1_ieee.tex), DOCX, and PDF drafts alongside primary SSSP reference PDF.",
+  "stack": [
+    "LaTeX",
+    "IEEE",
+    "Markdown",
+    "Algorithms"
+  ],
+  "impact": "Complete multi-format Draft 1 ready for experimental benchmarks and review.",
+  "key_files": [
+    "draft1_empirical_systems.md",
+    "draft1_ieee.tex",
+    "draft1_empirical_systems.pdf"
+  ],
+  "launch_cmd": "",
+  "next_steps": [
+    "Add benchmark plots and finalize draft 2"
+  ],
+  "tags": [
+    "algorithms",
+    "sssp",
+    "graphs",
+    "ieee",
+    "latex",
+    "paper"
+  ],
+  "updated_at": "2026-10-22T12:46:00+02:00"
+}

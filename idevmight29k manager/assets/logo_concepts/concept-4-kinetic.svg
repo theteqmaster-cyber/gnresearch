@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="c4Slash" x1="12" y1="48" x2="54" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="60%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="c4Dot" x1="12" y1="12" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCD34D"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+  </defs>
+  <!-- Crisp Rounded Dark Emblem -->
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="#0F172A"/>
+  <rect x="3.75" y="3.75" width="56.5" height="56.5" rx="14.25" stroke="#1E293B" stroke-width="1.5"/>
+  <!-- Kinetic 'i' Pillar (Gold Diamond Spark + Emerald Stem) -->
+  <rect x="14.2" y="13.5" width="7.2" height="7.2" rx="2" transform="rotate(45 17.8 17.1)" fill="url(#c4Dot)"/>
+  <path d="M13 26.5H19.6L16.4 48H9.8L13 26.5Z" fill="url(#c4Slash)"/>
+  <!-- Forward-Leaning Kinetic 'M' Wing -->
+  <path d="M23.5 48L27.5 21H34.2L39.3 33.8L47.8 21H54.4L50.4 48H44.1L46.7 30.8L39.6 41.2H36.3L32.1 30.8L29.6 48H23.5Z" fill="#FAFBF9"/>
+  <!-- Subtle Gold Speed Underline -->
+  <path d="M24 52.5H49" stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.85"/>
+</svg>
+

@@ -1,0 +1,34 @@
+# Latitude Control Desk — Safe OS Migration Exclude List
+# Virtual kernel/runtime filesystems (recreated as empty mountpoints on target)
+/dev/*
+/proc/*
+/sys/*
+/tmp/*
+/run/*
+/mnt/*
+/media/*
+/lost+found
+
+# Virtual per-user FUSE RAM mounts (recreated automatically on login; root cannot stat user FUSE)
+/home/*/.gvfs
+/home/*/.cache/doc
+/home/*/.cache/gvfs
+
+# Recreated cleanly on target 512 GB SSD (saves transferring 2 GB of zeros)
+/swapfile
+
+# Recreatable caches & trash (keeps migration fast and clean without losing any configs/data)
+/var/cache/apt/archives/*.deb
+/var/cache/apt/archives/partial/*
+/var/tmp/*
+/home/*/.local/share/Trash/*
+/home/*/.cache/thumbnails/*
+/home/*/.cache/mozilla/firefox/*/cache2/*
+/home/*/.cache/google-chrome/*/Cache/*
+/home/*/.cache/BraveSoftware/*/Cache/*
+/home/*/.cache/vivaldi/*/Cache/*
+/root/.cache/*
+
+# Exclude live Control Desk runtime logs/state so Pass 2 diff stays 0-diff clean
+/home/mphatic/Desktop/gnresearch/latitude control desk/.runtime/*
+

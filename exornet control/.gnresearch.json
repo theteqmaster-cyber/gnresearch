@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "name": "Exornet Control Room",
+  "category": "Flagship & AI Systems",
+  "subcategory": "Hackathon Strategy & Consumer Trust AI",
+  "status": "active",
+  "completion_pct": 100,
+  "summary": "War-room strategy dossier and command hub for Exornet — Zimbabwe's CAIMEx-powered consumer shield against EcoCash/Econet scams and counterfeit drinks, cosmetics, and medicines for Econet E-Novate Hackathon 2026.",
+  "problem": "Zimbabwe loses ~$1.2B annually to counterfeit drinks, cosmetics, and groceries while phishing syndicates drain mobile wallets; global apps miss local shortcodes, batch codes, and zero-data USSD users.",
+  "solution": "Built the E-Novate war-room dossier and rebuilt the Exornet PHP/SQLite/CAIMEx web platform from scratch with a 1.2s decoy reveal, clean breathable 4-card hub (Live Demo, Slide Deck, GitHub, Team), and server-side private war-room gating across /home/mphatic/Desktop/exornet and /home/mphatic/Desktop/idevmight.",
+  "stack": ["PHP 8.3", "SQLite WAL", "HTML5 Canvas", "CSS3", "JavaScript", "Vercel PHP", "CAIMEx API"],
+  "impact": "Production Exornet showcase live on https://idevmight.mphathisi.com featuring polished 2:00 Apple-style demo video (/video & /videos/exornet_demo.mp4 with Mudiwa Janet instrumental), OCR noise-filtered Product Verification (14 Zim SKUs, Firefox ZXing fallback, zero false-genuine verdicts), 10/day guest quota with IP/subnet/device/cookie anti-abuse shield & CAIMEx AI token fuse, /pricing plans, all 16 official Zimbabwe languages, /deck, Devpost story, and private /warroom (idevmight 9ac37e4, exornet 3d36ae8; 16/16 checks passing).",
+  "key_files": ["index.html", "exornet_war_room.html", "devpost_story.md"],
+  "launch_cmd": "xdg-open index.html",
+  "next_steps": ["Submit final Devpost project story, live demo URL, and video link", "Optional: add CAIMEX_API_KEY in Vercel environment variables if live LLM enrichment is desired", "Prepare for Sat 5 Dec Challenge Bank and Sun 6 Dec Conditional Screening Challenge"],
+  "tags": ["exornet", "idevmight", "teqmaster", "econet", "enovate", "caimex", "ecocash", "counterfeit", "zimbabwe"],
+  "updated_at": "2026-12-05T01:55:00+02:00"
+}

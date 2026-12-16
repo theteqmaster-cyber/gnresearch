@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "name": "New World Office Suite (ArtCraft MCP)",
+  "category": "Systems & Linux Ops",
+  "subcategory": "Desktop Office & MCP",
+  "status": "completed",
+  "completion_pct": 100,
+  "summary": "Automated Linux deployment and MCP integration for Rust-based WordCraft, GridCraft, and DeckCraft desktop office suite.",
+  "problem": "Needed a lightweight native Linux alternative to MS Office with direct AI MCP server integration.",
+  "solution": "Authored download_all_craft_apps.sh (203 LOC) extracting AppImages, CLIs, and icons for all three apps (v0.6.1) plus AI agent integration guides.",
+  "stack": [
+    "Bash",
+    "Rust AppImages",
+    "MCP"
+  ],
+  "impact": "Operational MCP office servers (wordcraft, gridcraft, deckcraft) running live in agent environment.",
+  "key_files": [
+    "README.md",
+    "AI_AGENTS_GUIDE.md",
+    "download_all_craft_apps.sh"
+  ],
+  "launch_cmd": "",
+  "next_steps": [],
+  "tags": [
+    "office",
+    "mcp",
+    "wordcraft",
+    "gridcraft",
+    "deckcraft",
+    "linux"
+  ],
+  "updated_at": "2026-10-26T10:00:00+02:00"
+}

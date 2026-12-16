@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "name": "PHP Alert (CVE-2026 Hardening Audit)",
+  "category": "Systems & Linux Ops",
+  "subcategory": "Security & Web Hardening",
+  "status": "completed",
+  "completion_pct": 100,
+  "summary": "Local Apache + mod_php security exposure audit and step-by-step PHP-FPM + mpm_event migration runbook.",
+  "problem": "Needed to assess local PHP 8.3 + Apache mod_php exposure behind Cloudflare tunnel against PHP2Shell RCE advisories.",
+  "solution": "Authored php_alert_research.md (192 lines) and operator migration guide php_fpm_migration_guide.md (163 lines).",
+  "stack": [
+    "Markdown",
+    "Apache",
+    "PHP-FPM",
+    "Security Audit"
+  ],
+  "impact": "Actionable remediation runbook ready for execution.",
+  "key_files": [
+    "php_alert_research.md",
+    "php_fpm_migration_guide.md"
+  ],
+  "launch_cmd": "",
+  "next_steps": [
+    "Apply php8.3-fpm migration runbook on local Apache host"
+  ],
+  "tags": [
+    "php",
+    "security",
+    "cve",
+    "apache",
+    "hardening"
+  ],
+  "updated_at": "2026-10-22T16:03:00+02:00"
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "name": "Craft MSSuite MCP Research",
+  "category": "Systems & Linux Ops",
+  "subcategory": "MCP & Tooling Research",
+  "status": "completed",
+  "completion_pct": 100,
+  "summary": "Architecture deep-dive into WordCraft/GridCraft/DeckCraft MCP toolchains for automated document generation.",
+  "problem": "Evaluate MCP-enabled office suites for programmatic docx/xlsx/pptx creation on Linux.",
+  "solution": "Documented protocol schemas, rendering parity, and CLI workflows in craft_mssuite_research.md.",
+  "stack": [
+    "Markdown",
+    "MCP",
+    "ArtCraft"
+  ],
+  "impact": "Informed successful deployment of new_world_office_suite.",
+  "key_files": [
+    "craft_mssuite_research.md"
+  ],
+  "launch_cmd": "",
+  "next_steps": [],
+  "tags": [
+    "mcp",
+    "office",
+    "research",
+    "wordcraft",
+    "deckcraft"
+  ],
+  "updated_at": "2026-10-13T09:29:00+02:00"
+}

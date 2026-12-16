@@ -1,0 +1,50 @@
+[
+  {
+    "proof_id": "proof_1_restricted_suppressed",
+    "title": "Proof 1: Restricted & Pending-KYC SME Client (Loan Offer Suppressed)",
+    "customer_id": "573952",
+    "masked_name": "Gumbo E***",
+    "segment": "SME",
+    "customer_status": "Restricted",
+    "kyc_status": "Pending",
+    "service_reason": "Payment reversal request",
+    "active_gate": "Gate 1: Heal (Friction Quarantine)",
+    "suppressed_offers": "SME Working Capital Facility (Credit Line); BancABC Visa International Credit Card; Foreign Currency Account (FCA)",
+    "primary_action": "KYC Compliance Remediation (Pending) & Account Unblock",
+    "summary": "Client 573952 (Gumbo E***, SME) earns USD 9,883/mo and holds 0 loans, which would normally trigger [SME Working Capital Facility (Credit Line); BancABC Visa International Credit Card; Foreign Currency Account (FCA)]. Because Status='Restricted', KYC='Pending', and Ticket='Payment reversal request', Gate 1 (Heal) automatically suppresses all credit cross-sells."
+  },
+  {
+    "proof_id": "proof_2_anomalous_rhythm",
+    "title": "Proof 2: Anomalous Personal Rhythm Silence (Gate 2 Retain)",
+    "customer_id": "577454",
+    "masked_name": "Vimbai S***",
+    "segment": "Retail",
+    "customer_status": "Active",
+    "kyc_status": "Verified",
+    "days_since_last_tx": 245,
+    "mean_inter_tx_gap_days": 9.23,
+    "silence_to_rhythm_ratio": 26.5417,
+    "churn_probability": 1.0,
+    "recency_rule_score": 0.6712,
+    "active_gate": "Gate 2: Retain (Inactivity Defense)",
+    "primary_action": "Proactive Rhythm-Triggered Relationship Check-in",
+    "summary": "Client 577454 (Vimbai S***) normally transacts every 9.2 days, so 245 days of silence is 26.5x their personal rhythm (ML Risk=100.0% vs. Simple Recency=67.1%). Routed to Gate 2: Proactive Rhythm-Triggered Relationship Check-in."
+  },
+  {
+    "proof_id": "proof_3_normal_gap_expand",
+    "title": "Proof 3: Normal Activity Gap + Eligible FCA Product Gap (Gate 3 Expand)",
+    "customer_id": "637429",
+    "masked_name": "Chirume T***",
+    "segment": "Trust",
+    "customer_status": "Active",
+    "kyc_status": "Verified",
+    "days_since_last_tx": 10,
+    "mean_inter_tx_gap_days": 17.75,
+    "silence_to_rhythm_ratio": 0.5634,
+    "churn_probability": 0.107,
+    "active_gate": "Gate 3: Expand (Eligible Product Gap)",
+    "recommended_product": "Foreign Currency Account (FCA)",
+    "primary_action": "Cross-Sell Dedicated Foreign Currency Account (FCA)",
+    "summary": "Client 637429 (Chirume T***) is Active & KYC-Verified with a normal 10d gap (0.56x rhythm; low inactivity risk 10.7%) and 21 foreign-currency transactions without an FCA. Safely passes Gate 1 & 2 into Gate 3: Foreign Currency Account (FCA)."
+  }
+]

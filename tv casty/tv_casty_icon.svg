@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#0E2A38"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <rect x="18" y="24" width="92" height="62" rx="10" fill="#111827" stroke="url(#accent)" stroke-width="5"/>
+  <path d="M44 100 H84" stroke="url(#accent)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M64 86 V100" stroke="url(#accent)" stroke-width="6" stroke-linecap="round"/>
+  <!-- Wireless cast arcs inside TV -->
+  <circle cx="38" cy="70" r="4.5" fill="#10B981"/>
+  <path d="M38 56 A14 14 0 0 1 52 70" fill="none" stroke="#10B981" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M38 44 A26 26 0 0 1 64 70" fill="none" stroke="#06B6D4" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Extended 2nd monitor split indicator -->
+  <rect x="74" y="38" width="24" height="32" rx="4" fill="none" stroke="#94A3B8" stroke-width="3" stroke-dasharray="4 3"/>
+</svg>
+

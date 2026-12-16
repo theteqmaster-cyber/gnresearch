@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "name": "Linux Mint Stable Help",
+  "category": "Systems & Linux Ops",
+  "subcategory": "OS Crash Forensics & Stability",
+  "status": "active",
+  "completion_pct": 75,
+  "summary": "Forensic root-cause investigation and 3-phase stability remediation for Linux Mint 22.1 crashes, suspend freezes, Cinnamon fallback failures, and zwanane LibreOffice process leaks on HP ProBook 450 G6.",
+  "problem": "Linux Mint 22.1 desktop frequently crashed into metacity fallback mode, hung during deep S3 suspend requiring hard reboots, and hit high CPU load and OOM app kills.",
+  "solution": "Patched, rebuilt, and redeployed zwanane thumbnail_service.dart to kill timed-out LibreOffice children and quarantine failed Office hashes; disabled BlurCinnamon@klangman paint-hook extension; created audited apply_system_fixes.sh and verify_stability.sh scripts covering ttyd.service disable, light-locker removal, kernel 6.8.0-151 + Cinnamon 6.4.14 upgrade, WARP pre-suspend hook, and earlyoom without altering disk space or swapfile.",
+  "stack": ["Linux Mint", "systemd", "journalctl", "Cinnamon", "Flutter", "Dart", "Bash"],
+  "impact": "Eliminated runaway soffice.bin leak live (0 orphans, load average dropped from 12.5 to ~2.9), disabled BlurCinnamon, and staged one-command sudo remediation for remaining kernel, desktop, suspend, and OOM fixes.",
+  "key_files": [
+    "ROOT_CAUSE_REPORT.md",
+    "apply_system_fixes.sh",
+    "verify_stability.sh"
+  ],
+  "launch_cmd": "sudo bash ./apply_system_fixes.sh",
+  "next_steps": [
+    "Run sudo bash \"/home/mphatic/Desktop/gnresearch/linux mint stable help/apply_system_fixes.sh\" in terminal",
+    "Reboot once so kernel 6.8.0-151 and Cinnamon 6.4.14+xia take effect",
+    "Run ./verify_stability.sh after reboot to verify all 12 health checks pass"
+  ],
+  "tags": ["linux-mint", "cinnamon", "crash-forensics", "suspend", "oom", "earlyoom", "warp", "libreoffice", "zwanane", "kernel", "stability"],
+  "updated_at": "2026-11-29T05:06:00+02:00"
+}

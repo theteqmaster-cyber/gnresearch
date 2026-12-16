@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=gnresearch
+GenericName=R&D Workspace Mirror & Grounded AI
+Comment=Live Workspace Mirror, QLinker 0ms Bot, and mRead-Style Grounded R&D Architect
+Exec=/home/mphatic/Desktop/gnresearch/run.sh
+Icon=/home/mphatic/Desktop/gnresearch/gnresearch logo.svg
+Terminal=false
+Categories=Development;Office;Utility;
+Keywords=research;mirror;qlinker;rag;atrey;gnresearch;
+StartupWMClass=gnresearch
+StartupNotify=true
+Path=/home/mphatic/Desktop/gnresearch

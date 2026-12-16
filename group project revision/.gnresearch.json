@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "name": "SCS2214 Robotics Exam Revision",
+  "category": "Academic & Research",
+  "subcategory": "University Exams",
+  "status": "completed",
+  "completion_pct": 95,
+  "summary": "Comprehensive solved past-exam repository for NUST SCS2214 (2023\u20132025 main and special exams).",
+  "problem": "Consolidate scattered SCS2214 past papers into structured model answers for exam preparation.",
+  "solution": "Authored 5 structured DOCX answer packs covering June 2023 through Dec 2025 exams.",
+  "stack": [
+    "DOCX",
+    "SCS2214",
+    "Robotics"
+  ],
+  "impact": "Full multi-year exam prep bank organized in one directory.",
+  "key_files": [
+    "01_SCS2214_Dec_2025_March_Intake_Sem2_Phase1_Answers.docx",
+    "05_SCS2214_March_2025_Main_Exam_Answers.docx"
+  ],
+  "launch_cmd": "",
+  "next_steps": [],
+  "tags": [
+    "scs2214",
+    "nust",
+    "exams",
+    "revision",
+    "robotics"
+  ],
+  "updated_at": "2026-11-14T05:09:00+02:00"
+}

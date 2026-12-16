@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "name": "SSDConfig (Covert Dual-SSD Setup)",
+  "category": "Systems & Linux Ops",
+  "subcategory": "Storage Automation",
+  "status": "completed",
+  "completion_pct": 95,
+  "summary": "Safe ext4 formatting, POSIX ACL permissions, and persistent fstab mount automation for secondary SSD partition.",
+  "problem": "Secondary SSD partition needed safe automated mounting with proper non-root user ACL permissions.",
+  "solution": "Wrote strict Bash automation setup_ssd_covert.sh and verification check verify_ssd_covert.sh with README documentation.",
+  "stack": [
+    "Bash",
+    "mkfs.ext4",
+    "setfacl",
+    "fstab"
+  ],
+  "impact": "Reproducible storage provisioning and verification script pair.",
+  "key_files": [
+    "README.md",
+    "setup_ssd_covert.sh",
+    "verify_ssd_covert.sh"
+  ],
+  "launch_cmd": "",
+  "next_steps": [],
+  "tags": [
+    "ssd",
+    "storage",
+    "fstab",
+    "acl",
+    "bash"
+  ],
+  "updated_at": "2026-11-13T15:30:00+02:00"
+}

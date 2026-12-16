@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "name": "MintDegrade (Cinnamon / XFCE Debloat)",
+  "category": "Systems & Linux Ops",
+  "subcategory": "Desktop Tuning",
+  "status": "completed",
+  "completion_pct": 90,
+  "summary": "Reversible Linux Mint Cinnamon/XFCE debloat and compositor tuning scripts with full rollback support.",
+  "problem": "Cinnamon desktop shader/compositor overhead and background services degraded smoothness on integrated Intel graphics.",
+  "solution": "Researched desktop overhead in mint_degrade_research.md and wrote reversible apply_cinnamon_debloat.sh, xfce_tune.sh, and restore_cinnamon_defaults.sh.",
+  "stack": [
+    "Bash",
+    "gsettings",
+    "xfconf-query",
+    "Linux Mint"
+  ],
+  "impact": "Safe reversible tuning scripts ready for instant apply or rollback.",
+  "key_files": [
+    "mint_degrade_research.md",
+    "apply_cinnamon_debloat.sh",
+    "xfce_tune.sh",
+    "restore_cinnamon_defaults.sh"
+  ],
+  "launch_cmd": "",
+  "next_steps": [],
+  "tags": [
+    "linux-mint",
+    "cinnamon",
+    "xfce",
+    "debloat",
+    "performance"
+  ],
+  "updated_at": "2026-10-13T10:56:00+02:00"
+}

@@ -1,0 +1,150 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Benchmarking Dijkstra's Algorithm Against the 2025 Sorting-Barrier Breakthrough in Directed Transport Topologies: Theory, Overhead, and Practical Crossover\\
+\thanks{National University of Science and Technology (NUST), Department of Computer Science. SCS 2212 Graph Algorithms Task 3 Research Project.}
+}
+
+\author{\IEEEauthorblockN{Melissa S. Dube, Tanatswa B. Nyautore, Keith T. Mutabvuri, Fabilous Lashid, Tapiwa Chigome,\\
+Mphathisi Ndlovu, Tapiwanashe J. Tarusenga, Nyashadzashe Hondo, Siyabonga P. Khumalo, Hopewell Z. Ndlovu}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{National University of Science and Technology (NUST)}\\
+Bulawayo, Zimbabwe \\
+Email: \{n02530726y, n02528783a, n02530153a, n02528843x, n02529721p, n02529052a\}@students.nust.ac.zw}
+}
+
+\maketitle
+
+\begin{abstract}
+Single-source shortest path (SSSP) computation is the algorithmic backbone of modern transit scheduling, freight distribution, and turn-by-turn road navigation. For more than six decades, Dijkstra's algorithm---achieving $\mathcal{O}(m + n \log n)$ time when paired with a Fibonacci heap---stood as the unchallenged gold standard on general directed graphs with non-negative real weights. In April 2025, Duan et al. presented a landmark theoretical breakthrough, proving that Dijkstra's algorithm is not optimal by establishing a deterministic $\mathcal{O}(m \log^{2/3} n)$ bound in the comparison-addition model. While celebrated in theoretical computer science, asymptotic superiority does not inherently guarantee practical wall-clock efficiency on realistic physical transport networks. This paper investigates the empirical and systems-level gap between Dijkstra's classical priority-queue implementation and the 2025 sorting-barrier result. We formalize Chapters 1 through 3 of our investigation: providing (I) the problem motivation and research objectives contextualized to transport networks, (II) a comprehensive literature review contrasting Dijkstra's total-ordering paradigm against Duan et al.'s bounded multi-source shortest path (BMSSP) technique, and (III) an experimental methodology utilizing synthetic planar-grid road proxies, heap-based baselines, and a hybrid Bellman-Ford pivot-filtering prototype to measure wall-clock latency, operation counts, and the theoretical crossover point.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Single-Source Shortest Paths (SSSP), Dijkstra's Algorithm, Sorting Barrier, Graph Algorithms, BMSSP, Transport Routing, Empirical Complexity, Benchmark.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\subsection{Background and Problem Statement}
+Graph shortest path computation represents one of the foundational cornerstones of discrete algorithms and operations research. Given a directed graph $G = (V, E)$ with $|V| = n$ vertices, $|E| = m$ edges, and a non-negative edge weight function $w: E \to \mathbb{R}_{\ge 0}$, the Single-Source Shortest Path (SSSP) problem seeks the minimum cumulative path weight from a designated origin $s \in V$ to every accessible vertex in $V$.
+
+Since its introduction in 1959 by Edsger W. Dijkstra \cite{dijkstra1959}, Dijkstra's algorithm has served as the default paradigm for solving SSSP with non-negative edge costs. When paired with advanced priority queue structures---such as the Fibonacci heap \cite{fredman1987} or relaxed heaps \cite{driscoll1988}---Dijkstra's algorithm operates with an asymptotic bound of:
+\begin{equation}
+T_{\text{Dijkstra}}(m, n) = \mathcal{O}(m + n \log n)
+\end{equation}
+In sparse networks characteristic of physical infrastructure (where $m = \mathcal{O}(n)$), the runtime is asymptotically dominated by the $\Theta(n \log n)$ priority-queue extraction overhead.
+
+For 66 years, the $\Omega(n \log n)$ barrier was widely suspected to represent an insurmountable information-theoretic limit for SSSP in the comparison-addition model. In April 2025, however, Duan, Mao, Mao, Shu, and Yin \cite{duan2025} published a historic result: a deterministic algorithm solving directed SSSP in:
+\begin{equation}
+T_{\text{Duan}}(m, n) = \mathcal{O}(m \log^{2/3} n)
+\end{equation}
+This breakthrough fundamentally dismantled the prevailing assumption that Dijkstra's algorithm is optimal for directed SSSP.
+
+\subsection{Motivation: The Systems Dilemma in Transport Networks}
+In municipal transit planning, municipal bus scheduling (e.g., urban commuter networks like ZUPCO), and last-mile freight logistics, pathfinding engines execute millions of shortest-path queries daily. In these operational settings, asymptotic time complexity ($\mathcal{O}$-notation) tells only part of the story. A critical divergence frequently occurs between theoretical asymptotic bounds and empirical execution speed due to three major systems phenomena:
+\begin{enumerate}
+    \item \textbf{Hidden Constant Factors:} The $\mathcal{O}(m \log^{2/3} n)$ algorithm relies on multi-level recursive divide-and-conquer, vertex cycle expansions to enforce maximum degree $\le 2$, and specialized partial-sorting buckets. The multiplicative constants hidden inside the big-$\mathcal{O}$ notation are substantial.
+    \item \textbf{CPU Cache Locality and Memory Hierarchy:} Dijkstra's algorithm implemented with a 4-ary flat array heap exhibits tight spatial and temporal locality. Conversely, recursive pointer-heavy graph expansions incur severe CPU cache misses.
+    \item \textbf{The Asymptotic Crossover Horizon:} For practical network sizes ($n = 10^4$ to $10^6$ road intersections), $\log_2(n)$ ranges from $13.3$ to $20.0$, while $\log_2^{2/3}(n)$ ranges from $5.6$ to $7.4$. The theoretical speedup factor is merely $2.4\times$ to $2.7\times$. If the constant factor of the 2025 method is even $10\times$ larger than Dijkstra's inner loop, the crossover point where the new algorithm surpasses Dijkstra resides well beyond any physically realizable graph.
+\end{enumerate}
+
+\subsection{Research Questions and Objectives}
+This research project addresses the following primary research questions:
+\begin{itemize}
+    \item \textbf{RQ1:} Under what graph sizes ($n$) and edge densities ($m/n$) does the theoretical speedup of the 2025 sorting-barrier algorithm overcome its internal algorithmic overhead compared to heap-based Dijkstra?
+    \item \textbf{RQ2:} How severely do the graph-expansion requirements of Duan et al. (cycle gadgets enforcing degree $\le 2$) degrade hardware cache efficiency relative to raw graph representations?
+    \item \textbf{RQ3:} Can a practical hybrid heuristic---combining localized Bellman-Ford rounds to purge ``light'' vertices with priority-queue extractions for ``heavy'' pivots---yield tangible wall-clock improvements on transport-style topologies?
+\end{itemize}
+
+\subsection{Group Contributions}
+Our team conducts a coordinated empirical and analytical study:
+\begin{itemize}
+    \item \textbf{Theoretical Formalization:} Deconstruct assumptions, tie-breaking mechanisms, and recursion invariants of the 2025 Duan et al. paper \cite{duan2025}.
+    \item \textbf{Baseline Implementation:} Construct an optimized, instrumentation-ready Dijkstra baseline utilizing both standard binary min-heaps and cache-conscious array heaps.
+    \item \textbf{Synthetic Transport Testbed:} Develop a synthetic graph generation suite modeling realistic transport topologies (planar grids, degree-bounded road meshes, and varying density distributions).
+    \item \textbf{Empirical Benchmarking \& Crossover Modeling:} Design an experimental measurement framework tracking wall-clock execution time, comparison counts, memory consumption, and analytical crossover projections.
+\end{itemize}
+
+\section{Literature Review \& Theoretical Foundations}
+
+\subsection{The Evolution of Single-Source Shortest Paths}
+Dijkstra's 1959 greedy algorithm \cite{dijkstra1959} achieved $\mathcal{O}(n^2)$ with arrays and $\mathcal{O}((m+n)\log n)$ with binary heaps. Fredman and Tarjan \cite{fredman1987} achieved $\mathcal{O}(m + n \log n)$ using Fibonacci heaps. In 1999, Thorup \cite{thorup1999} achieved linear $\mathcal{O}(m)$ time on undirected integer graphs in the RAM model, and subsequently $\mathcal{O}(m + n \log \log \min\{n, C\})$ on directed integer graphs \cite{thorup2004}. In the comparison-addition model with arbitrary real weights, Pettie and Ramachandran \cite{pettie2005} established an optimal undirected hierarchy bound, but directed graphs remained stuck at $\mathcal{O}(m + n \log n)$.
+
+\subsection{The Sorting Barrier}
+At every step, Dijkstra extracts the globally closest unvisited vertex from the priority queue, finalizing vertices in strictly sorted order of distance:
+\begin{equation}
+d(v_{\pi(1)}) \le d(v_{\pi(2)}) \le \dots \le d(v_{\pi(n)})
+\end{equation}
+Sorting $n$ arbitrary real numbers by comparison requires $\Omega(n \log n)$ comparisons. Haeupler et al. (2024) \cite{haeupler2024} proved Dijkstra's optimality \textit{if vertices must be output in sorted order}. Crucially, SSSP does not require sorting, making Dijkstra's global heap sorting unnecessary computational overhead.
+
+\subsection{The 2025 Duan et al. Breakthrough}
+Duan et al. \cite{duan2025} bypassed the sorting barrier through the Bounded Multi-Source Shortest Path (BMSSP) routine:
+\begin{enumerate}
+    \item \textbf{Frontier Pruning via Pivots:} Runs a localized Bellman-Ford search for $k = \lfloor \log^{1/3} n \rfloor$ iterations. Vertices with subtrees $< k$ (light vertices) are settled immediately without heaps. Vertices with subtrees $\ge k$ (heavy pivots) are bounded by $|U|/k$, shrinking the active frontier by $1/k$.
+    \item \textbf{Divide-and-Conquer Bucketing:} Organizes distance intervals across $\mathcal{O}((\log n) / \log^{2/3} n)$ recursion levels using a specialized bucket data structure $\mathcal{D}$.
+    \item \textbf{Complexity Balance:} Balancing the $k$-step exploration cost with bucketing yields the deterministic $\mathcal{O}(m \log^{2/3} n)$ runtime.
+\end{enumerate}
+
+\subsection{Physical Road Networks vs. Theoretical Graphs}
+Road networks possess natural degree boundedness ($3 \le \bar{d} \le 6$) and planarity. Modern production routing systems leverage precomputation techniques such as Contraction Hierarchies \cite{geisberger2008} and A* with Landmarks (ALT) \cite{goldberg2005}, which answer queries in microseconds. Furthermore, point-to-point queries ($s \to t$) permit early termination in Dijkstra, whereas BMSSP operates in batch phases.
+
+\section{Methodology \& Experimental Framework}
+
+\subsection{Research Design}
+Our empirical study employs a 3-tier comparative framework:
+\begin{itemize}
+    \item \textbf{Tier 1 (Analytical Modeling):} Formal operation-count modeling comparing $\mathcal{O}(m + n \log n)$ against $\mathcal{O}(m \log^{2/3} n)$.
+    \item \textbf{Tier 2 (Dijkstra Baseline Suite):} Highly optimized binary min-heap and flat 4-ary array heap Dijkstra implementations.
+    \item \textbf{Tier 3 (Hybrid Bellman-Ford Prototype):} An engineered heuristic executing $k$-hop Bellman-Ford local sweeps to purge light nodes before delegating heavy pivots to a priority queue.
+\end{itemize}
+
+\subsection{Synthetic Graph Generation Suite}
+To provide an honest proxy for transit networks:
+\begin{enumerate}
+    \item \textbf{Planar 2D Grid Networks:} $W \times H$ lattice grids with directed edges and non-negative Euclidean weights ($n \in [10^2, 10^6]$, average degree $\approx 4$).
+    \item \textbf{Planar Delaunay Triangulations:} Meshes simulating irregular regional road corridors.
+    \item \textbf{Erd\H{o}s--R\'enyi Graphs $G(n, p)$:} Constant average degree control graphs to assess topological effects.
+\end{enumerate}
+
+\subsection{Algorithmic Implementations \& Metrics}
+Implementations in Python 3.12 and C++20 evaluate:
+\begin{itemize}
+    \item \textbf{Wall-Clock Latency ($T_{\text{exec}}$):} High-resolution CPU timing averaged over 50 randomized source selections per graph.
+    \item \textbf{Operation Counters:} Hardware-independent tracking of \texttt{Push}, \texttt{Pop}, and comparison counts.
+    \item \textbf{Peak Memory Footprint (RSS):} Resident set size in megabytes.
+    \item \textbf{Correctness Assertion:} Verification that $|d_{\text{test}}(v) - d_{\text{baseline}}(v)| < 10^{-9}$ for all $v \in V$.
+\end{itemize}
+
+\subsection{Analytical Crossover Point Determination}
+We model the crossover point $n^*$ where:
+\begin{equation}
+c_{\text{Dijkstra}} \cdot (m + n \log_2 n) = C_{\text{Duan}} \cdot m \log_2^{2/3} n
+\end{equation}
+Evaluating constants $C_{\text{Duan}} \gg c_{\text{Dijkstra}}$ via structural operation accounting establishes whether the sorting-barrier result yields practical benefits in realistic routing domains.
+
+\begin{thebibliography}{00}
+\bibitem{dijkstra1959} E. W. Dijkstra, ``A note on two problems in connexion with graphs,'' \textit{Numer. Math.}, vol. 1, no. 1, pp. 269--271, 1959.
+\bibitem{fredman1987} M. L. Fredman and R. E. Tarjan, ``Fibonacci heaps and their uses in improved network optimization algorithms,'' \textit{J. ACM}, vol. 34, no. 3, pp. 596--615, 1987.
+\bibitem{driscoll1988} J. R. Driscoll, H. N. Gabow, R. Shrairman, and R. E. Tarjan, ``Relaxed heaps: An alternative to Fibonacci heaps with applications to parallel computation,'' \textit{Commun. ACM}, vol. 31, no. 11, pp. 1343--1354, 1988.
+\bibitem{duan2025} R. Duan, J. Mao, X. Mao, X. Shu, and L. Yin, ``Breaking the sorting barrier for directed single-source shortest paths,'' \textit{arXiv preprint arXiv:2504.17033}, 2025.
+\bibitem{thorup1999} M. Thorup, ``Undirected single-source shortest paths with positive integer weights in linear time,'' \textit{J. ACM}, vol. 46, no. 3, pp. 362--394, 1999.
+\bibitem{thorup2004} M. Thorup, ``Integer priority queues with decrease key in constant time and the single source shortest paths problem,'' \textit{J. Comput. Syst. Sci.}, vol. 69, no. 3, pp. 330--353, 2004.
+\bibitem{pettie2005} S. Pettie and V. Ramachandran, ``A shortest path algorithm for undirected graphs with real weights in $\mathcal{O}(m \alpha(m, n) + \min\{n \log n, n \log \log r\})$ time,'' \textit{J. ACM}, vol. 52, no. 4, pp. 256--279, 2005.
+\bibitem{haeupler2024} B. Haeupler, F. Hlad\'{\i}k, V. Rozho\v{n}, R. E. Tarjan, and J. T\v{e}tek, ``Universally optimal shortest paths algorithms: Breaking the sorting barrier,'' \textit{arXiv preprint arXiv:2404.15391}, 2024.
+\bibitem{geisberger2008} R. Geisberger, P. Sanders, D. Schultes, and D. Delling, ``Contraction hierarchies: Faster and simpler hierarchical routing in road networks,'' in \textit{Proc. 7th Int. Workshop Exp. Algorithms (WEA)}, pp. 319--333, 2008.
+\bibitem{goldberg2005} A. V. Goldberg and C. Harrelson, ``Computing the shortest path: A* search meets graph theory,'' in \textit{Proc. 16th Annu. ACM-SIAM Symp. Discrete Algorithms (SODA)}, pp. 156--165, 2005.
+\end{thebibliography}
+
+\end{document}

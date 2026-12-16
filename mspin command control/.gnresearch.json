@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "name": "MSpin Command Control",
+  "category": "Academic & Research",
+  "subcategory": "Exam Drill & RAG Pipeline",
+  "status": "active",
+  "completion_pct": 100,
+  "summary": "Command center and Python bank builders powering MSpin's SCS 2211 SPM Special Edition, SCS 2212 DAA Special Edition (Test 1, Test 2 & Mguni Care Package), unlocked SCS 2214 Group Project Master Bank, offline Android APK, and Cannai mRead RAG sync.",
+  "problem": "Exam prep materials across SPM quality/EVM cases, DAA in-class tests + Mguni Care Package, and 5 updated SCS 2214 Group 6 model-answer papers needed consolidation into non-repetitive, mathematically verified interactive drills and grounded AI search.",
+  "solution": "Built three Python-verified bank generators (build_spm_special.py, build_daa_special.py, build_scs2214.py) producing unified JSON banks with Special Edition tagging, upgraded MSpin Web & Flutter Android APK with Edition filtering + unlocked SCS 2214, and exported course-mapped Markdown companions synced into iLearn and Cannai mRead.",
+  "stack": ["Python", "PHP", "SQLite", "Flutter", "HTML/CSS/JS", "Markdown"],
+  "impact": "209 verified exam drill cards live across MSpin Web & Android APK (SCS 2211: 60 Std + 18 Special; SCS 2212: 70 Std + 34 Special; SCS 2214: 27 Consolidated Master Cards), custom MSpin adaptive icon + 1.5s kinetic M splash screen with academic vector wallpaper, and live iLearn & Cannai mRead course-scoped indexing.",
+  "key_files": [
+    "build_spm_special.py",
+    "build_daa_special.py",
+    "build_scs2214.py",
+    "generate_mspin_icons.py",
+    "SCS2211_SPM_Special_Edition_Solutions.md",
+    "SCS2212_DAA_Special_Edition_Solutions.md",
+    "SCS2214_Group_Project_Master_Bank.md",
+    "group project updated source for mspin"
+  ],
+  "launch_cmd": "",
+  "next_steps": [
+    "Drill all 3 Special Editions on MSpin Web (/mspin/) or offline Android APK (/mspin/mspin.apk)",
+    "Use Cannai mRead (/mread/) filtered by SCS 2211, SCS 2212, or SCS 2214 for follow-up clarity"
+  ],
+  "tags": ["mspin", "scs2211", "scs2212", "scs2214", "spm", "daa", "group-project", "egrocca", "mguni", "mread", "ilearn", "exams"],
+  "updated_at": "2026-11-22T02:02:00+02:00"
+}

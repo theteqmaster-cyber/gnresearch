@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "name": "Rasberry Me (Master Pi 4 Headless Appliance v4 + Mobile APK)",
+  "category": "Flagship & AI Systems",
+  "subcategory": "Raspberry Pi 4 Headless Appliance",
+  "status": "active",
+  "completion_pct": 100,
+  "summary": "Headless Raspberry Pi 4 (4GB) v4 multi-page web appliance + native Flutter Android companion APK featuring an airy box-free UI, collapsed-by-default sidebar, single-pane iLearn QLinker with dedicated /view reader, Cannai's mRead with cross-device persistent SQLite history, MSpot-style Music Hub with cover art over mpv JSON IPC, big-card Pi Library, resilient IMX500 live camera, and 5-layer sudden-power-cut armor.",
+  "problem": "Provide a spacious, crash-proof headless Raspberry Pi 4 web & mobile hub with resilient UDP/LAN Pi auto-discovery, reliable BT3401 playback and cover art, device-independent mRead study history, clean full-page document viewing/downloading, and smooth IMX500 live streaming.",
+  "solution": "Built Master Pi v4 (masterpi_server.py + 8 dedicated pages including /view + airy box-free app.css & collapsed-by-default shell.js), upgraded Gateway mread/mobile_api.php for real course names and shared SQLite session persistence, fixed IMX500 HTTP/1.1 MJPEG streaming + added /api/camera/frame sync fallback, and compiled the native masterpi_flutter Android APK with 3-tier UDP :45458 / cached / /24 subnet Pi auto-discovery.",
+  "stack": ["Python", "HTML/CSS/JS", "Flutter", "Dart", "mpv", "PHP", "SQLite", "Linux", "systemd", "Picamera2", "PipeWire", "BlueZ", "OBEX MAP"],
+  "impact": "Live at http://192.168.10.58 (v4.0) with all 8 routes + assets 200 OK, 52 named Cannai's mRead courses & 10 cross-device sessions synced, MSpot-style Music Hub with live cover art & mpv IPC, 17 FPS IMX500 live stream with clean stop/restart, and 54.7 MB native MasterPi-Mobile.apk published on Gateway /connect.php and Master Pi /system.",
+  "key_files": [
+    "masterpi/masterpi_server.py",
+    "masterpi/static/home.html",
+    "masterpi/static/qlinker.html",
+    "masterpi/static/viewer.html",
+    "masterpi/static/mread.html",
+    "masterpi/static/music.html",
+    "masterpi/static/pi_library.html",
+    "masterpi/static/camera.html",
+    "masterpi/static/system.html",
+    "masterpi/static/assets/app.css",
+    "masterpi/static/assets/shell.js",
+    "masterpi_flutter/lib/main.dart",
+    "masterpi_flutter/lib/services/pi_service.dart",
+    "masterpi/bt_clock_sync.py",
+    "masterpi/headless_boot.sh",
+    "harden_pi_powercut_sdcard.sh",
+    "repair_pi_wifi_sdcard.sh",
+    "deploy_to_pi.sh",
+    "show_pi_qr.sh",
+    "README.md"
+  ],
+  "launch_cmd": "./show_pi_qr.sh",
+  "next_steps": [
+    "Scan the Master Pi Mobile APK QR code on Gateway /connect.php or Pi & QR (/system) to install on your phone",
+    "Use '🍓 Add to Pi Library' inside QLinker or Gateway iLearn to pin key notes/PDFs (up to 25 MB each) for 100% offline Pi access",
+    "Wire the HC-SR04P ultrasonic sensor using the 3.3V safety notes in HARDWARE_WIRING.md when ready for GPIO experiments"
+  ],
+  "tags": ["raspberry-pi", "pi4", "headless", "flutter", "android-apk", "mpv", "imx500", "bluetooth", "bt3401", "okum", "mspot", "ilearn", "qlinker", "cannai-mread", "pi-library", "mphathisi-ui", "power-cut-resilience", "self-healing"],
+  "updated_at": "2026-11-30T00:50:30+02:00"
+}

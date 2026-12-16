@@ -1,0 +1,15 @@
+{
+  "name": "idevmight29k-manager",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Single-source-of-truth PHP + Tailwind static build manager for all 5 iDevMight29K web properties.",
+  "scripts": {
+    "build:hub": "php build.php idevmight29k",
+    "build:all": "php build.php"
+  },
+  "devDependencies": {
+    "tailwindcss": "^4.1.0",
+    "@tailwindcss/cli": "^4.1.0"
+  }
+}
+

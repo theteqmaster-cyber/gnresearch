@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iDevMight29K — SVG Logo Curation Studio</title>
+  <style>
+    :root { --bg: #FAFBF9; --card: #FFFFFF; --ink: #0F172A; --muted: #64748B; --border: #E2E8F0; --accent: #059669; }
+    .dark { --bg: #080D18; --card: #0F172A; --ink: #F8FAFC; --muted: #94A3B8; --border: #1E293B; --accent: #10B981; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--ink); padding: 28px 20px 60px;
+      transition: background 200ms ease, color 200ms ease;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .btn {
+      padding: 9px 15px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--ink); font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 22px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .card-hdr { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .num {
+      font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700;
+      color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .name { font-size: 19px; font-weight: 800; margin-top: 2px; }
+    .desc { font-size: 13px; color: var(--muted); line-height: 1.5; margin-top: 4px; }
+    .stage-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stage {
+      border-radius: 14px; padding: 22px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 12px; border: 1px solid var(--border);
+    }
+    .stage.light { background: #FAFBF9; color: #0F172A; }
+    .stage.dark  { background: #080D18; color: #F8FAFC; border-color: #1E293B; }
+    .stage-lbl { font-family: ui-monospace, monospace; font-size: 10px; opacity: 0.65; letter-spacing: 0.08em; text-transform: uppercase; }
+    .scales { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center; }
+    .nav-mock {
+      border-radius: 12px; padding: 11px 14px; display: flex; align-items: center; justify-content: space-between;
+      border: 1px solid var(--border); background: var(--bg);
+    }
+    .nav-lockup { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; letter-spacing: -0.02em; }
+    .mpas-pill {
+      font-family: ui-monospace, monospace; font-size: 10px; padding: 2px 7px; border-radius: 999px;
+      background: rgba(5,150,105,0.12); color: #059669; border: 1px solid rgba(5,150,105,0.28); font-weight: 700;
+    }
+    .dark .mpas-pill { color: #34D399; }
+    .avatar-ring { border-radius: 999px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+    @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>iDevMight29K — SVG Logo Curation Studio</h1>
+        <p class="sub">Compare all 4 handcrafted vector marks across Light, Dark, Favicon (16px), Navbar (34px), and Social Avatar (@idevmight29k).</p>
+      </div>
+      <button class="btn" onclick="document.documentElement.classList.toggle('dark')">Toggle Studio Light / Dark</button>
+    </div>
+
+    <div class="grid" id="cards"></div>
+  </div>
+
+  <script>
+    const CONCEPTS = [
+      {
+        id: '01',
+        file: '../assets/logo_concepts/concept-1-monolith.svg',
+        name: 'Monolith Arch & Spark',
+        desc: 'Architectural M pillars bridged by a rising emerald keystone arch underneath, crowned by a sharp 4-point gold breakthrough spark — symbolizes overcoming walls & reaching beyond.'
+      },
+      {
+        id: '02',
+        file: '../assets/logo_concepts/concept-2-prism.svg',
+        name: 'Isometric 29K Prism',
+        desc: 'Precision hexagonal architectural prism forming an interlocking isometric M in emerald & teal with a gold capstone diamond — razor-sharp as a @idevmight29k social avatar.'
+      },
+      {
+        id: '03',
+        file: '../assets/logo_concepts/concept-3-nodes.svg',
+        name: 'Constellation iM (Network Graph)',
+        desc: 'Connected emerald-to-teal M beam with a hidden rising "i" stem and 3 glowing ecosystem nodes (Hub, Blog, 3 Innovators) topped by a gold apex — captures AI, Networking & Knowledge.'
+      },
+      {
+        id: '04',
+        file: '../assets/logo_concepts/concept-4-kinetic.svg',
+        name: 'Kinetic Blade iM',
+        desc: 'Ultra-clean modern tech monogram: emerald slanted "i" pillar + tilted gold diamond spark locked beside a fast forward-leaning architectural M with a gold precision underline.'
+      }
+    ];
+
+    document.getElementById('cards').innerHTML = CONCEPTS.map(c => `
+      <section class="card">
+        <div class="card-hdr">
+          <div>
+            <div class="num">Concept ${c.id}</div>
+            <div class="name">${c.name}</div>
+            <p class="desc">${c.desc}</p>
+          </div>
+        </div>
+        <div class="stage-row">
+          <div class="stage light">
+            <span class="stage-lbl">Light Canvas</span>
+            <div class="scales">
+              <img src="${c.file}" width="104" height="104" alt="${c.name}" />
+              <img src="${c.file}" width="40" height="40" alt="${c.name}" />
+              <img src="${c.file}" width="18" height="18" alt="${c.name}" title="18px favicon scale" />
+            </div>
+          </div>
+          <div class="stage dark">
+            <span class="stage-lbl">Dark Canvas &amp; Social Circle</span>
+            <div class="scales">
+              <img src="${c.file}" width="104" height="104" alt="${c.name}" />
+              <div class="avatar-ring"><img src="${c.file}" width="56" height="56" style="display:block" alt="${c.name} avatar" /></div>
+            </div>
+          </div>
+        </div>
+        <div class="nav-mock">
+          <div class="nav-lockup">
+            <img src="${c.file}" width="34" height="34" alt="${c.name}" />
+            <span>iDevMight29K</span>
+            <span class="mpas-pill">MPAS</span>
+          </div>
+          <span style="font-size:12px;opacity:0.55">Navbar Lockup Preview</span>
+        </div>
+      </section>
+    `).join('');
+  </script>
+</body>
+</html>
+

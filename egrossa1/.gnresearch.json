@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "name": "Egrossa1 Firmware RE & ROS 2 Bridge",
+  "category": "Flagship & AI Systems",
+  "subcategory": "Robotics & Embedded RE",
+  "status": "completed",
+  "completion_pct": 85,
+  "summary": "ATmega328P rover flash ROM extraction, 16k-line AVR disassembly, reconstructed Arduino firmware, and ROS 2 Jazzy /cmd_vel serial bridge.",
+  "problem": "Pre-programmed ATmega328P rover used a non-standard FIREPHX USB serial bridge without DTR auto-reset and had no source code or ROS 2 interface.",
+  "solution": "Built inspect_droid.py using avrdude to dump 32 KB flash ROM, generated 16,117-line disassembly.asm, reconstructed original ultrasonic+IR firmware, wrote watchdog motor controller firmware, and built a Python rclpy /cmd_vel differential bridge.",
+  "stack": [
+    "AVR Assembly",
+    "Arduino C++",
+    "Python",
+    "ROS 2 Jazzy",
+    "avrdude",
+    "arduino-cli"
+  ],
+  "impact": "Verified physical USB probe, full 32 KB ROM dump, clean source reconstruction, and ROS 2 serial bridge.",
+  "key_files": [
+    "disassembly.asm",
+    "firmware_dump.hex",
+    "firmware"
+  ],
+  "launch_cmd": "",
+  "next_steps": [
+    "Install udev rule permanently if deploying on new host"
+  ],
+  "tags": [
+    "arduino",
+    "avr",
+    "reverse-engineering",
+    "ros2",
+    "robotics",
+    "firmware"
+  ],
+  "updated_at": "2026-11-05T01:21:00+02:00"
+}

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Master Pi — Headless Hub</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+
+<body>
+  <div id="appRoot">
+    <div class="landing-wrap">
+      <!-- Subtle Glowing Emblem -->
+      <div class="hero-orb">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="16" rx="3" />
+          <rect x="9" y="9" width="6" height="6" />
+          <line x1="9" y1="1" x2="9" y2="4" />
+          <line x1="15" y1="1" x2="15" y2="4" />
+          <line x1="9" y1="20" x2="9" y2="23" />
+          <line x1="15" y1="20" x2="15" y2="23" />
+          <line x1="20" y1="9" x2="23" y2="9" />
+          <line x1="20" y1="14" x2="23" y2="14" />
+          <line x1="1" y1="9" x2="4" y2="9" />
+          <line x1="1" y1="14" x2="4" y2="14" />
+        </svg>
+      </div>
+
+      <div class="hero-badge">
+        <span class="dot" id="heroDot"></span>
+        <span id="heroPillTxt">Master Pi 4 • BT3401 &amp; Gateway Ready</span>
+      </div>
+
+      <h1 class="hero-title" id="heroGreeting">
+        Good Day, Master Mphathisi.<br />Can I help you with anything?
+      </h1>
+
+      <!-- Optional Quick Pairing Prompt (Hidden automatically once all 3 bridges are linked) -->
+      <div id="homePairAlert" class="card"
+        style="display:none;width:100%;max-width:760px;margin-bottom:18px;border-color:rgba(56,189,248,0.35);background:rgba(56,189,248,0.08)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="font-size:0.84rem">
+            <b style="color:#e0f2fe">🔗 Pair Gateway Bridges</b>
+            <span style="color:var(--text-secondary);margin-left:6px">Enter your Gateway password once on Pi &amp; QR to
+              link mSpot, iLearn &amp; mRead.</span>
+          </div>
+          <a href="/system" class="btn sm primary">Link Gateway →</a>
+        </div>
+      </div>
+
+      <!-- Central Mphathisi-Style Command Bar -->
+      <form id="cmdForm" class="cmd-card">
+        <textarea id="cmdInput" class="cmd-input" rows="2"
+          placeholder="Ask iLearn QLinker, query mRead AI, or search a track to play on BT3401..."></textarea>
+        <div class="cmd-bottom">
+          <div class="cmd-modes">
+            <button type="button" class="cmd-mode-pill active" data-mode="qlinker">💬 iLearn QLinker (RO)</button>
+            <button type="button" class="cmd-mode-pill" data-mode="mread">🧠 Cannai's mRead</button>
+            <button type="button" class="cmd-mode-pill" data-mode="music">♫ Search Music → BT3401</button>
+          </div>
+          <button type="submit" class="cmd-send" title="Launch Query">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+          </button>
+        </div>
+      </form>
+
+      <!-- 3x2 Feature Cards Grid (Dedicated Standalone Pages) -->
+      <div class="feature-grid">
+        <a href="/qlinker" class="feature-card">
+          <div class="fc-icon sky">
+            <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+          </div>
+          <div class="fc-head">
+            <span class="fc-title">iLearn QLinker</span>
+            <span class="fc-badge cyan" id="fcQlinkerBadge">Read-Only</span>
+          </div>
+          <p class="fc-desc">Conversational read-only search across all iLearn notes, courses, gnresearch dossiers, and
+            offline Pi Library.</p>
+          <div class="fc-foot"><span>Open QLinker</span><span>→</span></div>
+        </a>
+
+        <a href="/mread" class="feature-card">
+          <div class="fc-icon purple">
+            <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a7 7 0 0 0-7 7c0 2.5 1.3 4.7 3.3 6l.7 3h6l.7-3c2-1.3 3.3-3.5 3.3-6a7 7 0 0 0-7-7z" />
+              <path d="M9 22h6" />
+            </svg>
+          </div>
+          <div class="fc-head">
+            <span class="fc-title">Cannai's mRead</span>
+            <span class="fc-badge purple" id="fcMreadBadge">Grounded AI</span>
+          </div>
+          <p class="fc-desc">Open, persistent study assistant grounded in your indexed iLearn notes with cross-device
+            chat history.</p>
+          <div class="fc-foot"><span>Open Cannai's mRead</span><span>→</span></div>
+        </a>
+
+        <a href="/music" class="feature-card">
+          <div class="fc-icon rose">
+            <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13" />
+              <circle cx="6" cy="18" r="3" />
+              <circle cx="18" cy="16" r="3" />
+            </svg>
+          </div>
+          <div class="fc-head">
+            <span class="fc-title">Okum Music</span>
+            <span class="fc-badge" id="fcMusicBadge">BT3401</span>
+          </div>
+          <p class="fc-desc">Okum queue, Cosmic Shuffle, Up Next, and true mpv real-time progress streaming Gateway
+            mSpot via BT3401.</p>
+          <div class="fc-foot"><span>Launch Player</span><span>→</span></div>
+        </a>
+
+        <a href="/pi-library" class="feature-card">
+          <div class="fc-icon emerald">
+            <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+          </div>
+          <div class="fc-head">
+            <span class="fc-title">Pi Library</span>
+            <span class="fc-badge emerald" id="fcPiLibBadge">0 Offline</span>
+          </div>
+          <p class="fc-desc">Local SD-card study vault pinned straight from iLearn — always readable even when your
+            Gateway laptop is off.</p>
+          <div class="fc-foot"><span>Open Vault</span><span>→</span></div>
+        </a>
+
+        <a href="/camera" class="feature-card">
+          <div class="fc-icon amber">
+            <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </div>
+          <div class="fc-head">
+            <span class="fc-title">IMX500 Camera</span>
+            <span class="fc-badge amber" id="fcCamBadge">Idle (Cool)</span>
+          </div>
+          <p class="fc-desc">On-demand Sony IMX500 1024×768 live MJPEG viewer and instant snapshot with automatic
+            thermal sleep.</p>
+          <div class="fc-foot"><span>Open Camera</span><span>→</span></div>
+        </a>
+
+        <a href="/system" class="feature-card">
+          <div class="fc-icon indigo">
+            <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="14" y="14" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
+            </svg>
+          </div>
+          <div class="fc-head">
+            <span class="fc-title">Pi &amp; QR Control</span>
+            <span class="fc-badge" id="fcSysBadge">Node</span>
+          </div>
+          <p class="fc-desc">Offline QR connect, Gateway pairing, CPU/RAM/SD telemetry, BT3401 clock sync, chime test,
+            and safe power.</p>
+          <div class="fc-foot"><span>Manage Pi</span><span>→</span></div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/shell.js"></script>
+  <script>
+    let cmdMode = 'qlinker';
+    function updateGreeting() {
+      const hr = new Date().getHours();
+      const greet = hr < 12 ? 'Good Morning' : (hr < 18 ? 'Good Afternoon' : 'Good Evening');
+      document.getElementById('heroGreeting').innerHTML = `${greet}, Master Mphathisi.<br/>Can I help you with anything?`;
+    }
+
+    MasterPi.init('home', 'Home Dashboard', d => {
+      const gw = d.gateway, bt = d.bt, sys = d.system, mus = d.music, pil = d.pi_library, cam = d.camera;
+      document.getElementById('heroDot').className = 'dot' + (gw.online ? '' : ' off');
+      document.getElementById('heroPillTxt').textContent =
+        `Pi ${sys.lan_ip} • ${d.audio.active_label}${bt.connected && bt.battery != null ? ' (' + bt.battery + '%)' : ''} • ${Math.round(sys.temp_c)}°C`;
+
+      const allPaired = gw.paired && gw.paired.mspot && gw.paired.ilearn && gw.paired.mread;
+      document.getElementById('homePairAlert').style.display = (!allPaired && gw.online) ? 'block' : 'none';
+
+      document.getElementById('fcQlinkerBadge').textContent = gw.counts.ilearn ? `${gw.counts.ilearn} Docs` : (gw.online ? 'Read-Only' : 'Offline Mode');
+      document.getElementById('fcMreadBadge').textContent = gw.counts.mread_docs ? `${gw.counts.mread_docs} Indexed` : 'Grounded AI';
+      document.getElementById('fcMusicBadge').textContent = mus.play_state === 'playing' ? '▶ Playing' : (gw.counts.mspot ? `${gw.counts.mspot} Tracks` : 'BT3401');
+      document.getElementById('fcPiLibBadge').textContent = `${pil.count} Saved • ${pil.total_mb} MB`;
+      document.getElementById('fcCamBadge').textContent = cam.active ? '● Streaming' : 'Idle (Cool)';
+      document.getElementById('fcSysBadge').textContent = `${Math.round(sys.temp_c)}°C • ${sys.disk_free_gb} GB free`;
+    });
+
+    updateGreeting();
+
+    const placeholders = {
+      qlinker: 'Search iLearn notes, courses (e.g. SCS 2211), or gnresearch projects...',
+      mread: 'Ask Cannai • mRead any study question grounded in your notes...',
+      music: 'Search a song or artist to play on BT3401...',
+    };
+    document.querySelectorAll('.cmd-mode-pill').forEach(btn => {
+      btn.onclick = () => {
+        cmdMode = btn.dataset.mode;
+        document.querySelectorAll('.cmd-mode-pill').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('cmdInput').placeholder = placeholders[cmdMode];
+        document.getElementById('cmdInput').focus();
+      };
+    });
+
+    const cmdForm = document.getElementById('cmdForm');
+    const cmdInput = document.getElementById('cmdInput');
+    cmdInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        cmdForm.requestSubmit();
+      }
+    });
+    cmdForm.onsubmit = e => {
+      e.preventDefault();
+      const q = cmdInput.value.trim();
+      const routes = { qlinker: '/qlinker', mread: '/mread', music: '/music' };
+      const target = routes[cmdMode] || '/qlinker';
+      window.location.href = q ? `${target}?q=${encodeURIComponent(q)}` : target;
+    };
+  </script>
+</body>
+
+</html>

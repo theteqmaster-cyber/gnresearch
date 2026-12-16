@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "name": "PrintM Shop Client Docs",
+  "category": "Career & Client",
+  "subcategory": "Client Services",
+  "status": "completed",
+  "completion_pct": 100,
+  "summary": "Client document formatting and CV preparation folder for PrintM Shop services.",
+  "problem": "Prepare polished client CV document deliverables.",
+  "solution": "Formatted and stored client DOCX deliverables.",
+  "stack": [
+    "DOCX"
+  ],
+  "impact": "Delivered client CV document.",
+  "key_files": [
+    "nhlalwenhle cv.docx"
+  ],
+  "launch_cmd": "",
+  "next_steps": [],
+  "tags": [
+    "printm",
+    "client",
+    "cv",
+    "docx"
+  ],
+  "updated_at": "2026-11-12T21:48:00+02:00"
+}

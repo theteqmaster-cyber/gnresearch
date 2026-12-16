@@ -1,0 +1,98 @@
+[
+  {
+    "id": "mphathisi",
+    "site_key": "mphathisim",
+    "name": "Mphathisi Ndlovu",
+    "alias": "Mphatic",
+    "role": "Team Lead",
+    "subtitle": "Systems Architecture · AI & Infrastructure",
+    "headline": "Architecting resilient systems & local-first AI under iDevMight29K.",
+    "initials": "MN",
+    "accent": "emerald",
+    "url": "https://mphathisim.vercel.app",
+    "email": "mphathisi@idevmight29k.org",
+    "bio": "Leads engineering direction and systems architecture at iDevMight29K under MPAS — turning hackathon breakthroughs into resilient, low-footprint software and scalable local infrastructure.",
+    "focus": ["AI Systems", "Networking", "Linux & Embedded", "Full-Stack Architecture"],
+    "pillars": [
+      {
+        "tag": "01 · ARCHITECTURE",
+        "title": "Systems & Low-Footprint Engineering",
+        "summary": "Designing fast, dependable platforms engineered to thrive under real-world hardware, power, and network constraints."
+      },
+      {
+        "tag": "02 · APPLIED AI",
+        "title": "Grounded Local Intelligence",
+        "summary": "Building practical AI verification, search, and automation pipelines tailored to everyday Zimbabwean workflows."
+      },
+      {
+        "tag": "03 · LEADERSHIP",
+        "title": "Hackathon-to-Production Execution",
+        "summary": "Leading technical sprints across iDevMight29K and mentoring peers to leave an enduring, verified digital trail."
+      }
+    ]
+  },
+  {
+    "id": "siya",
+    "site_key": "siyapk",
+    "name": "Siyabonga P. Khumalo",
+    "alias": "Siya",
+    "role": "Product Manager",
+    "subtitle": "Product Strategy · Revenue Scaling & UX",
+    "headline": "Turning bold prototypes into adoptable, revenue-ready products.",
+    "initials": "SK",
+    "accent": "amber",
+    "url": "https://siyapk.vercel.app",
+    "email": "siya@idevmight29k.org",
+    "bio": "Shapes product roadmaps, user experience, and commercialization strategy at iDevMight29K under MPAS — translating community pain points into sustainable digital products that earn recognition and scale.",
+    "focus": ["Product Strategy", "Mobile Experiences", "Revenue Scaling", "Community Growth"],
+    "pillars": [
+      {
+        "tag": "01 · PRODUCT VISION",
+        "title": "Problem-First Roadmaps",
+        "summary": "Aligning engineering sprints with urgent real-world needs so every release delivers immediate value to users."
+      },
+      {
+        "tag": "02 · COMMERCIAL SCALE",
+        "title": "Revenue & Sustainability Models",
+        "summary": "Building viable pricing, partnership, and hackathon-to-market pathways so community innovation stays funded."
+      },
+      {
+        "tag": "03 · EXPERIENCE",
+        "title": "Welcoming, Snappy UX",
+        "summary": "Championing clarity, mobile accessibility, and Tech-for-All interfaces that anyone can pick up in seconds."
+      }
+    ]
+  },
+  {
+    "id": "vongai",
+    "site_key": "vongaim",
+    "name": "Vongai Mukwakwambi",
+    "alias": "Vongai",
+    "role": "Research Lead",
+    "subtitle": "Applied Research · Security & Digital Awareness",
+    "headline": "Grounding innovation in rigorous research, security & cyber etiquette.",
+    "initials": "VM",
+    "accent": "teal",
+    "url": "https://vongaim.vercel.app",
+    "email": "vongai@idevmight29k.org",
+    "bio": "Directs technical research, security awareness, and knowledge dissemination at iDevMight29K under MPAS — ensuring every system is backed by evidence, ethical design, and community digital literacy.",
+    "focus": ["Applied Research", "Cyber Security", "Cyber Etiquette", "Knowledge Systems"],
+    "pillars": [
+      {
+        "tag": "01 · RESEARCH",
+        "title": "Evidence-Driven Exploration",
+        "summary": "Investigating emerging AI, security, and local infrastructure gaps before engineering commits to a blueprint."
+      },
+      {
+        "tag": "02 · CYBER SAFETY",
+        "title": "Security & Cyber Etiquette",
+        "summary": "Advancing practical threat awareness, privacy hygiene, and responsible online conduct across communities."
+      },
+      {
+        "tag": "03 · KNOWLEDGE",
+        "title": "Knowledge is Power",
+        "summary": "Publishing accessible guides, insights, and documentation that empower students and communities to participate safely."
+      }
+    ]
+  }
+]

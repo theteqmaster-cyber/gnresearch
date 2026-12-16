@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Latitude Control Desk — 512 GB SSD Migration</title>
+  <style>
+    :root {
+      --bg: #080c15;
+      --surface: #0f1625;
+      --card: rgba(20, 29, 48, 0.72);
+      --border: rgba(255, 255, 255, 0.085);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --indigo: #6366f1;
+      --sky: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      background-image:
+        radial-gradient(at 10% 0%, rgba(99, 102, 241, 0.14) 0px, transparent 48%),
+        radial-gradient(at 92% 95%, rgba(16, 185, 129, 0.11) 0px, transparent 50%);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding: 14px 28px;
+      background: rgba(8, 12, 21, 0.86); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 26px 48px; display: flex; flex-direction: column; gap: 20px; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px; font-size: 0.73rem; font-weight: 700;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--muted);
+    }
+    .pill.ok { background: rgba(16,185,129,0.16); border-color: rgba(16,185,129,0.45); color: #6ee7b7; }
+    .pill.sky { background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.45); color: #7dd3fc; }
+    .pill.warn { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.45); color: #fcd34d; }
+    .pill.err { background: rgba(244,63,94,0.16); border-color: rgba(244,63,94,0.45); color: #fda4af; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 16px; border-radius: 11px; font-size: 0.84rem; font-weight: 700;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--text);
+      cursor: pointer; transition: 0.15s; font-family: inherit;
+    }
+    .btn:hover:not(:disabled) { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.2); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn.indigo { background: linear-gradient(135deg, #4f46e5, #6366f1); border-color: rgba(129,140,248,0.6); color: #fff; }
+    .btn.emerald { background: linear-gradient(135deg, #059669, #10b981); border-color: rgba(52,211,153,0.6); color: #041510; }
+    .btn.amber { background: rgba(245,158,11,0.2); border-color: rgba(245,158,11,0.5); color: #fde68a; }
+    .btn.sky { background: rgba(56,189,248,0.18); border-color: rgba(56,189,248,0.45); color: #e0f2fe; }
+    .btn.rose { background: rgba(244,63,94,0.18); border-color: rgba(244,63,94,0.45); color: #ffe4e6; }
+    .btn.sm { padding: 7px 12px; font-size: 0.78rem; border-radius: 9px; }
+
+    /* Big Truth Progress Hero */
+    .hero {
+      background: linear-gradient(145deg, rgba(20, 30, 52, 0.88), rgba(11, 16, 29, 0.94));
+      border: 1px solid var(--border); border-radius: 20px; padding: 24px 26px;
+    }
+    .hero.verified {
+      border-color: rgba(16, 185, 129, 0.65);
+      box-shadow: 0 0 42px -12px rgba(16, 185, 129, 0.35);
+    }
+    .hero-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .big-pct { font-size: 3.1rem; font-weight: 900; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .bar-track {
+      width: 100%; height: 18px; border-radius: 999px; background: rgba(255,255,255,0.07);
+      overflow: hidden; margin: 16px 0 12px; border: 1px solid rgba(255,255,255,0.07);
+    }
+    .bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #6366f1, #38bdf8, #10b981);
+      transition: width 0.5s ease;
+    }
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-top: 16px; }
+    .metric {
+      background: rgba(8, 12, 21, 0.6); border: 1px solid var(--border); border-radius: 13px; padding: 12px 14px;
+    }
+    .metric small { display: block; font-size: 0.72rem; color: var(--muted); }
+    .metric strong { display: block; font-size: 1.05rem; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .cur-file {
+      margin-top: 12px; padding: 9px 13px; border-radius: 10px;
+      background: rgba(0,0,0,0.38); border: 1px solid var(--border);
+      font-family: ui-monospace, monospace; font-size: 0.77rem; color: #7dd3fc;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Controls + Steps Grid */
+    .two-col { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 18px; }
+    @media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px 22px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .panel h2 { font-size: 1.02rem; font-weight: 800; letter-spacing: -0.01em; }
+
+    .step-row {
+      padding: 13px 15px; border-radius: 13px; background: rgba(8, 12, 21, 0.56);
+      border: 1px solid var(--border); display: flex; flex-direction: column; gap: 9px;
+    }
+    .step-row.done { border-color: rgba(16, 185, 129, 0.42); }
+    .step-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .step-title { font-size: 0.9rem; font-weight: 700; }
+    .step-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.48; }
+
+    .cmd-box {
+      background: #04070e; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 10px;
+      padding: 10px 12px; font-family: ui-monospace, monospace; font-size: 0.75rem; color: #bae6fd;
+      word-break: break-all; line-height: 1.45; user-select: all;
+    }
+
+    /* 7-Point Verifier Cards */
+    .v-list { display: flex; flex-direction: column; gap: 8px; }
+    .v-item {
+      padding: 10px 13px; border-radius: 11px; background: rgba(8, 12, 21, 0.6);
+      border: 1px solid var(--border); display: flex; align-items: flex-start; gap: 10px;
+    }
+    .v-item.pass { border-color: rgba(16,185,129,0.42); }
+    .v-item.fail { border-color: rgba(244,63,94,0.45); }
+    .v-badge { font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; flex-shrink: 0; margin-top: 2px; }
+    .v-badge.pass { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .v-badge.fail { background: rgba(244,63,94,0.2); color: #fda4af; }
+
+    /* Live Console Log */
+    .log-box {
+      background: #04070d; border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px 15px; font-family: ui-monospace, monospace; font-size: 0.75rem; line-height: 1.55;
+      color: #cbd5e1; height: 240px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
+    }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 90;
+      background: #0f172a; border: 1px solid rgba(56,189,248,0.5); color: #fff;
+      padding: 10px 16px; border-radius: 11px; font-size: 0.82rem; font-weight: 700;
+      opacity: 0; pointer-events: none; transform: translateY(10px); transition: 0.2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h1 style="font-size:1.15rem;font-weight:800;letter-spacing:-0.02em">🛰️ Latitude Control Desk</h1>
+      <span class="pill sky" id="statePill"><span class="dot"></span><span id="stateTxt">IDLE</span></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span class="pill" id="ethPill">ETH: Checking...</span>
+      <span class="pill" id="targetPill">512 GB Target: Waiting...</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- REAL ACTUAL TRUTH PROGRESS HERO -->
+    <section class="hero" id="heroBox">
+      <div class="hero-top">
+        <div>
+          <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.07em;color:var(--sky);font-weight:800">Real Disk-Level Migration Truth (Source Read-Only)</div>
+          <div id="heroHeadline" style="font-size:1.1rem;font-weight:700;margin-top:4px;color:#e2e8f0">Waiting for Spare Latitude 512 GB target mount...</div>
+        </div>
+        <div style="text-align:right">
+          <div class="big-pct" id="bigPct">0.0%</div>
+          <div id="etaLabel" style="font-size:0.78rem;color:var(--muted);margin-top:4px">ETA: —</div>
+        </div>
+      </div>
+
+      <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <button class="btn indigo" id="btnStart" disabled>▶ Start / Resume Pass 1</button>
+          <button class="btn amber" id="btnPause" disabled>⏸ Pause Safely</button>
+          <button class="btn sky" id="btnPass2" disabled>⚡ Pass 2 Final Delta</button>
+          <button class="btn emerald" id="btnVerify" disabled>✅ Run 100% Verifier</button>
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted)" id="rsyncSummary">Never resets to 0% on pause — measured directly from 512 GB SSD</div>
+      </div>
+
+      <div class="cur-file" id="curFile">Current file: —</div>
+
+      <div class="metrics-grid">
+        <div class="metric"><small>Source OS to Transfer</small><strong id="mSrc">—</strong></div>
+        <div class="metric"><small>Physically on 512 GB SSD</small><strong id="mTgt" style="color:#6ee7b7">—</strong></div>
+        <div class="metric"><small>512 GB Free Space Left</small><strong id="mFree">—</strong></div>
+        <div class="metric"><small>Live Ethernet Speed</small><strong id="mWire" style="color:#7dd3fc">—</strong></div>
+        <div class="metric"><small>Disk Write Rate</small><strong id="mDisk">—</strong></div>
+        <div class="metric"><small>Files Synced (Session)</small><strong id="mFiles">0</strong></div>
+      </div>
+    </section>
+
+    <div class="two-col">
+      <!-- LEFT: GUIDED 5-STEP MISSION WORKFLOW -->
+      <section class="panel">
+        <h2>🧭 Guided Migration Checklist</h2>
+
+        <div class="step-row" id="step1Row">
+          <div class="step-head">
+            <span class="step-title">Step 1 — Configure HP Direct Ethernet (10.77.0.1)</span>
+            <button class="btn sm sky" id="btnEth">⚡ Setup HP Ethernet</button>
+          </div>
+          <div class="step-desc">Assigns static IP <code>10.77.0.1/24</code> on Ethernet (keeps Wi-Fi untouched) and generates a passwordless migration SSH key.</div>
+        </div>
+
+        <div class="step-row" id="step2Row">
+          <div class="step-head">
+            <span class="step-title">Step 2 — Wipe &amp; Format 512 GB SSD on Spare Latitude (Mint USB)</span>
+            <button class="btn sm" id="btnCopyLatCmd">📋 Copy 1-Line Command</button>
+          </div>
+          <div class="step-desc">Run this ONE command in the Spare Latitude terminal (booted from Mint USB). It automatically blacklists your Mint USB, pulls the HP SSH key, asks you to confirm <code>WIPE-512GB</code>, formats GPT UEFI + ext4, and mounts <code>/mnt/target512</code>:</div>
+          <div class="cmd-box" id="latCmdBox">sudo bash -c 'I=$(for p in /sys/class/net/*; do b=$(basename "$p"); [[ "$b" != lo &amp;&amp; -d "$p/device" &amp;&amp; ! -d "$p/wireless" ]] &amp;&amp; echo "$b" &amp;&amp; break; done); nmcli dev set "$I" managed no 2&gt;/dev/null || true; ip link set "$I" up; ip addr flush dev "$I"; ip addr add 10.77.0.2/24 dev "$I"; curl -fsS http://10.77.0.1:8787/scripts/02_latitude_prepare_target.sh -o /tmp/prep.sh &amp;&amp; bash /tmp/prep.sh'</div>
+        </div>
+
+        <div class="step-row" id="step3Row">
+          <div class="step-head">
+            <span class="step-title">Step 3 — Sync Full OS (Pass 1 Bulk + Pass 2 Clean SQLite Delta)</span>
+            <span class="pill" id="step3Pill">Pending</span>
+          </div>
+          <div class="step-desc">Use <b>Start / Resume Pass 1</b> above to copy your full Linux Mint OS, Gateway, configs &amp; apps. Pause/resume anytime. Once Pass 1 completes, run <b>Pass 2 Final Delta</b> (pauses Apache ~15–30s so SQLite DBs are 100% consistent).</div>
+        </div>
+
+        <div class="step-row" id="step4Row">
+          <div class="step-head">
+            <span class="step-title">Step 4 — Rewrite fstab, Create Swapfile &amp; Install Dual UEFI GRUB</span>
+            <button class="btn sm indigo" id="btnBootable" disabled>🚀 Make 512 GB Bootable</button>
+          </div>
+          <div class="step-desc">Rewrites <code>/etc/fstab</code> to the new 512 GB UUIDs, creates 2 GB <code>/swapfile</code>, and installs both <code>ubuntu</code> + <code>--removable</code> (<code>BOOTX64.EFI</code>) so your old Latitude auto-boots on first power-on.</div>
+        </div>
+
+        <div class="step-row" id="step5Row">
+          <div class="step-head">
+            <span class="step-title">Step 5 — Verify 100% Truth &amp; Safely Unmount</span>
+            <button class="btn sm rose" id="btnUnmount" disabled>⏏ Safe Unmount 512 GB</button>
+          </div>
+          <div class="step-desc">Run <b>100% Verifier</b> on the right first! Once all 7/7 checks turn green (100%), click <b>Safe Unmount 512 GB</b>, power off Spare Latitude, and swap the 512 GB SSD into your old Latitude.</div>
+        </div>
+      </section>
+
+      <!-- RIGHT: 7-POINT 100% TRUTH VERIFIER -->
+      <section class="panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <h2>✅ 7-Point 100% Truth Verifier</h2>
+          <span class="pill" id="verifyScorePill">Not Run Yet</span>
+        </div>
+        <div style="font-size:0.8rem;color:var(--muted);line-height:1.5">
+          Mathematically checks real files (`rsync --dry-run`), critical folder counts, disk space, new `fstab` UUIDs, `BOOTX64.EFI` + `grubx64.efi`, `/swapfile`, and system mountpoints. Shows <b>100%</b> only when every check passes.
+        </div>
+        <div class="v-list" id="verifyList">
+          <div class="v-item">
+            <span class="v-badge" style="background:rgba(255,255,255,0.08);color:var(--muted)">WAIT</span>
+            <div style="font-size:0.8rem;color:var(--muted)">Complete Steps 1–4, then click <b>Run 100% Verifier</b>.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- LIVE CONSOLE OUTPUT -->
+    <section class="panel">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <h2>📜 Live Activity Log</h2>
+        <span style="font-size:0.75rem;color:var(--muted)">Auto-refreshes every 1.5s</span>
+      </div>
+      <div class="log-box" id="logBox">Connecting to Latitude Control Desk...</div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const fmtGb = b => (!b || b <= 0) ? '0.0 GB' : (b / 1073741824).toFixed(1) + ' GB';
+    const fmtEta = sec => {
+      if (sec == null || sec < 0) return 'ETA: —';
+      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60);
+      return h > 0 ? `ETA: ~${h}h ${m}m` : `ETA: ~${Math.max(1, m)}m`;
+    };
+
+    let toastTmr = null;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(toastTmr); toastTmr = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    async function post(url) {
+      const r = await fetch(url, { method: 'POST' });
+      const d = await r.json();
+      if (!d.ok && d.error) toast('⚠️ ' + d.error);
+      poll();
+      return d;
+    }
+
+    document.getElementById('btnEth').onclick = async () => { toast('Setting up HP Ethernet 10.77.0.1...'); await post('/api/setup_ethernet'); };
+    document.getElementById('btnStart').onclick = async () => { toast('Starting / Resuming Pass 1 Sync...'); await post('/api/sync/start'); };
+    document.getElementById('btnPause').onclick = async () => { toast('Pausing sync safely...'); await post('/api/sync/pause'); };
+    document.getElementById('btnPass2').onclick = async () => { toast('Running Pass 2 Final Consistency Delta...'); await post('/api/sync/final'); };
+    document.getElementById('btnBootable').onclick = async () => { toast('Installing UEFI GRUB & rewriting fstab...'); await post('/api/make_bootable'); };
+    document.getElementById('btnVerify').onclick = async () => { toast('Running 7-Point 100% Truth Verifier...'); await post('/api/verify'); };
+    document.getElementById('btnUnmount').onclick = async () => {
+      if (!confirm('Flush buffers and safely unmount /mnt/target512 on Spare Latitude?')) return;
+      toast('Unmounting 512 GB SSD...');
+      await post('/api/unmount');
+    };
+    document.getElementById('btnCopyLatCmd').onclick = () => {
+      const txt = document.getElementById('latCmdBox').textContent;
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      toast('✓ Copied 1-line Spare Latitude command!');
+    };
+
+    async function poll() {
+      try {
+        const r = await fetch('/api/status', { cache: 'no-store' });
+        const d = await r.json();
+        if (!d.ok) return;
+
+        const eth = d.ethernet, src = d.source, tgt = d.target, pr = d.progress, ms = d.milestones;
+        const busy = ['syncing_p1', 'syncing_p2', 'making_bootable', 'verifying'].includes(d.state);
+        const syncing = ['syncing_p1', 'syncing_p2'].includes(d.state);
+
+        // Topbar pills
+        const stPill = document.getElementById('statePill');
+        const stMap = {
+          idle: ['sky', 'READY'], syncing_p1: ['sky', 'SYNCING PASS 1'],
+          paused: ['warn', 'PAUSED (SAFE)'], syncing_p2: ['sky', 'PASS 2 DELTA'],
+          making_bootable: ['sky', 'INSTALLING GRUB'], verifying: ['sky', 'VERIFYING...'],
+          done: ['ok', '100% VERIFIED'], error: ['err', 'ERROR']
+        };
+        const [cls, lbl] = stMap[d.state] || ['sky', d.state.toUpperCase()];
+        stPill.className = 'pill ' + cls;
+        document.getElementById('stateTxt').textContent = lbl;
+
+        const ethPill = document.getElementById('ethPill');
+        ethPill.className = 'pill ' + (eth.carrier && eth.hp_ip ? 'ok' : (eth.carrier ? 'warn' : 'err'));
+        ethPill.textContent = eth.carrier
+          ? `ETH ${eth.iface}: ${eth.hp_ip || 'No IP'} (${eth.speed_mbps} Mbps)`
+          : `ETH ${eth.iface}: Cable Unplugged`;
+
+        const tgtPill = document.getElementById('targetPill');
+        if (tgt.mounted) {
+          tgtPill.className = 'pill ok';
+          tgtPill.textContent = `512 GB SSD Mounted (${tgt.root_part})`;
+        } else if (tgt.unmounted) {
+          tgtPill.className = 'pill ok';
+          tgtPill.textContent = '512 GB Safely Unmounted — Ready to Swap!';
+        } else if (eth.ping_ok) {
+          tgtPill.className = 'pill warn';
+          tgtPill.textContent = eth.ssh_ok ? 'Latitude SSH OK (Run Step 2)' : 'Latitude Pings (Awaiting Step 2)';
+        } else {
+          tgtPill.className = 'pill';
+          tgtPill.textContent = '512 GB Target: Waiting for Step 2';
+        }
+
+        // Hero Progress
+        const hero = document.getElementById('heroBox');
+        hero.classList.toggle('verified', !!ms.verified_100);
+        document.getElementById('bigPct').textContent = `${Number(pr.true_pct).toFixed(1)}%`;
+        document.getElementById('bigPct').style.color = ms.verified_100 ? '#34d399' : '#fff';
+        document.getElementById('barFill').style.width = `${Math.min(100, Math.max(0, pr.true_pct))}%`;
+        document.getElementById('etaLabel').textContent = ms.verified_100 ? 'ALL 7/7 CHECKS PASSED!' : fmtEta(pr.eta_sec);
+
+        let headline = 'Follow Steps 1 & 2 to link and prepare the 512 GB SSD.';
+        if (ms.verified_100 && tgt.unmounted) headline = '🎉 100% VERIFIED & UNMOUNTED — Power off Spare Latitude and swap the 512 GB SSD into your old Latitude!';
+        else if (ms.verified_100) headline = '✅ 100% VERIFIED — All files & UEFI bootloader confirmed! Click Safe Unmount below.';
+        else if (d.state === 'syncing_p1') headline = 'Streaming full Linux Mint OS over direct Ethernet (Pause/Resume safe)...';
+        else if (d.state === 'paused') headline = '⏸ Paused cleanly — all written bytes are safe on the 512 GB SSD. Click Resume anytime.';
+        else if (d.state === 'syncing_p2') headline = 'Running final SQLite-safe consistency pass (--delete)...';
+        else if (d.state === 'making_bootable') headline = 'Installing UEFI GRUB (--removable + ubuntu) & updating fstab UUIDs...';
+        else if (d.state === 'verifying') headline = 'Running 7-Point Real Truth Verifier (full dry-run diff + boot checks)...';
+        else if (d.state === 'error') headline = '⚠️ ' + (d.last_error || 'Error — see log below');
+        else if (tgt.mounted) headline = `512 GB SSD ready at ${tgt.root_part} (${fmtGb(tgt.size_bytes)} total) — ready to sync or verify!`;
+        document.getElementById('heroHeadline').textContent = headline;
+
+        document.getElementById('curFile').textContent = pr.current_file
+          ? `Syncing: ${pr.current_file}`
+          : (pr.rsync_line ? `rsync: ${pr.rsync_line}` : 'Current file: Idle');
+
+        // Metrics
+        document.getElementById('mSrc').textContent = fmtGb(src.expected_sync_bytes);
+        document.getElementById('mTgt').textContent = tgt.mounted ? fmtGb(tgt.used_bytes) : '—';
+        document.getElementById('mFree').textContent = tgt.mounted ? fmtGb(tgt.avail_bytes) : '—';
+        document.getElementById('mWire').textContent = `${eth.wire_mb_s.toFixed(1)} MB/s`;
+        document.getElementById('mDisk').textContent = `${eth.disk_mb_s.toFixed(1)} MB/s`;
+        document.getElementById('mFiles').textContent = pr.files_transferred.toLocaleString();
+
+        // Button states
+        document.getElementById('btnStart').disabled = busy || !tgt.mounted;
+        document.getElementById('btnStart').textContent = d.state === 'paused' ? '▶ Resume Pass 1' : '▶ Start / Resume Pass 1';
+        document.getElementById('btnPause').disabled = !syncing;
+        document.getElementById('btnPass2').disabled = busy || !tgt.mounted;
+        document.getElementById('btnBootable').disabled = busy || !tgt.mounted;
+        document.getElementById('btnVerify').disabled = busy || !tgt.mounted;
+        document.getElementById('btnUnmount').disabled = busy || !tgt.mounted;
+
+        // Step highlights
+        document.getElementById('step1Row').classList.toggle('done', ms.eth_ready);
+        document.getElementById('step2Row').classList.toggle('done', ms.target_ready || ms.unmounted);
+        document.getElementById('step3Row').classList.toggle('done', ms.pass1_done && ms.pass2_done);
+        document.getElementById('step3Pill').className = 'pill ' + (ms.pass2_done ? 'ok' : (ms.pass1_done ? 'sky' : ''));
+        document.getElementById('step3Pill').textContent = ms.pass2_done ? 'Pass 1 & 2 Done' : (ms.pass1_done ? 'Pass 1 Done' : 'Pending');
+        document.getElementById('step4Row').classList.toggle('done', ms.bootable_done);
+        document.getElementById('step5Row').classList.toggle('done', ms.verified_100 && ms.unmounted);
+
+        // 7-Point Verifier Panel
+        const rep = d.verify_report;
+        if (rep && Array.isArray(rep.checks) && rep.checks.length) {
+          const sp = document.getElementById('verifyScorePill');
+          sp.className = 'pill ' + (rep.ok ? 'ok' : 'warn');
+          sp.textContent = `${rep.passed}/${rep.total} (${rep.score_pct}%)`;
+          document.getElementById('verifyList').innerHTML = rep.checks.map(c => `
+            <div class="v-item ${c.passed ? 'pass' : 'fail'}">
+              <span class="v-badge ${c.passed ? 'pass' : 'fail'}">${c.passed ? 'PASS' : 'FAIL'}</span>
+              <div style="min-width:0;flex:1">
+                <div style="font-size:0.83rem;font-weight:700">${esc(c.title)}</div>
+                <div style="font-size:0.76rem;color:var(--muted);margin-top:2px;word-break:break-word">${esc(c.detail)}</div>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // Logs
+        const lb = document.getElementById('logBox');
+        const atBottom = (lb.scrollHeight - lb.scrollTop - lb.clientHeight) < 40;
+        lb.textContent = (d.logs || []).join('\n');
+        if (atBottom) lb.scrollTop = lb.scrollHeight;
+      } catch {}
+    }
+
+    poll();
+    setInterval(poll, 1500);
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "name": "IIMCN Manager",
+  "category": "Flagship & AI Systems",
+  "subcategory": "Multi-Developer Campus Platform",
+  "status": "planned",
+  "completion_pct": 5,
+  "summary": "Central management workspace for the M.P.A.S-backed IIMCN multi-developer NUST campus portfolio spanning 50 offline-capable web apps across 8 faculty tracks and 10 Android APKs.",
+  "problem": "NUST students face expensive data, unreliable power, and fragmented campus tools while CS students need real-world multi-developer engineering experience shipping everyday utilities.",
+  "solution": "Coordinate a unified brand, shared templates, and launcher flywheel under M.P.A.S across 8 faculty/utility squads plus Android offline apps, anchored by the Ulwazi IMCN portfolio defense brief.",
+  "stack": [],
+  "impact": "Workspace initialized and grounded in the Zwanane IMCN course notes and Ulwazi Defense of the Project Portfolio document; ready for architecture and squad breakdown.",
+  "key_files": [],
+  "launch_cmd": "",
+  "next_steps": [
+    "Await developer roster, architecture decisions, and sprint kickoff instructions from user"
+  ],
+  "tags": ["iimcn", "imcn", "mpas", "nust", "campus", "portfolio", "web-apps", "android", "multi-dev"],
+  "updated_at": "2026-12-11T07:53:00+02:00"
+}
+

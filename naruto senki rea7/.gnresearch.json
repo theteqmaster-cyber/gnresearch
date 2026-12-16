@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "name": "Naruto Senki Modernization & Linux Port",
+  "category": "Flagship & AI Systems",
+  "subcategory": "Android RE & Game Porting",
+  "status": "paused",
+  "completion_pct": 85,
+  "summary": "Modernized a legacy 2014 32-bit Cocos2d-x Android APK for modern Android SDKs and prototyped a native 64-bit Linux Flutter 2D arena port.",
+  "problem": "Legacy Naruto Senki APK failed on modern Android screen ratios and SDK 31+ requirements and had no native Linux desktop version.",
+  "solution": "Decompiled via apktool v3.0.3, bumped targetSdkVersion to 31, stripped adware permissions, re-signed a 105.2 MB modernized APK, and built a Linux Flutter CustomPainter 2D prototype parsing plist sprite atlases and XML movesets.",
+  "stack": [
+    "Apktool",
+    "Smali",
+    "Android XML",
+    "Flutter",
+    "Dart",
+    "Linux GTK"
+  ],
+  "impact": "Verified 105.2 MB signed modernized Android APK plus playable Linux Flutter 1v1 combat prototype (Naruto, Sasuke, Choji).",
+  "key_files": [
+    "ANALYSIS_AND_PLAN.md",
+    "FLUTTER_PC_PORT_GUIDE.md",
+    "naruto_senki_modernized.apk"
+  ],
+  "launch_cmd": "",
+  "next_steps": [
+    "Expand Linux port character roster and add audio/projectiles"
+  ],
+  "tags": [
+    "android",
+    "apktool",
+    "reverse-engineering",
+    "flutter",
+    "game",
+    "cocos2d"
+  ],
+  "updated_at": "2026-10-25T11:17:00+02:00"
+}

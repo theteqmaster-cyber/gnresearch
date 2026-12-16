@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "name": "Updated CV & Hard-Drive Project Audit",
+  "category": "Career & Client",
+  "subcategory": "Applications & Portfolio",
+  "status": "completed",
+  "completion_pct": 100,
+  "summary": "Complete 68-project forensic hard-drive audit plus 4-document Saluso remote full-stack application pack (CV, Cover Letter, Bio, Elevator Pitch).",
+  "problem": "Needed an accurate inventory of every project on disk and clean, spacious application documents for remote engineering roles.",
+  "solution": "Ran 6-stream project audit into HARD_DRIVE_PROJECT_AUDIT.md (643 lines) and built visually verified DOCX + PDF application suite.",
+  "stack": [
+    "Python",
+    "python-docx",
+    "LibreOffice",
+    "Markdown"
+  ],
+  "impact": "Reusable 3-page CV, cover letter, bio, and 75-second elevator pitch ready for Saluso and NUST attachment.",
+  "key_files": [
+    "HARD_DRIVE_PROJECT_AUDIT.md",
+    "1_Mphathisi_Ndlovu_CV.pdf",
+    "2_Mphathisi_Ndlovu_Cover_Letter_Saluso.pdf"
+  ],
+  "launch_cmd": "",
+  "next_steps": [
+    "Reuse audit structure to keep CV synced with gnresearch manifests"
+  ],
+  "tags": [
+    "cv",
+    "resume",
+    "saluso",
+    "career",
+    "audit",
+    "portfolio"
+  ],
+  "updated_at": "2026-11-19T07:52:00+02:00"
+}

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "name": "SCS2211 Software Project Management Revision",
+  "category": "Academic & Research",
+  "subcategory": "University Study Pack",
+  "status": "active",
+  "completion_pct": 70,
+  "summary": "SCS2211 study corpus featuring EVM and Ishikawa slide decks plus archived Notak/Okum/Ulwazi course sources.",
+  "problem": "Unify SPM exam topics (EVM, COCOMO, PERT/CPM, Ishikawa, ISO 9126) and legacy notes for rapid revision.",
+  "solution": "Gathered slide decks (evm.pptx, ishikawa.pptx), ulwazi_library excerpts, and legacy notak/okum sources behind an index page.",
+  "stack": [
+    "PPTX",
+    "HTML",
+    "Markdown",
+    "SCS2211"
+  ],
+  "impact": "Centralized SPM revision materials for Part 2.2 exams.",
+  "key_files": [
+    "index.html",
+    "evm.pptx",
+    "ishikawa.pptx"
+  ],
+  "launch_cmd": "",
+  "next_steps": [
+    "Consolidate interactive revision cards"
+  ],
+  "tags": [
+    "scs2211",
+    "spm",
+    "evm",
+    "ishikawa",
+    "nust",
+    "revision"
+  ],
+  "updated_at": "2026-11-20T06:32:00+02:00"
+}

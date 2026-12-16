@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eyeC — BancABC 2026 | AI-Powered Customer Intelligence & Next-Best-Action Cockpit</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body>
+    <!-- TOP HEADER -->
+    <header class="top-header">
+        <div class="brand-group">
+            <div class="brand-logo">
+                <span class="eye-icon">◉</span>
+                <span class="brand-name">eye<span class="gold-accent">C</span></span>
+            </div>
+            <div class="brand-divider"></div>
+            <div class="brand-subtitle">
+                <span class="bank-title">BancABC Zimbabwe — 2026 Universities Hackathon</span>
+                <span class="system-title">AI-Powered Customer 360, Personal Rhythm Early-Warning & Policy-Gated NBA Engine</span>
+            </div>
+        </div>
+        <div class="header-meta">
+            <div class="status-pill online">
+                <span class="pulse-dot"></span>
+                <span>100% Offline / Local Engine Ready</span>
+            </div>
+            <div class="dataset-badge">
+                <i data-lucide="database" class="icon-xs"></i>
+                <span>1,048,575 Rows → 98,475 Accts → 50,000 Clients</span>
+            </div>
+            <div class="privacy-badge" title="All customer names are masked at ingestion and all computation runs strictly offline.">
+                <i data-lucide="shield-check" class="icon-xs"></i>
+                <span>PII Masked & Policy-Gated</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview')">
+            <i data-lucide="layout-dashboard" class="icon-sm"></i>
+            <span>1. Executive Portfolio & Data Audit</span>
+        </button>
+        <button class="nav-tab" data-tab="radar" onclick="switchTab('radar')">
+            <i data-lucide="radar" class="icon-sm"></i>
+            <span>2. RM Capacity-Aware Watchlist (Top-K)</span>
+        </button>
+        <button class="nav-tab" data-tab="customer360" onclick="switchTab('customer360')">
+            <i data-lucide="user-check" class="icon-sm"></i>
+            <span>3. Customer 360, SHAP & Policy Gate Proof</span>
+        </button>
+        <button class="nav-tab" data-tab="roi" onclick="switchTab('roi')">
+            <i data-lucide="calculator" class="icon-sm"></i>
+            <span>4. Scenario-Based Impact Simulator</span>
+        </button>
+    </nav>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+
+        <!-- ==========================================
+             VIEW 1: EXECUTIVE PORTFOLIO & DATA AUDIT
+             ========================================== -->
+        <section id="view-overview" class="tab-view active">
+            <!-- Prominent Synthetic-Scale & Leakage-Prevention Banner -->
+            <div class="governance-banner">
+                <div class="gov-icon"><i data-lucide="shield-alert"></i></div>
+                <div class="gov-text">
+                    <strong>Rigorous Data Audit, Leakage Prevention & Synthetic-Scale Caveat:</strong>
+                    (1) <strong>3-Grain Deduplication:</strong> Raw ledger rows (<code>1,048,575</code>) repeat balances across transactions; deduplicating to <code>98,475</code> accounts and <code>50,000</code> customers removes a <strong>13.53× ($401.66B → $29.69B)</strong> balance inflation error. Because average customer balance (~<code>$593.8k</code>) reflects synthetic stress-test scaling, all financial impact uses realistic per-customer margin scenarios rather than raw synthetic balances.
+                    (2) <strong>Target Separation:</strong> <code>Account_Status = "Restricted"</code> (<code>9,961</code> clients) is treated strictly as an operational/KYC state routed to <strong>Gate 1: Heal</strong>, never as a historical churn label.
+                    (3) <strong>Chronological Evaluation:</strong> All ML models are trained on <code>T₁ = 2026-05-03 → 2026-08-01</code> and evaluated out-of-time on <code>T₂ = 2026-08-02 → 2026-10-31</code> (<code>n = 42,207</code>, excluding <code>174,763</code> automated <code>SERVICE FEE</code> rows from behavioral silence).
+                </div>
+            </div>
+
+            <!-- KPI STRIP -->
+            <div class="kpi-grid" id="kpi-strip">
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Deduplicated Customer Base</span>
+                        <i data-lucide="users" class="kpi-icon navy"></i>
+                    </div>
+                    <div class="kpi-value" id="kpi-total-customers">50,000</div>
+                    <div class="kpi-sub">Across <strong>98,475</strong> unique accounts &amp; <strong>1,048,575</strong> ledger rows</div>
+                </div>
+
+                <div class="kpi-card alert-red">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Gate 1: Heal (Service / KYC Block)</span>
+                        <i data-lucide="shield-off" class="kpi-icon red"></i>
+                    </div>
+                    <div class="kpi-value" id="kpi-gate-heal">37,500</div>
+                    <div class="kpi-sub"><strong>75.0%</strong> of base — All Loan &amp; Credit cross-sell <strong>hard-blocked</strong></div>
+                </div>
+
+                <div class="kpi-card alert-amber">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Gate 2: Retain (Rhythm Silence)</span>
+                        <i data-lucide="activity" class="kpi-icon amber"></i>
+                    </div>
+                    <div class="kpi-value" id="kpi-gate-retain">11,793</div>
+                    <div class="kpi-sub">Active &amp; KYC-Verified clients exceeding personal transaction rhythm</div>
+                </div>
+
+                <div class="kpi-card alert-green">
+                    <div class="kpi-header">
+                        <span class="kpi-label">Gate 3: Expand (Safe Cross-Sell)</span>
+                        <i data-lucide="trending-up" class="kpi-icon green"></i>
+                    </div>
+                    <div class="kpi-value" id="kpi-gate-expand">707</div>
+                    <div class="kpi-sub"><strong id="kpi-fca-leads">575</strong> verified Foreign Currency Account (FCA) gap leads</div>
+                </div>
+            </div>
+
+            <!-- 3-GRAIN DEDUPLICATION & SYNTHETIC ARTEFACTS AUDIT CARD -->
+            <div class="chart-card full-width" style="margin-bottom: 1.25rem;">
+                <div class="card-header">
+                    <div>
+                        <h3>Forensic Dataset Audit: 3-Grain Balance Deduplication &amp; Quarantined Synthetic Artefacts</h3>
+                        <p>Proving why naive row-level aggregation fails on <code>BancABC_2026.csv</code> and how <code>eyeC</code> prevents leakage</p>
+                    </div>
+                    <span class="badge-tag navy">Zero Data Leakage Verified</span>
+                </div>
+                <div class="charts-grid two-col" style="margin-top: 0.5rem;">
+                    <div>
+                        <table class="data-table compact">
+                            <thead>
+                                <tr>
+                                    <th>Aggregation Grain</th>
+                                    <th>Record Count</th>
+                                    <th>Sum of Balance</th>
+                                    <th>Audit Finding &amp; Handling</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>1. Raw Transaction Grain</strong></td>
+                                    <td><code>1,048,575</code> rows</td>
+                                    <td><strong style="color:#dc2626;">$401.66 Billion</strong></td>
+                                    <td><strong>13.53× inflated</strong> (balance repeated across 20–21 rows/client; never summed)</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>2. Unique Account Grain</strong></td>
+                                    <td><code>98,475</code> accounts</td>
+                                    <td><code>$29.69 Billion</code></td>
+                                    <td>Intermediate account-level grain (<code>1.97</code> accounts per customer)</td>
+                                </tr>
+                                <tr class="highlight-row">
+                                    <td><strong>3. Deduplicated Customer Grain</strong></td>
+                                    <td><strong>50,000 clients</strong></td>
+                                    <td><strong>$29.69 Billion</strong></td>
+                                    <td><strong>Canonical Customer 360 grain</strong> (Synthetic avg <code>$593.8k</code> caveated)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div>
+                        <table class="data-table compact">
+                            <thead>
+                                <tr>
+                                    <th>Discovered Dataset Artefact</th>
+                                    <th>Exact Magnitude</th>
+                                    <th>Engineering Quarantine Rule</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Excel Row-Cap Truncation</strong></td>
+                                    <td><code>48,575×21 + 1,425×20 = 1,048,575</code> (<code>2²⁰−1</code>)</td>
+                                    <td>Raw tx counts &amp; unrounded <code>k/N</code> ratios excluded so trees cannot memorize the 21-row cap</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>System <code>SERVICE FEE</code> Rows</strong></td>
+                                    <td><code>174,763</code> rows (<code>16.67%</code> of ledger)</td>
+                                    <td>Excluded from customer-initiated recency &amp; inter-transaction gap calculations</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Branch-City Mapping Anomaly</strong></td>
+                                    <td><code>511 Borrowdale → Mutare</code> (49.9%)<br><code>517 Bulawayo Main → Gweru</code> (49.5%)</td>
+                                    <td>Branch governance KPIs grouped strictly by canonical <code>Branch_Code</code></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>"Restricted" Status Conflation</strong></td>
+                                    <td><code>9,961</code> customers (<code>19.92%</code>)</td>
+                                    <td>Treated as operational/KYC friction (<strong>Gate 1: Heal</strong>), never as historical churn</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHARTS ROW 1 -->
+            <div class="charts-grid two-col">
+                <div class="chart-card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Policy-Gated Action Distribution (Heal → Retain → Expand)</h3>
+                            <p>Deterministic eligibility state machine executed BEFORE any product recommendation</p>
+                        </div>
+                        <span class="badge-tag">Zero Unsafe Offers</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartGateDistribution"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Segment Breakdown by Policy Gate &amp; Risk</h3>
+                            <p>Retail, SME, Corporate, High Net Worth, and Trust accounts across the 50,000 portfolio</p>
+                        </div>
+                        <span class="badge-tag">5 Segments</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartSegmentBreakdown"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHARTS ROW 2 -->
+            <div class="charts-grid two-col">
+                <div class="chart-card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Branch Governance &amp; Disengagement Watch (15 Branches)</h3>
+                            <p>Grouped by canonical <code>Branch_Code</code> to quarantine synthetic city-label mismatches</p>
+                        </div>
+                        <span class="badge-tag">Branch Ops</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartBranchRisk"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Held-Out Chronological Benchmark (T₁ Train → T₂ Test, n = 42,207)</h3>
+                            <p>Out-of-time 90-day forward customer-initiated inactivity prediction (95% bootstrap CIs)</p>
+                        </div>
+                        <span class="badge-tag gold">6.97× Lower Calibration Error</span>
+                    </div>
+                    <div class="model-metrics-box">
+                        <table class="data-table compact">
+                            <thead>
+                                <tr>
+                                    <th>Model / Baseline</th>
+                                    <th>ROC-AUC (95% CI)</th>
+                                    <th>PR-AUC</th>
+                                    <th>P@50 / P@100</th>
+                                    <th>Lift@100</th>
+                                    <th>Brier ↓</th>
+                                </tr>
+                            </thead>
+                            <tbody id="benchmark-table-body">
+                                <tr>
+                                    <td>1. Simple Recency Rule (Days Silent)</td>
+                                    <td>0.9639 <span class="sub-text">[0.9625, 0.9651]</span></td>
+                                    <td>0.9904</td>
+                                    <td>1.000 / 1.000</td>
+                                    <td>1.29×</td>
+                                    <td>0.3156</td>
+                                </tr>
+                                <tr>
+                                    <td>2. Personal Rhythm Ratio (Silence / Gap)</td>
+                                    <td>0.9701 <span class="sub-text">[0.9687, 0.9711]</span></td>
+                                    <td>0.9925</td>
+                                    <td>1.000 / 1.000</td>
+                                    <td>1.29×</td>
+                                    <td>0.1298</td>
+                                </tr>
+                                <tr>
+                                    <td>3. Regularized Logistic Regression</td>
+                                    <td>0.9719 <span class="sub-text">[0.9706, 0.9729]</span></td>
+                                    <td>0.9928</td>
+                                    <td>1.000 / 1.000</td>
+                                    <td>1.29×</td>
+                                    <td>0.0619</td>
+                                </tr>
+                                <tr class="highlight-row">
+                                    <td><strong>4. Calibrated LightGBM (Proposed)</strong></td>
+                                    <td><strong>0.9788 <span class="sub-text">[0.9778, 0.9799]</span></strong></td>
+                                    <td><strong>0.9939</strong></td>
+                                    <td><strong>1.000 / 1.000</strong></td>
+                                    <td><strong>1.29×</strong></td>
+                                    <td><strong>0.0453</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="shap-summary-title">Global TreeSHAP Feature Importance (Held-Out Test Split T₂)</div>
+                        <div class="chart-container-sm">
+                            <canvas id="chartShapGlobal"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 2: RM CAPACITY-AWARE WATCHLIST (TOP-K)
+             ========================================== -->
+        <section id="view-radar" class="tab-view">
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label>Policy Gate</label>
+                    <select id="filter-gate" onchange="loadWatchlist()">
+                        <option value="ALL">All Policy Gates</option>
+                        <option value="Gate 1: Heal">Gate 1: Heal (Service / KYC Block)</option>
+                        <option value="Gate 2: Retain" selected>Gate 2: Retain (High Disengagement Risk)</option>
+                        <option value="Gate 3: Expand">Gate 3: Expand (Safe Cross-Sell)</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Segment</label>
+                    <select id="filter-segment" onchange="loadWatchlist()">
+                        <option value="ALL">All Segments</option>
+                        <option value="Corporate">Corporate</option>
+                        <option value="High Net Worth">High Net Worth</option>
+                        <option value="SME">SME</option>
+                        <option value="Trust">Trust</option>
+                        <option value="Retail">Retail</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Branch</label>
+                    <select id="filter-branch" onchange="loadWatchlist()">
+                        <option value="ALL">All 15 Branches</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Staff Capacity (Top-K)</label>
+                    <select id="filter-limit" onchange="loadWatchlist()">
+                        <option value="25">Top 25 (1 RM Shift)</option>
+                        <option value="50" selected>Top 50 (2 RM Shifts)</option>
+                        <option value="100">Top 100 (Branch Daily Queue)</option>
+                        <option value="250">Top 250 (Weekly Queue)</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Sort Priority</label>
+                    <select id="filter-sort" onchange="loadWatchlist()">
+                        <option value="priority_score" selected>Priority Score (Risk × Income Proxy)</option>
+                        <option value="risk">Forward 90d Inactivity Probability</option>
+                        <option value="rhythm">Personal Rhythm Ratio (Silence / Normal Gap)</option>
+                        <option value="silence">Days Silent (Customer-Initiated)</option>
+                        <option value="income">Monthly Income Proxy</option>
+                    </select>
+                </div>
+                <div class="filter-group search-group">
+                    <label>Customer ID / Masked Name</label>
+                    <input type="text" id="filter-search" placeholder="e.g. 573952, 577454, 637429..." onkeyup="if(event.key==='Enter') loadWatchlist()">
+                </div>
+                <button class="btn-primary" onclick="loadWatchlist()">
+                    <i data-lucide="filter" class="icon-xs"></i> Apply Queue Filter
+                </button>
+            </div>
+
+            <div class="table-card">
+                <div class="table-header-bar">
+                    <div>
+                        <h3>RM Capacity-Aware Priority Queue (<span id="watchlist-count">0</span> Matched Portfolio Profiles)</h3>
+                        <p>Ranked by <strong>Priority Score = Calibrated P(90d Inactivity) × Monthly Income Proxy</strong> • Click any row to inspect Customer 360, SHAP &amp; Suppressed Offers</p>
+                    </div>
+                    <div class="legend-pills">
+                        <span class="pill gate-heal">Gate 1: Heal (Credit Suppressed)</span>
+                        <span class="pill gate-retain">Gate 2: Retain (Rhythm Alert)</span>
+                        <span class="pill gate-expand">Gate 3: Expand (Eligible NBA)</span>
+                    </div>
+                </div>
+                <div class="table-scroll">
+                    <table class="data-table interactive">
+                        <thead>
+                            <tr>
+                                <th>Customer ID</th>
+                                <th>Masked Name</th>
+                                <th>Segment &amp; Branch</th>
+                                <th>Status &amp; KYC</th>
+                                <th>Personal Rhythm (Silence vs Gap)</th>
+                                <th>ML Risk vs Recency Rule</th>
+                                <th>Income Proxy</th>
+                                <th>Policy Gate</th>
+                                <th>Next-Best-Action / Suppressed Offer</th>
+                                <th>Inspect</th>
+                            </tr>
+                        </thead>
+                        <tbody id="watchlist-tbody">
+                            <tr><td colspan="10" class="loading-cell">Loading prioritized watchlist...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 3: CUSTOMER 360, SHAP & POLICY GATE PROOF
+             ========================================== -->
+        <section id="view-customer360" class="tab-view">
+            <div class="c360-search-bar">
+                <div class="c360-input-wrap">
+                    <i data-lucide="search" class="icon-sm"></i>
+                    <input type="text" id="c360-input-id" placeholder="Enter Customer ID (e.g., 573952, 577454, 637429)..." value="573952" onkeyup="if(event.key==='Enter') fetchCustomer360()">
+                    <button class="btn-primary" onclick="fetchCustomer360()">Load Customer 360</button>
+                </div>
+                <div class="quick-samples">
+                    <span class="sample-label">1-Click Judge Proofs:</span>
+                    <button class="btn-chip heal" onclick="loadCustomerDemo('573952')" title="Restricted & Pending-KYC SME ($9,883/mo) — Proves Gate 1 suppresses SME Credit & Card cross-sell">
+                        Proof 1: #573952 (Gumbo E*** — Gate 1 Credit Suppressed)
+                    </button>
+                    <button class="btn-chip retain" onclick="loadCustomerDemo('577454')" title="Active Retail client silent 245d vs 9.2d personal gap (26.5x rhythm) — Proves Personal Rhythm beats Simple Recency">
+                        Proof 2: #577454 (Vimbai S*** — 26.5× Personal Rhythm Alert)
+                    </button>
+                    <button class="btn-chip expand" onclick="loadCustomerDemo('637429')" title="Active Trust client silent 10d vs 17.8d normal gap (0.56x rhythm, 10.7% Low Risk) + 21 FX tx without FCA">
+                        Proof 3: #637429 (Chirume T*** — 0.56× Rhythm + FCA Expand)
+                    </button>
+                </div>
+            </div>
+
+            <div id="c360-content" class="c360-grid">
+                <!-- LEFT COLUMN: PROFILE + NBA CARD + RM AUDIT LOGGER -->
+                <div class="c360-col-left">
+                    <div class="profile-card">
+                        <div class="profile-top">
+                            <div class="avatar-circle" id="c360-avatar">GE</div>
+                            <div class="profile-title">
+                                <h2 id="c360-name">Gumbo E***</h2>
+                                <span class="c360-id-badge" id="c360-id">Customer #573952</span>
+                            </div>
+                            <div class="gate-badge-large" id="c360-gate-badge">Gate 1: Heal</div>
+                        </div>
+
+                        <div class="profile-meta-grid">
+                            <div class="meta-item">
+                                <span class="meta-label">Segment</span>
+                                <span class="meta-val" id="c360-segment">SME</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Home Branch</span>
+                                <span class="meta-val" id="c360-branch">502 — Samora Machel</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Account Status</span>
+                                <span class="meta-val" id="c360-status">Restricted</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">KYC Status</span>
+                                <span class="meta-val" id="c360-kyc">Pending</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Deduplicated Balance</span>
+                                <span class="meta-val highlight-navy" id="c360-balance">$966,184</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Monthly Income Proxy</span>
+                                <span class="meta-val" id="c360-income">$9,883/mo</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Personal Rhythm Ratio</span>
+                                <span class="meta-val" id="c360-rhythm">7.78× (106d vs 13.6d gap)</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">ML Risk vs Recency Rule</span>
+                                <span class="meta-val" id="c360-vs-recency">98.4% vs 29.0%</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Support Ticket</span>
+                                <span class="meta-val" id="c360-ticket">Payment reversal request</span>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-label">Evidence Confidence</span>
+                                <span class="meta-val" id="c360-confidence">HIGH (18 non-fee tx)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- POLICY-GATED NEXT BEST ACTION & SUPPRESSED OFFERS BOX -->
+                    <div class="nba-prescription-card" id="c360-nba-card">
+                        <div class="nba-card-header">
+                            <i data-lucide="Sparkles" class="icon-sm"></i>
+                            <span>Policy-Gated Next-Best-Action Prescription</span>
+                        </div>
+                        <div class="nba-action-title" id="c360-nba-action">
+                            Resolve Payment reversal request &amp; Complete KYC Verification
+                        </div>
+                        <div class="nba-channel-row">
+                            <span class="nba-label">Primary Delivery Channel:</span>
+                            <span class="nba-channel-pill" id="c360-nba-channel">Branch RM + Support Desk</span>
+                        </div>
+
+                        <!-- SUPPRESSED OFFERS BANNER -->
+                        <div id="c360-suppressed-box" style="margin: 0.75rem 0; padding: 0.75rem; border-radius: 6px; background: #fef2f2; border: 1px solid #f87171; color: #991b1b;">
+                            <div style="font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.25rem;">
+                                ⛔ COMMERCIAL OFFERS HARD-SUPPRESSED BY POLICY ENGINE:
+                            </div>
+                            <div id="c360-suppressed-offers" style="font-weight: 700; font-size: 0.92rem; color: #b91c1c;">
+                                SME Working Capital Facility (Credit Line); BancABC Visa International Credit Card; Foreign Currency Account (FCA)
+                            </div>
+                            <div id="c360-block-reason" style="font-size: 0.8rem; margin-top: 0.25rem; color: #7f1d1d;">
+                                Policy Gate Reason: Account_Status='Restricted'; KYC_Status='Pending'; Unresolved Support_Ticket='Payment reversal request'
+                            </div>
+                        </div>
+
+                        <div class="nba-script-box">
+                            <div class="script-label">Automated RM Talking Script &amp; Reason Codes:</div>
+                            <p id="c360-nba-script"></p>
+                        </div>
+                        <div class="credit-safety-banner" id="c360-credit-banner">
+                            <i data-lucide="lock" class="icon-xs"></i>
+                            <span id="c360-credit-text">HARD POLICY GATE ACTIVE: Credit &amp; Loan Cross-Sell Suppressed</span>
+                        </div>
+                    </div>
+
+                    <!-- LOCAL NON-PRODUCTION RM ACTION AUDIT LOGGER -->
+                    <div class="chart-card" style="margin-top: 1rem;">
+                        <div class="card-header" style="margin-bottom: 0.5rem;">
+                            <div>
+                                <h3>Local RM Action Audit Logger (Non-Production Prototype)</h3>
+                                <p>Log human-in-the-loop RM decisions locally to <code>data/rm_action_log.json</code></p>
+                            </div>
+                            <span class="badge-tag navy">Offline Audit Trail</span>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+                            <button class="btn-chip heal" onclick="recordRmAction('Suppress Credit & Escalate KYC/Dispute')">
+                                1. Log Credit Suppression &amp; Service Escalation
+                            </button>
+                            <button class="btn-chip retain" onclick="recordRmAction('Assign RM Retention Call')">
+                                2. Log RM Retention Call Assignment
+                            </button>
+                            <button class="btn-chip expand" onclick="recordRmAction('Approve Eligible Product Offer')">
+                                3. Log Eligible Cross-Sell Approval
+                            </button>
+                            <button class="btn-chip" onclick="recordRmAction('Abstain / Defer Pending Review')">
+                                4. Abstain / Defer
+                            </button>
+                        </div>
+                        <div id="rm-log-feedback" style="font-size: 0.8rem; color: #047857; font-weight: 600; margin-bottom: 0.4rem; display: none;"></div>
+                        <div class="table-scroll" style="max-height: 150px;">
+                            <table class="data-table compact">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp (UTC)</th>
+                                        <th>Customer</th>
+                                        <th>Gate</th>
+                                        <th>Logged RM Decision</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rm-audit-log-tbody">
+                                    <tr><td colspan="4" class="loading-cell">No RM actions logged yet. Click an action button above.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: SHAP WATERFALL + PRODUCT MATRIX + TX TIMELINE -->
+                <div class="c360-col-right">
+                    <div class="chart-card">
+                        <div class="card-header">
+                            <div>
+                                <h3>Individual TreeSHAP Risk Decomposition (Calibrated LightGBM)</h3>
+                                <p>Exact log-odds feature contributions driving this client's 90-day forward inactivity score</p>
+                            </div>
+                            <div class="risk-score-pill" id="c360-risk-pill">98.4% Risk (Critical)</div>
+                        </div>
+                        <div class="chart-container-sm">
+                            <canvas id="chartCustomerShap"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- PRODUCT HOLDINGS & GAP MATRIX -->
+                    <div class="product-matrix-card">
+                        <div class="card-header">
+                            <div>
+                                <h3>Current Product Holdings &amp; Whitespace Matrix</h3>
+                                <p>Cross-referencing held products against foreign-currency &amp; channel behavior</p>
+                            </div>
+                            <span class="badge-tag" id="c360-prod-breadth">2 / 5 Products Held</span>
+                        </div>
+                        <div class="product-pills-row" id="c360-product-pills"></div>
+                    </div>
+
+                    <!-- RECENT TRANSACTIONS TABLE -->
+                    <div class="table-card compact">
+                        <div class="card-header">
+                            <div>
+                                <h3>Recent Ledger Transactions (Customer-Initiated vs Automated Fee Audit)</h3>
+                                <p>Showing latest transactions from <code>BancABC_2026.csv</code> — <code>SERVICE FEE</code> rows are flagged and excluded from silence rhythm</p>
+                            </div>
+                        </div>
+                        <div class="table-scroll-sm">
+                            <table class="data-table compact">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Type (Fee Flag)</th>
+                                        <th>Category</th>
+                                        <th>Channel</th>
+                                        <th>Currency</th>
+                                        <th>Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="c360-tx-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             VIEW 4: SCENARIO-BASED IMPACT SIMULATOR
+             ========================================== -->
+        <section id="view-roi" class="tab-view">
+            <!-- Prominent Assumption-Based Scenario Banner -->
+            <div class="governance-banner" style="margin-bottom: 1rem;">
+                <div class="gov-icon"><i data-lucide="Sliders"></i></div>
+                <div class="gov-text">
+                    <strong>Transparent Scenario-Based Impact Model (Not Measured Empirical Campaign Uplift):</strong>
+                    Because the hackathon dataset is a single retrospective extract without historical RM intervention logs, and its raw account balances (~<code>$593.8k</code> mean) reflect synthetic scaling, this simulator separates <strong>Observed Dataset Counts</strong> (<code>11,793</code> Gate 2 Retain clients; <code>575</code> Gate 3 FCA Gap clients; <code>37,500</code> Gate 1 Heal clients with KYC/ticket/fee friction) from <strong>User-Controlled Business Assumptions</strong> (RM call capacity, retention conversion %, FCA conversion %, and realistic annual net margin per retained client).
+                </div>
+            </div>
+
+            <div class="roi-grid">
+                <div class="roi-controls-card">
+                    <h3>Interactive RM Capacity &amp; Margin Assumptions</h3>
+                    <p class="roi-desc">Adjust daily RM outreach capacity, conversion rates, and annual net margin per retained client to stress-test 12-month projected impact.</p>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <label>Daily RM Outreach Capacity (Calls / Day across 15 Branches)</label>
+                            <span class="slider-val" id="val-rm-calls">60 calls/day</span>
+                        </div>
+                        <input type="range" id="sim-rm-calls" min="15" max="200" step="5" value="60" oninput="runRoiSimulation()">
+                        <span class="slider-hint">Determines annual RM outreach capacity (250 working days) out of 11,793 Gate 2 Retain clients</span>
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <label>Gate 2 Retention Conversion Rate (%)</label>
+                            <span class="slider-val" id="val-retention">20%</span>
+                        </div>
+                        <input type="range" id="sim-retention" min="5" max="50" step="1" value="20" oninput="runRoiSimulation()">
+                        <span class="slider-hint">% of contacted high-risk Gate 2 clients successfully re-engaged within 90 days</span>
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <label>Annual Net Revenue Margin per Retained Client ($ USD)</label>
+                            <span class="slider-val" id="val-margin">$450 / yr</span>
+                        </div>
+                        <input type="range" id="sim-margin" min="100" max="1500" step="50" value="450" oninput="runRoiSimulation()">
+                        <span class="slider-hint">Uses realistic annual net NII + fee margin per customer (avoids inflated synthetic balances)</span>
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <label>Gate 3 FCA Whitespace Conversion Rate (%)</label>
+                            <span class="slider-val" id="val-fca">15%</span>
+                        </div>
+                        <input type="range" id="sim-fca" min="2" max="40" step="1" value="15" oninput="runRoiSimulation()">
+                        <span class="slider-hint">Applied to 575 Active, KYC-Verified Gate 3 clients transacting in USD/ZAR/GBP/EUR without an FCA</span>
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-header">
+                            <label>Annual Software, Training &amp; Campaign Cost ($ USD)</label>
+                            <span class="slider-val" id="val-cost">$180,000</span>
+                        </div>
+                        <input type="range" id="sim-cost" min="50000" max="500000" step="10000" value="180000" oninput="runRoiSimulation()">
+                        <span class="slider-hint">Total 12-month implementation, RM workflow &amp; messaging cost</span>
+                    </div>
+                </div>
+
+                <div class="roi-results-col">
+                    <div class="roi-kpi-grid">
+                        <div class="roi-kpi-box navy">
+                            <span class="roi-kpi-label">Reachable High-Risk Clients / Yr</span>
+                            <div class="roi-kpi-val" id="roi-reachable-clients">11,793</div>
+                            <span class="roi-kpi-sub"><strong id="roi-retained-clients">2,359</strong> retained clients under scenario</span>
+                        </div>
+                        <div class="roi-kpi-box gold">
+                            <span class="roi-kpi-label">Scenario Retained Margin (Annual)</span>
+                            <div class="roi-kpi-val" id="roi-retained-rev">$1.06M</div>
+                            <span class="roi-kpi-sub">Retained clients × annual net margin per client</span>
+                        </div>
+                        <div class="roi-kpi-box green">
+                            <span class="roi-kpi-label">Scenario FCA + Service Benefit</span>
+                            <div class="roi-kpi-val" id="roi-fca-rev">$280.3K</div>
+                            <span class="roi-kpi-sub"><strong id="roi-new-fca">86</strong> new FCAs + ticket resolution savings</span>
+                        </div>
+                        <div class="roi-kpi-box highlight">
+                            <span class="roi-kpi-label">Scenario Net Benefit &amp; Payback</span>
+                            <div class="roi-kpi-val" id="roi-net-impact">$1.16M</div>
+                            <span class="roi-kpi-sub">ROI: <strong id="roi-pct">+645.5%</strong> | Payback: <strong id="roi-payback">1.6 mos</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="card-header">
+                            <div>
+                                <h3>12-Month Scenario Benefit Breakdown ($ USD)</h3>
+                                <p>Comparing Gate 2 Retention Margin, Gate 3 FCA Fee Revenue, and Gate 1 Ticket Resolution Savings against Program Cost</p>
+                            </div>
+                            <span class="badge-tag">Scenario Simulation</span>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chartRoiWaterfall"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
