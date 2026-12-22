@@ -247,7 +247,27 @@ class _ViewerScreenState extends State<ViewerScreen> {
         child: InteractiveViewer(
           minScale: 0.5,
           maxScale: 5.0,
-          child: Image.network('${widget.pi.baseUrl}$_streamRelUrl', fit: BoxFit.contain),
+          child: Image.network(
+            '${widget.pi.baseUrl}$_streamRelUrl',
+            fit: BoxFit.contain,
+            loadingBuilder: (_, child, prog) => prog == null
+                ? child
+                : const Center(child: CircularProgressIndicator()),
+            errorBuilder: (_, _, _) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.broken_image_outlined, size: 48, color: MpColors.amber),
+                const SizedBox(height: 10),
+                const Text('Image could not be loaded right now.', style: TextStyle(color: MpColors.muted)),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: _downloadAndOpen,
+                  icon: const Icon(Icons.download_rounded),
+                  label: const Text('Try Download'),
+                ),
+              ],
+            ),
+          ),
         ),
       );
     }

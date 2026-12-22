@@ -12,12 +12,11 @@ import json, socket, sys, urllib.request
 
 info = None
 try:
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-    s.settimeout(1.5)
-    s.sendto(b"MASTERPI_DISCOVER_V1", ("255.255.255.255", 45458))
-    data, _ = s.recvfrom(2048)
-    s.close()
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+        s.settimeout(1.5)
+        s.sendto(b"MASTERPI_DISCOVER_V1", ("255.255.255.255", 45458))
+        data, _ = s.recvfrom(2048)
     info = json.loads(data.decode("utf-8", errors="ignore"))
 except Exception:
     pass

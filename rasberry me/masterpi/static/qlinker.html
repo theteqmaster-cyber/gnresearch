@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>iLearn QLinker — Master Pi</title>
+  <title>iLearn QLinker — Wakina</title>
   <link rel="stylesheet" href="/assets/app.css" />
 </head>
 
@@ -14,116 +14,13 @@
       <div class="open-subbar">
         <div>
           <h1>iLearn QLinker</h1>
-          <small>Read-only conversational search across iLearn, gnresearch &amp; offline Pi Library</small>
+          <small>Read-only conversational search across iLearn, gnresearch &amp; offline Wakina Library</small>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <a href="/pi-library" class="btn sm emerald">🍓 Pi Library</a>
+          <a href="/pi-library" class="btn sm emerald">🍓 Wakina Library</a>
           <button type="button" class="btn sm" id="btnReset">↩ Main Menu</button>
         </div>
       </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
       <div class="open-stream" id="qlScroll">
         <div class="open-stream-inner" id="qlChat"></div>
@@ -207,8 +104,8 @@
             const extLbl = (c.extension || 'doc').toUpperCase();
             const openLbl = c.viewable_kind === 'download' ? '↗ Open Info' : '👁 View';
             const piBtn = c.offline_local || c.in_pi_library
-              ? `<span class="nav-pill emerald" style="padding:4px 9px">✓ In Pi Library</span>`
-              : `<button type="button" class="btn xs emerald" data-pin="${idx}">🍓 Add to Pi Library</button>`;
+              ? `<span class="nav-pill emerald" style="padding:4px 9px">✓ In Wakina Library</span>`
+              : `<button type="button" class="btn xs emerald" data-pin="${idx}">🍓 Add to Wakina Library</button>`;
             return `
               <div class="ql-card">
                 <a class="ql-card-top" href="${MasterPi.esc(vUrl)}">
@@ -251,18 +148,18 @@
                 is_virtual: doc.is_virtual,
               });
               if (res.ok) {
-                btn.outerHTML = '<span class="nav-pill emerald" style="padding:4px 9px">✓ Saved to Pi Library</span>';
-                MasterPi.toast(`Saved "${doc.title}" to offline Pi Library`);
+                btn.outerHTML = '<span class="nav-pill emerald" style="padding:4px 9px">✓ Saved to Wakina Library</span>';
+                MasterPi.toast(`Saved "${doc.title}" to offline Wakina Library`);
                 MasterPi.pollStatus();
               } else {
                 btn.disabled = false;
-                btn.textContent = '🍓 Add to Pi Library';
-                MasterPi.toast(res.error || 'Could not save to Pi Library');
+                btn.textContent = '🍓 Add to Wakina Library';
+                MasterPi.toast(res.error || 'Could not save to Wakina Library');
               }
             } catch {
               btn.disabled = false;
-              btn.textContent = '🍓 Add to Pi Library';
-              MasterPi.toast('Error saving to Pi Library');
+              btn.textContent = '🍓 Add to Wakina Library';
+              MasterPi.toast('Error saving to Wakina Library');
             }
           };
         });
@@ -274,10 +171,17 @@
 
     async function sendQuery(input, displayLabel = null) {
       if (displayLabel || input !== 'menu:root') appendMsg('user', displayLabel || input);
+      const pending = document.createElement('div');
+      pending.className = 'chat-msg bot';
+      pending.innerHTML = '<div class="chat-role-lbl"><span>💬 QLinker</span></div><div class="chat-bubble" style="color:var(--text-secondary)">Searching knowledgebase...</div>';
+      qlChat.appendChild(pending);
+      qlScroll.scrollTop = qlScroll.scrollHeight;
       try {
         const d = await MasterPi.postJson('/api/ilearn/qlinker', { input });
+        pending.remove();
         appendMsg('bot', d.text || 'Ready.', d.chips || [], d.cards || []);
       } catch {
+        pending.remove();
         appendMsg('bot', 'Unable to contact Master Pi backend right now.');
       }
     }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Document Viewer — Master Pi</title>
+  <title>Document Viewer — Wakina</title>
   <link rel="stylesheet" href="/assets/app.css" />
 </head>
 <body>
@@ -20,7 +20,7 @@
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap" id="docActions">
           <span class="nav-pill" id="docExtPill">DOC</span>
           <a class="btn sm primary" id="btnDownload" href="#" download>⬇ Download</a>
-          <button type="button" class="btn sm emerald" id="btnPinPi" style="display:none">🍓 Add to Pi Library</button>
+          <button type="button" class="btn sm emerald" id="btnPinPi" style="display:none">🍓 Add to Wakina Library</button>
           <button type="button" class="btn sm danger" id="btnRemovePi" style="display:none">🗑 Remove Copy</button>
         </div>
       </div>
@@ -37,11 +37,13 @@
     const origin = params.get('origin') || 'ilearn';
     const docId = params.get('id') || '';
     const srcParam = params.get('source') || '';
-    const backUrl = params.get('back') || (origin === 'pi_library' ? '/pi-library' : '/qlinker');
+    const rawBack = (params.get('back') || '').trim();
+    const defaultBack = origin === 'pi_library' ? '/pi-library' : '/qlinker';
+    const backUrl = (rawBack.startsWith('/') && !rawBack.startsWith('//')) ? rawBack : defaultBack;
 
     MasterPi.init(origin === 'pi_library' ? 'pi-library' : 'qlinker', 'Document Viewer');
     document.getElementById('btnBack').href = backUrl;
-    document.getElementById('btnBack').textContent = origin === 'pi_library' ? '← Pi Library' : '← QLinker';
+    document.getElementById('btnBack').textContent = origin === 'pi_library' ? '← Wakina Library' : '← QLinker';
 
     const host = document.getElementById('viewerHost');
     const titleEl = document.getElementById('docTitle');
@@ -71,11 +73,11 @@
           <h2 style="font-size:1.25rem;margin-bottom:8px;word-break:break-word">${MasterPi.esc(docMeta.title)}</h2>
           <p style="color:var(--text-secondary);font-size:0.88rem;line-height:1.6;margin-bottom:22px">
             <b>.${MasterPi.esc((docMeta.extension || 'file').toUpperCase())}</b> files cannot be previewed inline in the browser.<br/>
-            Download it directly to open in your preferred app${canPin ? ', or save an offline copy to Pi Library.' : '.'}
+            Download it directly to open in your preferred app${canPin ? ', or save an offline copy to Wakina Library.' : '.'}
           </p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
             <a class="btn indigo" href="${MasterPi.esc(dlUrl)}" download>⬇ Download File (${MasterPi.fmtSize(docMeta.size)})</a>
-            ${canPin ? `<button type="button" class="btn emerald" id="btnPinCenter">🍓 Add to Pi Library</button>` : ''}
+            ${canPin ? `<button type="button" class="btn emerald" id="btnPinCenter">🍓 Add to Wakina Library</button>` : ''}
           </div>
         </div>
       `;
@@ -90,15 +92,15 @@
         const res = await MasterPi.postJson('/api/pi_library/import_from_gateway', docMeta);
         if (res.ok) {
           docMeta.in_pi_library = true;
-          btns.forEach(b => { b.textContent = '✓ Saved in Pi Library'; b.disabled = true; });
-          MasterPi.toast('Saved offline copy to Pi Library!');
+          btns.forEach(b => { b.textContent = '✓ Saved in Wakina Library'; b.disabled = true; });
+          MasterPi.toast('Saved offline copy to Wakina Library!');
           MasterPi.pollStatus();
         } else {
-          btns.forEach(b => { b.disabled = false; b.textContent = '🍓 Add to Pi Library'; });
-          MasterPi.toast(res.error || 'Could not save to Pi Library');
+          btns.forEach(b => { b.disabled = false; b.textContent = '🍓 Add to Wakina Library'; });
+          MasterPi.toast(res.error || 'Could not save to Wakina Library');
         }
       } catch {
-        btns.forEach(b => { b.disabled = false; b.textContent = '🍓 Add to Pi Library'; });
+        btns.forEach(b => { b.disabled = false; b.textContent = '🍓 Add to Wakina Library'; });
         MasterPi.toast('Gateway unreachable while saving');
       }
     }
@@ -106,10 +108,10 @@
     btnPin.onclick = () => pinToPiLibrary(null);
 
     btnRem.onclick = async () => {
-      if (!confirm('Remove this offline copy from Pi Library? (Original in iLearn is untouched.)')) return;
+      if (!confirm('Remove this offline copy from Wakina Library? (Original in iLearn is untouched.)')) return;
       const res = await MasterPi.postJson('/api/pi_library/delete', { id: docId });
       if (res.ok) {
-        MasterPi.toast('Removed from Pi Library');
+        MasterPi.toast('Removed from Wakina Library');
         window.location.href = '/pi-library';
       } else {
         MasterPi.toast(res.error || 'Delete failed');
@@ -118,7 +120,7 @@
 
     async function loadViewer() {
       if (!docId) {
-        host.innerHTML = '<div class="viewer-unsupported"><h2>No Document Selected</h2><p style="color:var(--text-secondary);margin-top:8px">Open any file from iLearn QLinker or Pi Library.</p></div>';
+        host.innerHTML = '<div class="viewer-unsupported"><h2>No Document Selected</h2><p style="color:var(--text-secondary);margin-top:8px">Open any file from iLearn QLinker or Wakina Library.</p></div>';
         return;
       }
 
@@ -132,8 +134,8 @@
           }
           docMeta = { ...docMeta, ...d.item, in_pi_library: true };
           titleEl.textContent = docMeta.title;
-          document.title = `${docMeta.title} — Pi Library`;
-          metaEl.textContent = `${docMeta.course} • Offline Pi Library • ${MasterPi.fmtSize(docMeta.size)} • Saved ${docMeta.saved_at || ''}`;
+          document.title = `${docMeta.title} — Wakina Library`;
+          metaEl.textContent = `${docMeta.course} • Offline Wakina Library • ${MasterPi.fmtSize(docMeta.size)} • Saved ${docMeta.saved_at || ''}`;
           extPill.textContent = (docMeta.extension || 'DOC').toUpperCase();
           extPill.className = 'nav-pill emerald';
           btnDl.href = d.download_url || `/api/pi_library/file?id=${encodeURIComponent(docMeta.safe_id || docId)}&download=1`;
@@ -182,7 +184,7 @@
 
       btnPin.style.display = 'inline-flex';
       if (docMeta.in_pi_library) {
-        btnPin.textContent = '✓ In Pi Library';
+        btnPin.textContent = '✓ In Wakina Library';
         btnPin.disabled = true;
       }
 

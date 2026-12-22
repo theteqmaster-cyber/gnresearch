@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../services/pi_service.dart';
 import '../theme.dart';
+import '../widgets/wakina_logo.dart';
 import 'viewer_screen.dart';
 
 class PiLibraryScreen extends StatefulWidget {
@@ -18,6 +20,7 @@ class _PiLibraryScreenState extends State<PiLibraryScreen> {
   List<Map<String, dynamic>> _items = [];
   Map<String, dynamic> _stats = {};
   bool _loading = true;
+  bool _uploading = false;
 
   @override
   void initState() {
@@ -33,6 +36,7 @@ class _PiLibraryScreenState extends State<PiLibraryScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() => _loading = true);
     final q = Uri.encodeQueryComponent(_searchCtrl.text.trim());
     final res = await widget.pi.getJson('/api/pi_library/list?q=$q');
@@ -72,11 +76,36 @@ class _PiLibraryScreenState extends State<PiLibraryScreen> {
         ],
       ),
     );
-    if (ok != true) return;
+    if (ok != true || !mounted) return;
     final res = await widget.pi.postJson('/api/pi_library/delete', {'id': (it['safe_id'] ?? it['id']).toString()});
+    if (!mounted) return;
     if (res['ok'] == true) {
       await widget.pi.refreshStatus();
+      if (mounted) _load();
+    }
+  }
+
+  Future<void> _uploadFromPhone() async {
+    if (_uploading) return;
+    HapticFeedback.lightImpact();
+    final picked = await widget.pi.pickLocalFile();
+    if (picked == null || !mounted) return;
+    setState(() => _uploading = true);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Uploading "${picked['name']}" to Wakina Library...')),
+    );
+    final res = await widget.pi.uploadPickedFileToPiLibrary(picked);
+    if (!mounted) return;
+    setState(() => _uploading = false);
+    if (res['ok'] == true) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('✓ Uploaded "${picked['name']}" to Wakina SD!')),
+      );
       _load();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text((res['error'] ?? 'Upload failed').toString())),
+      );
     }
   }
 
@@ -87,14 +116,21 @@ class _PiLibraryScreenState extends State<PiLibraryScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('🍓 Pi Library'),
+            const Text('📚 Wakina Library'),
             Text(
-              '${_stats['count'] ?? _items.length} offline docs • ${_stats['total_mb'] ?? 0} MB on Pi SD',
+              '${_stats['count'] ?? _items.length} offline docs • ${_stats['total_mb'] ?? 0} MB on Wakina SD',
               style: const TextStyle(fontSize: 11.5, color: MpColors.emerald, fontWeight: FontWeight.w600),
             ),
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Upload File from Phone to Wakina',
+            onPressed: _uploading ? null : _uploadFromPhone,
+            icon: _uploading
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.upload_file_rounded, color: MpColors.sky),
+          ),
           IconButton(onPressed: _load, icon: const Icon(Icons.refresh_rounded)),
         ],
       ),
@@ -116,7 +152,16 @@ class _PiLibraryScreenState extends State<PiLibraryScreen> {
           ),
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator())
+                ? ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: const [
+                      WakinaShimmer(height: 108),
+                      SizedBox(height: 10),
+                      WakinaShimmer(height: 108),
+                      SizedBox(height: 10),
+                      WakinaShimmer(height: 108),
+                    ],
+                  )
                 : _items.isEmpty
                     ? const Center(
                         child: Padding(

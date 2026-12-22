@@ -1,7 +1,7 @@
 name: masterpi_flutter
-description: "Master Pi — Resilient Native Android Companion for Raspberry Pi 4 Headless Hub"
+description: "Wakina — Resilient Native Android Remote & Edge Hub (Write, Music, Voice, QLinker, mRead, Library & IMX500)"
 publish_to: 'none'
-version: 4.0.0+1
+version: 6.0.0+3
 
 environment:
   sdk: ^3.11.0

@@ -1,0 +1,2816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI Computer Engineers Skills Course — Intake 1 Roadmap</title>
+<style>
+  :root {
+    --bg: #080e18;
+    --surface: #0f1726;
+    --surface-2: #152035;
+    --border: #23334f;
+    --text: #e8eef7;
+    --muted: #93a6c2;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --teal: #14b8a6;
+    --amber: #f59e0b;
+    --purple: #a855f7;
+    --rose: #f43f5e;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 18px; }
+
+  /* Hero Header */
+  header {
+    background: radial-gradient(circle at top right, rgba(56,189,248,0.14), transparent 45%),
+                linear-gradient(135deg, #0d1626 0%, #102036 60%, #0a1322 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 26px 0 22px;
+  }
+  .hero-row { display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; align-items: flex-end; }
+  .kicker { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; color: var(--accent); text-transform: uppercase; }
+  h1 { margin: 4px 0 6px; font-size: 1.85rem; letter-spacing: -0.025em; line-height: 1.15; }
+  .hero-sub { color: var(--muted); max-width: 720px; font-size: 0.96rem; margin: 0; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(96px, 1fr)); gap: 10px; }
+  .stat-card {
+    background: rgba(15,23,38,0.85); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; text-align: center;
+  }
+  .stat-num { font-size: 1.35rem; font-weight: 800; color: #fff; line-height: 1.1; }
+  .stat-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+
+  /* Sticky Controls Bar */
+  .sticky-bar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(8,14,24,0.92); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
+  }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .stepper { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .step-pill {
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    min-width: 48px; padding: 4px 8px; border-radius: 9px; text-decoration: none;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    transition: all 0.15s;
+  }
+  .step-pill:hover { border-color: var(--accent); background: var(--surface-2); }
+  .step-pill.done { border-color: rgba(34,197,94,0.55); background: rgba(34,197,94,0.12); }
+  .sp-top { font-size: 0.78rem; font-weight: 800; }
+  .sp-pct { font-size: 0.65rem; color: var(--muted); }
+
+  .right-ctrls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  input[type="search"] {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 11px; font-size: 0.85rem; width: 210px;
+  }
+  input[type="search"]:focus { outline: none; border-color: var(--accent); }
+  button {
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 11px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    transition: all 0.15s;
+  }
+  button:hover { border-color: var(--accent); background: var(--surface-2); }
+  button.active-mode { background: rgba(56,189,248,0.18); border-color: var(--accent); color: #fff; }
+
+  /* Overall Progress Bar */
+  .overall-wrap { padding: 14px 0 6px; }
+  .overall-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+  }
+  .bar { height: 8px; background: #0a101d; border-radius: 99px; overflow: hidden; border: 1px solid #1e2d47; }
+  .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width 0.25s ease; }
+  .overall-meter { flex: 1; min-width: 240px; }
+  .overall-top { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 5px; }
+
+  /* Admin Command Center */
+  .hq-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px 20px; margin: 14px 0 20px;
+  }
+  .hq-card summary { cursor: pointer; font-weight: 700; font-size: 1rem; color: #bae6fd; }
+  .hq-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+  @media (max-width: 960px) { .hq-grid { grid-template-columns: 1fr; } }
+  .mini-card {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font-size: 0.85rem;
+  }
+  .mini-card h4 { margin: 0 0 8px; font-size: 0.9rem; color: #fff; }
+  .mini-card ol, .mini-card ul { margin: 0; padding-left: 18px; color: var(--muted); }
+  .mini-card li { margin-bottom: 4px; }
+  .rubric-bar { display: flex; height: 14px; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+  .rb-1 { width: 30%; background: var(--accent); }
+  .rb-2 { width: 25%; background: var(--purple); }
+  .rb-3 { width: 15%; background: var(--amber); }
+  .rb-4 { width: 30%; background: var(--green); }
+
+  /* Module Cards */
+  .mod-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px 22px; margin-bottom: 22px; scroll-margin-top: 76px;
+  }
+  .mod-head { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start; }
+  .mod-kicker { font-size: 0.76rem; font-weight: 800; color: var(--accent); letter-spacing: 0.08em; }
+  .mod-head h2 { margin: 4px 0 6px; font-size: 1.38rem; letter-spacing: -0.015em; }
+  .mod-tagline { margin: 0; color: var(--muted); font-size: 0.93rem; max-width: 780px; }
+  .mod-progress-box { min-width: 210px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .mp-label { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 6px; color: var(--muted); }
+  .mp-label b { color: #fff; }
+
+  .deliverable-strip {
+    margin: 14px 0 14px; padding: 10px 14px; border-radius: 10px;
+    background: rgba(34,197,94,0.09); border: 1px solid rgba(34,197,94,0.35);
+    font-size: 0.9rem; color: #dcfce7;
+  }
+
+  /* Admin Panel inside Module */
+  .admin-panel {
+    background: #10192b; border: 1px solid #2b4063; border-radius: 11px;
+    padding: 11px 14px; margin-bottom: 16px;
+  }
+  body.student-mode .admin-panel,
+  body.student-mode .hq-card { display: none; }
+  .admin-panel summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; color: #fde68a; }
+  .admin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  @media (max-width: 960px) { .admin-grid { grid-template-columns: 1fr; } }
+  .admin-block {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 10px 12px; font-size: 0.83rem;
+  }
+  .admin-block.warn-soft { border-color: rgba(245,158,11,0.38); background: rgba(245,158,11,0.05); }
+  .admin-block h4 { margin: 0 0 6px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: #bae6fd; }
+  .admin-block.warn-soft h4 { color: #fde68a; }
+  .admin-block p { margin: 0 0 10px; color: #cbd5e1; }
+  .admin-block p:last-child { margin-bottom: 0; }
+  .admin-item { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 7px; cursor: pointer; color: #cbd5e1; }
+  .admin-item input { margin-top: 3px; accent-color: var(--green); }
+  .admin-item input:checked + span { text-decoration: line-through; color: var(--muted); }
+
+  /* Videos List */
+  .sub-block { margin-top: 10px; }
+  .sub-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .sub-head h3 { margin: 0; font-size: 1.02rem; display: flex; align-items: center; gap: 8px; }
+  .sub-hint { font-size: 0.8rem; color: var(--muted); }
+  .count-pill {
+    font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+    background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.35); color: #bae6fd;
+  }
+  .count-pill.teal { background: rgba(20,184,166,0.15); border-color: rgba(20,184,166,0.4); color: #99f6e4; }
+
+  .vid-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .vid-list.compact { grid-template-columns: 1fr; }
+  @media (max-width: 900px) { .vid-list { grid-template-columns: 1fr; } }
+
+  .vid-row {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 11px; transition: border-color 0.15s, background 0.15s;
+  }
+  .vid-row:hover { border-color: rgba(56,189,248,0.5); background: #192842; }
+  .vid-row.watched { border-color: rgba(34,197,94,0.4); background: rgba(34,197,94,0.06); }
+  .vid-row.watched .vid-title { color: #bbf7d0; }
+  .vid-row.hidden-search { display: none; }
+  .vid-check { display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding-top: 2px; }
+  .vid-check input { width: 15px; height: 15px; accent-color: var(--green); cursor: pointer; }
+  .vid-num { font-size: 0.68rem; font-weight: 800; color: var(--muted); }
+  .vid-body { min-width: 0; flex: 1; }
+  .vid-title {
+    display: inline-block; color: #f1f5f9; text-decoration: none; font-weight: 650;
+    font-size: 0.87rem; line-height: 1.3; margin-bottom: 3px;
+  }
+  .vid-title:hover { color: var(--accent); text-decoration: underline; }
+  .vid-meta { font-size: 0.76rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tag {
+    background: rgba(168,85,247,0.16); color: #e9d5ff; border: 1px solid rgba(168,85,247,0.35);
+    padding: 0 6px; border-radius: 5px; font-size: 0.69rem; font-weight: 700;
+  }
+  .chan { color: #cbd5e1; font-weight: 600; }
+  .dur { color: #fde68a; font-weight: 600; }
+
+  /* Tool Tutorial Box */
+  .tool-box {
+    margin-top: 18px; border-radius: 12px; padding: 15px 17px;
+    background: linear-gradient(135deg, rgba(20,184,166,0.08), rgba(15,23,38,0.95));
+    border: 1px solid rgba(20,184,166,0.42);
+  }
+  .tool-head { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .tool-kicker { font-size: 0.71rem; font-weight: 800; letter-spacing: 0.08em; color: #5eead4; }
+  .tool-head h3 { margin: 2px 0 3px; font-size: 1.08rem; }
+  .tool-why { margin: 0; font-size: 0.84rem; color: #cbd5e1; }
+  .tool-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; }
+  @media (max-width: 960px) { .tool-grid { grid-template-columns: 1fr; } }
+  .tool-steps h4, .tool-vids h4 { margin: 0 0 8px; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: #99f6e4; }
+  .tool-steps ol { margin: 0; padding-left: 18px; }
+  .tool-steps li { margin-bottom: 8px; font-size: 0.84rem; }
+  .tstep-title { font-weight: 700; color: #f1f5f9; margin-bottom: 2px; }
+  .tstep-cmd {
+    display: flex; gap: 6px; align-items: center; justify-content: space-between;
+    background: #08101c; border: 1px solid #20324b; border-radius: 7px; padding: 5px 8px;
+  }
+  .tstep-cmd code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.77rem; color: #7dd3fc; word-break: break-word; }
+  .copy-btn { font-size: 0.69rem; padding: 2px 7px; flex-shrink: 0; }
+
+  /* Discussion Box */
+  .discuss-box {
+    margin-top: 16px; padding: 13px 16px; border-radius: 12px;
+    background: rgba(168,85,247,0.08); border: 1px solid rgba(168,85,247,0.35);
+  }
+  .discuss-box h3 { margin: 0 0 8px; font-size: 0.96rem; color: #e9d5ff; }
+  .q-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .q-item { display: flex; gap: 9px; align-items: flex-start; font-size: 0.87rem; color: #f1f5f9; }
+  .q-badge {
+    background: rgba(168,85,247,0.28); color: #f3e8ff; border: 1px solid rgba(168,85,247,0.5);
+    font-size: 0.7rem; font-weight: 800; padding: 1px 6px; border-radius: 6px; margin-top: 2px; flex-shrink: 0;
+  }
+
+  footer {
+    border-top: 1px solid var(--border); padding: 24px 0 46px; color: var(--muted);
+    font-size: 0.84rem; text-align: center;
+  }
+
+  @media print {
+    .sticky-bar, .copy-btn { display: none !important; }
+    body { background: #fff; color: #111; }
+    .mod-card, .hq-card, .overall-card, .vid-row, .tool-box, .discuss-box, .admin-panel, .admin-block {
+      background: #fff !important; border-color: #bbb !important; color: #111 !important;
+      break-inside: avoid;
+    }
+    .vid-title, h1, h2, h3, h4, .q-item { color: #111 !important; }
+    .mod-tagline, .vid-meta, .chan, .why, .admin-block p, .deliverable-strip { color: #333 !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hero-row">
+    <div>
+      <div class="kicker">AI Computer Engineers Skills Course • Intake 1</div>
+      <h1>From Zero → Compliant, Public-Ready AI Builder</h1>
+      <p class="hero-sub">
+        A YouTube-first, hands-on 8-module roadmap teaching total beginners the core tools, disciplined <strong>vibe coding</strong>,
+        <strong>tech headline literacy</strong>, and real-world <strong>compliance &amp; productivity</strong> — verified live links, zero filler textbooks.
+      </p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num">8</div><div class="stat-lbl">Modules</div></div>
+      <div class="stat-card"><div class="stat-num">104</div><div class="stat-lbl">YT Links</div></div>
+      <div class="stat-card"><div class="stat-num">8</div><div class="stat-lbl">Tool Guides</div></div>
+      <div class="stat-card"><div class="stat-num">24</div><div class="stat-lbl">Discussions</div></div>
+    </div>
+  </div>
+</header>
+
+<nav class="sticky-bar">
+  <div class="wrap ctrl-row">
+    <div class="stepper" id="stepper">
+      <a href="#mod-1" class="step-pill" data-nav="m1"><span class="sp-top">M1</span><span class="sp-pct" id="nav-pct-m1">0%</span></a><a href="#mod-2" class="step-pill" data-nav="m2"><span class="sp-top">M2</span><span class="sp-pct" id="nav-pct-m2">0%</span></a><a href="#mod-3" class="step-pill" data-nav="m3"><span class="sp-top">M3</span><span class="sp-pct" id="nav-pct-m3">0%</span></a><a href="#mod-4" class="step-pill" data-nav="m4"><span class="sp-top">M4</span><span class="sp-pct" id="nav-pct-m4">0%</span></a><a href="#mod-5" class="step-pill" data-nav="m5"><span class="sp-top">M5</span><span class="sp-pct" id="nav-pct-m5">0%</span></a><a href="#mod-6" class="step-pill" data-nav="m6"><span class="sp-top">M6</span><span class="sp-pct" id="nav-pct-m6">0%</span></a><a href="#mod-7" class="step-pill" data-nav="m7"><span class="sp-top">M7</span><span class="sp-pct" id="nav-pct-m7">0%</span></a><a href="#mod-8" class="step-pill" data-nav="m8"><span class="sp-top">M8</span><span class="sp-pct" id="nav-pct-m8">0%</span></a>
+    </div>
+    <div class="right-ctrls">
+      <input type="search" id="searchBox" placeholder="Search videos, tools, topics..." />
+      <button id="btnAdminMode" class="active-mode" title="Toggle Facilitator Playbook visibility">🛠 Admin View: ON</button>
+      <button onclick="window.print()">🖨 Print</button>
+      <button id="btnReset">↺ Reset</button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- Overall Live Progress -->
+  <div class="overall-wrap">
+    <div class="overall-card">
+      <div class="overall-meter">
+        <div class="overall-top">
+          <span><strong>Intake 1 Journey Progress</strong> (80 module videos + 24 tool videos)</span>
+          <b id="overallCount">0 / 104 watched (0%)</b>
+        </div>
+        <div class="bar"><div class="bar-fill" id="overallBar" style="width:0%"></div></div>
+      </div>
+      <div style="font-size:0.8rem;color:var(--muted)">
+        Saved automatically in this browser • All <strong>104 links verified live</strong> via YouTube index
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Admin Command Center -->
+  <details class="hq-card" open>
+    <summary>📋 Admin Command Center — Cohort Ops, Headline Check, Rubric &amp; Optional Books</summary>
+    <div class="hq-grid">
+      <div class="mini-card">
+        <h4>Standard 2-Hour Session Rhythm</h4>
+        <ol>
+          <li><strong>15 min — Headline Clinic:</strong> Tear down 1 real news story live.</li>
+          <li><strong>35 min — Curated Watch:</strong> Play 2–3 core YouTube clips + live Q&amp;A.</li>
+          <li><strong>60 min — Vibe Coding Lab:</strong> Build, break, debug, commit, deploy.</li>
+          <li><strong>10 min — Compliance Gate:</strong> Check privacy, secrets &amp; public safety.</li>
+        </ol>
+      </div>
+      <div class="mini-card">
+        <h4>The 5-Question Headline Check</h4>
+        <ol>
+          <li>Who announced it — marketing team or independent testers?</li>
+          <li>Cherry-picked demo, or actually shipped &amp; usable today?</li>
+          <li>Real constraints (cost, speed, hardware, limits, lock-in)?</li>
+          <li>What fails or becomes risky (privacy, security, accuracy)?</li>
+          <li>Does this change what we build this month — or just noise?</li>
+        </ol>
+      </div>
+      <div class="mini-card">
+        <h4>Graduation Rubric &amp; Anti-Tutorial-Hell</h4>
+        <div class="rubric-bar" title="30% Micro-outputs | 25% Mid-App | 15% Compliance | 30% Capstone">
+          <div class="rb-1"></div><div class="rb-2"></div><div class="rb-3"></div><div class="rb-4"></div>
+        </div>
+        <ul>
+          <li><strong>30%</strong> Weekly micro-outputs &amp; headline teardowns</li>
+          <li><strong>25%</strong> Week 4–5 working app (clean Git save points)</li>
+          <li><strong>15%</strong> Week 6 peer red-team &amp; zero-secret compliance pass</li>
+          <li><strong>30%</strong> Week 8 Capstone live launch + 3-min demo</li>
+        </ul>
+      </div>
+      <div class="mini-card">
+        <h4>100% Free-Tier Starter Stack</h4>
+        <ul>
+          <li><strong>Editor:</strong> VS Code + Markdown/JSON + optional Cursor/Windsurf free tier</li>
+          <li><strong>Version Control:</strong> Git + GitHub (free account)</li>
+          <li><strong>Hosting:</strong> GitHub Pages &amp; Vercel (free hobby tier)</li>
+          <li><strong>Local AI Fallback:</strong> Ollama (offline, zero data cost)</li>
+        </ul>
+      </div>
+      <div class="mini-card">
+        <h4>Cohort Readiness (Admin Ops)</h4>
+        <label class="admin-item"><input type="checkbox" class="admin-cb" data-k="hq_1"/><span>Create shared WhatsApp/Discord channel + submission sheet</span></label>
+        <label class="admin-item"><input type="checkbox" class="admin-cb" data-k="hq_2"/><span>Share Day-1 Privacy Rule (zero PII/keys in AI chats)</span></label>
+        <label class="admin-item"><input type="checkbox" class="admin-cb" data-k="hq_3"/><span>Prepare backup offline videos/notes for low-bandwidth days</span></label>
+        <label class="admin-item"><input type="checkbox" class="admin-cb" data-k="hq_4"/><span>Confirm Demo Day date &amp; 3-minute pitch timer</span></label>
+      </div>
+      <div class="mini-card">
+        <h4>Optional Book Add-Ons (Never Mandatory)</h4>
+        <ul>
+          <li><em>AI Engineering</em> — Chip Huyen (system design &amp; evals)</li>
+          <li><em>The Pragmatic Programmer</em> — Thomas &amp; Hunt (habits)</li>
+          <li><em>Designing Data-Intensive Applications</em> — Kleppmann (scale later)</li>
+          <li>Rule: <strong>Always watch &amp; build first</strong>; read books only to go deeper.</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <!-- 8 MODULES -->
+  
+    <section class="mod-card" id="mod-1" data-mod="m1">
+      <div class="mod-head">
+        <div>
+          <div class="mod-kicker">Week 1 • MODULE 1 OF 8</div>
+          <h2>How AI Actually Works &amp; Setting Up Your Base</h2>
+          <p class="mod-tagline">Build a clear mental model of LLMs (zero heavy math) and set up a reliable, free-tier AI developer workspace.</p>
+        </div>
+        <div class="mod-progress-box">
+          <div class="mp-label"><span>Module Progress</span><b id="pct-m1">0 / 13 watched</b></div>
+          <div class="bar"><div class="bar-fill" id="bar-m1" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="deliverable-strip">
+        <strong>🎯 Proof of Work (Deliverable):</strong> Working AI workspace (VS Code + terminal + free-tier AI chat) + 1-page &#x27;What AI Can &amp; Can&#x27;t Safely Do&#x27; cheat sheet.
+      </div>
+
+      <!-- ADMIN / FACILITATOR LEVEL PLAYBOOK -->
+      <details class="admin-panel" open>
+        <summary>🛠 Admin / Facilitator Level Playbook — Prep, Run-of-Show, Pass Gate &amp; Compliance</summary>
+        <div class="admin-grid">
+          <div class="admin-block">
+            <h4>Pre-Session Admin Checklist</h4>
+            <label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m1_1"/><span>Verify free-tier access works for all learners (ChatGPT / Gemini / Claude web + optional Ollama for offline laptops).</span></label><label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m1_2"/><span>Test room Wi-Fi bandwidth and prepare offline/local fallback notes for slow connections.</span></label><label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m1_3"/><span>Share the cohort folder template and &#x27;No Passwords / No Client PII in Chat&#x27; one-pager before Day 1.</span></label>
+          </div>
+          <div class="admin-block">
+            <h4>2-Hour Session Script</h4>
+            <p>15m welcome &amp; expectations → 15m Headline Clinic (pick 1 viral AI release) → 35m curated watch (Karpathy / IBM / 3Blue1Brown visual picks) → 45m live VS Code + Terminal setup → 10m privacy rule check.</p>
+            <h4>Pass / Acceptance Criteria</h4>
+            <p>Every learner can open a project folder in VS Code, run a basic terminal command, explain tokens/context window/hallucinations in plain English, and state 2 things never to paste into public AI tools.</p>
+          </div>
+          <div class="admin-block warn-soft">
+            <h4>⚠ Common Beginner Pitfall</h4>
+            <p>Don&#x27;t dump Karpathy&#x27;s 3.5-hour video in one live sitting — play 10–15 min segments and assign the full talks as flexible weekend viewing.</p>
+            <h4>🛡 Compliance &amp; Public Safety Note</h4>
+            <p>Establish the golden rule on Day 1: never paste private IDs, banking details, medical records, or API keys into free consumer AI chats.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- 10 CURATED MODULE YOUTUBE VIDEOS -->
+      <div class="sub-block">
+        <div class="sub-head">
+          <h3>📺 Curated YouTube Playlist <span class="count-pill">10 Verified Links</span></h3>
+          <span class="sub-hint">Pick 2–3 core clips in live session • assign the rest for flexible self-study</span>
+        </div>
+        <div class="vid-list">
+          
+        <div class="vid-row" data-search="[1hr talk] intro to large language models andrej karpathy core the gold-standard 1-hour mental model of what an llm actually is.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m1_v1" data-mod="m1" />
+            <span class="vid-num">01</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=zjkBMFhNj_g" target="_blank" rel="noopener noreferrer" class="vid-title">[1hr Talk] Intro to Large Language Models ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Core</span>
+              <span class="chan">Andrej Karpathy</span>
+              <span class="dur">⏱ 59:48</span>
+              <span class="why">— The gold-standard 1-hour mental model of what an LLM actually is.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="large language models explained briefly 3blue1brown visual quick 8-minute visual intuition for how llms predict text.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m1_v2" data-mod="m1" />
+            <span class="vid-num">02</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=LPZh9BOjkQs" target="_blank" rel="noopener noreferrer" class="vid-title">Large Language Models explained briefly ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Visual</span>
+              <span class="chan">3Blue1Brown</span>
+              <span class="dur">⏱ 7:58</span>
+              <span class="why">— Quick 8-minute visual intuition for how LLMs predict text.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="how large language models work ibm technology core crisp 5-minute overview of how large language models work.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m1_v3" data-mod="m1" />
+            <span class="vid-num">03</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=5sLYAQS9sWQ" target="_blank" rel="noopener noreferrer" class="vid-title">How Large Language Models Work ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Core</span>
+              <span class="chan">IBM Technology</span>
+              <span class="dur">⏱ 5:34</span>
+              <span class="why">— Crisp 5-minute overview of how large language models work.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="what is a context window? unlocking llm secrets ibm technology core understand context windows — why ai &#x27;forgets&#x27; mid-conversation.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m1_v4" data-mod="m1" />
+            <span class="vid-num">04</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=-QVoIxEpFkM" target="_blank" rel="noopener noreferrer" class="vid-title">What is a Context Window? Unlocking LLM Secrets ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Core</span>
+              <span class="chan">IBM Technology</span>
+              <span class="dur">⏱ 11:31</span>
+              <span class="why">— Understand context windows — why AI &#x27;forgets&#x27; mid-conversation.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="why large language models hallucinate ibm technology safety why llms confidently hallucinate instead of saying &#x27;i don&#x27;t know&#x27;.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m1_v5" data-mod="m1" />
+            <span class="vid-num">05</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=cfqtFvWOfg0" target="_blank" rel="noopener noreferrer" class="vid-title">Why Large Language Models Hallucinate ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Safety</span>
+              <span class="chan">IBM Technology</span>
+              <span class="dur">⏱ 9:38</span>
+              <span class="why">— Why LLMs confidently hallucinate instead of saying &#x27;I don&#x27;t know&#x27;.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="why do ai models hallucinate? claude and anthropic safety anthropic&#x27;s crisp plain-english breakdown of hallucinations.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m1_v6" data-mod="m1" />
+            <span class="vid-num">06</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=005JLRt3gXI" target="_blank" rel="noopener noreferrer" class="vid-title">Why do AI models hallucinate? ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Safety</span>
+              <span class="chan">Claude and Anthropic</span>
+              <span class="dur">⏱ 5:14</span>
+              <span class="why">— Anthropic&#x27;s crisp plain-English breakdown of hallucinations.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="ai agents vs. llms: choosing the right tool for ai tasks ibm technology core chatbots vs. llms vs. ai agents — stop mixing up the terms.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m1_v7" data-mod="m1" />
+            <span class="vid-num">07</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=I9z-nrk9cw0" target="_blank" rel="noopener noreferrer" class="vid-title">AI Agents vs. LLMs: Choosing the Right Tool for AI Tasks ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Core</span>
+              <span class="chan">IBM Technology</span>
+              <span class="dur">⏱ 7:51</span>
+              <span class="why">— Chatbots vs. LLMs vs. AI Agents — stop mixing up the terms.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="transformers, the tech behind llms | deep learning chapter 5 3blue1brown visual visual deep dive into transformers (great weekend watch).">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m1_v8" data-mod="m1" />
+            <span class="vid-num">08</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank" rel="noopener noreferrer" class="vid-title">Transformers, the tech behind LLMs | Deep Learning Chapter 5 ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Visual</span>
+              <span class="chan">3Blue1Brown</span>
+              <span class="dur">⏱ 27:14</span>
+              <span class="why">— Visual deep dive into transformers (great weekend watch).</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="ai, machine learning, deep learning and generative ai explained ibm technology core clean map separating ai, ml, deep learning, and generative ai.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m1_v9" data-mod="m1" />
+            <span class="vid-num">09</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=qYNweeDHiyU" target="_blank" rel="noopener noreferrer" class="vid-title">AI, Machine Learning, Deep Learning and Generative AI Explained ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Core</span>
+              <span class="chan">IBM Technology</span>
+              <span class="dur">⏱ 10:01</span>
+              <span class="why">— Clean map separating AI, ML, Deep Learning, and Generative AI.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="what is ollama? running local llms made simple ibm technology local ai running local open models offline with ollama — privacy &amp; zero data cost.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m1_v10" data-mod="m1" />
+            <span class="vid-num">10</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=5RIOQuHOihY" target="_blank" rel="noopener noreferrer" class="vid-title">What is Ollama? Running Local LLMs Made Simple ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Local AI</span>
+              <span class="chan">IBM Technology</span>
+              <span class="dur">⏱ 7:14</span>
+              <span class="why">— Running local open models offline with Ollama — privacy &amp; zero data cost.</span>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- ATTACHED TOOL TUTORIAL (+ 3 TOOL YOUTUBE LINKS) -->
+      <div class="tool-box">
+        <div class="tool-head">
+          <div>
+            <div class="tool-kicker">ATTACHED TOOL TUTORIAL</div>
+            <h3>🧰 VS Code &amp; Basic Terminal Setup</h3>
+            <p class="tool-why">Every AI coding workflow, prompt library, and vibe-coded project lives cleanly inside an editor + project folder.</p>
+          </div>
+          <span class="count-pill teal">3 Tool Videos</span>
+        </div>
+        <div class="tool-grid">
+          <div class="tool-steps">
+            <h4>Quick Setup &amp; Usage Steps</h4>
+            <ol><li>
+              <div class="tstep-title">Install VS Code</div>
+              <div class="tstep-cmd"><code>Download from https://code.visualstudio.com (free, cross-platform: Windows, Linux, macOS).</code><button class="copy-btn" data-copy="Download from https://code.visualstudio.com (free, cross-platform: Windows, Linux, macOS).">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Create your cohort workspace</div>
+              <div class="tstep-cmd"><code>mkdir -p ~/ai-intake1/module-01 &amp;&amp; cd ~/ai-intake1/module-01</code><button class="copy-btn" data-copy="mkdir -p ~/ai-intake1/module-01 &amp;&amp; cd ~/ai-intake1/module-01">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Open folder in VS Code</div>
+              <div class="tstep-cmd"><code>code .  (or File → Open Folder inside VS Code).</code><button class="copy-btn" data-copy="code .  (or File → Open Folder inside VS Code).">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Add starter extensions</div>
+              <div class="tstep-cmd"><code>Open Extensions (Ctrl+Shift+X) and install: Prettier, Python, and Markdown All in One.</code><button class="copy-btn" data-copy="Open Extensions (Ctrl+Shift+X) and install: Prettier, Python, and Markdown All in One.">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Open the integrated terminal</div>
+              <div class="tstep-cmd"><code>Press Ctrl+` (backtick) and verify basic commands: pwd, ls, echo &#x27;Ready!&#x27;</code><button class="copy-btn" data-copy="Press Ctrl+` (backtick) and verify basic commands: pwd, ls, echo &#x27;Ready!&#x27;">Copy</button></div>
+            </li></ol>
+          </div>
+          <div class="tool-vids">
+            <h4>Watch to Master This Tool</h4>
+            <div class="vid-list compact">
+              
+        <div class="vid-row" data-search="vs code for absolute beginners | 2026 coder coder beginner complete vs code onboarding for total beginners (2026).">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m1_t1" data-mod="m1" />
+            <span class="vid-num">T1</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=lWEKiak0WVU" target="_blank" rel="noopener noreferrer" class="vid-title">VS Code for Absolute Beginners | 2026 ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Beginner</span>
+              <span class="chan">Coder Coder</span>
+              <span class="dur">⏱ 48:28</span>
+              <span class="why">— Complete VS Code onboarding for total beginners (2026).</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="visual studio code intro &amp; setup traversy media setup traversy media&#x27;s clear vs code intro, settings &amp; layout.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m1_t2" data-mod="m1" />
+            <span class="vid-num">T2</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=fnPhJHN0jTE" target="_blank" rel="noopener noreferrer" class="vid-title">Visual Studio Code Intro &amp; Setup ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Setup</span>
+              <span class="chan">Traversy Media</span>
+              <span class="dur">⏱ 38:37</span>
+              <span class="why">— Traversy Media&#x27;s clear VS Code intro, settings &amp; layout.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="how to use the command line | terminal basics for beginners jesse showalter terminal friendly 14-minute command line survival guide.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m1_t3" data-mod="m1" />
+            <span class="vid-num">T3</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=5XgBd6rjuDQ" target="_blank" rel="noopener noreferrer" class="vid-title">How to use the Command Line | Terminal Basics for Beginners ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Terminal</span>
+              <span class="chan">Jesse Showalter</span>
+              <span class="dur">⏱ 13:51</span>
+              <span class="why">— Friendly 14-minute command line survival guide.</span>
+            </div>
+          </div>
+        </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 DISCUSSION QUESTIONS -->
+      <div class="discuss-box">
+        <h3>💬 End-of-Module Discussion Questions (Pick 2–3 Live)</h3>
+        <ul class="q-list">
+          <li class="q-item"><span class="q-badge">Q1</span><span>If an LLM is really just a super-powered next-token predictor, why does it sometimes feel like it &#x27;understands&#x27; us — and where does that illusion become dangerous for the general public?</span></li><li class="q-item"><span class="q-badge">Q2</span><span>What everyday problem in your community could benefit from a fast, simple AI tool right now — and what kind of sensitive data must it refuse to collect?</span></li><li class="q-item"><span class="q-badge">Q3</span><span>When would you choose a local/offline model (like Ollama) over a cloud AI API, especially under expensive data or unreliable power?</span></li>
+        </ul>
+      </div>
+    </section>
+    
+    <section class="mod-card" id="mod-2" data-mod="m2">
+      <div class="mod-head">
+        <div>
+          <div class="mod-kicker">Week 2 • MODULE 2 OF 8</div>
+          <h2>Prompting, Context Engineering &amp; Daily Productivity</h2>
+          <p class="mod-tagline">Move from vague chat questions to repeatable context-engineered workflows that save real hours every week.</p>
+        </div>
+        <div class="mod-progress-box">
+          <div class="mp-label"><span>Module Progress</span><b id="pct-m2">0 / 13 watched</b></div>
+          <div class="bar"><div class="bar-fill" id="bar-m2" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="deliverable-strip">
+        <strong>🎯 Proof of Work (Deliverable):</strong> A reusable &#x27;Public Productivity Prompt Pack&#x27; (5 tested prompts in Markdown + 1 structured JSON template with before/after time saved).
+      </div>
+
+      <!-- ADMIN / FACILITATOR LEVEL PLAYBOOK -->
+      <details class="admin-panel" open>
+        <summary>🛠 Admin / Facilitator Level Playbook — Prep, Run-of-Show, Pass Gate &amp; Compliance</summary>
+        <div class="admin-grid">
+          <div class="admin-block">
+            <h4>Pre-Session Admin Checklist</h4>
+            <label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m2_1"/><span>Prepare 3 messy real-world artifacts (long meeting transcript, public clinic FAQ PDF, chaotic customer WhatsApp messages).</span></label><label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m2_2"/><span>Set up a shared class template folder for prompt packs (`role`, `context`, `constraints`, `output_format`, `checks`).</span></label><label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m2_3"/><span>Ensure every learner has a free Google account or offline notes tool for NotebookLM / Markdown practice.</span></label>
+          </div>
+          <div class="admin-block">
+            <h4>2-Hour Session Script</h4>
+            <p>15m Headline Clinic → 30m Context vs. Prompt Engineering videos → 60m live lab converting 3 messy docs into clean tables, JSON &amp; action plans → 15m peer swap (test a classmate&#x27;s prompt!).</p>
+            <h4>Pass / Acceptance Criteria</h4>
+            <p>All 5 prompts specify Role/Goal, Context, Constraints, Output Format, and Failure Fallback (&#x27;if missing, say Not Found&#x27;), and work consistently across at least 2 different inputs.</p>
+          </div>
+          <div class="admin-block warn-soft">
+            <h4>⚠ Common Beginner Pitfall</h4>
+            <p>Learners write 1-sentence wishes instead of giving source context. Force them to include an example output and an explicit &#x27;do not invent&#x27; rule.</p>
+            <h4>🛡 Compliance &amp; Public Safety Note</h4>
+            <p>Require fact-checking of every summarized statistic, date, or legal/medical claim before sharing with the public.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- 10 CURATED MODULE YOUTUBE VIDEOS -->
+      <div class="sub-block">
+        <div class="sub-head">
+          <h3>📺 Curated YouTube Playlist <span class="count-pill">10 Verified Links</span></h3>
+          <span class="sub-hint">Pick 2–3 core clips in live session • assign the rest for flexible self-study</span>
+        </div>
+        <div class="vid-list">
+          
+        <div class="vid-row" data-search="prompt engineering full course tech with tim core full beginner prompt engineering walkthrough with practical patterns.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m2_v1" data-mod="m2" />
+            <span class="vid-num">01</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=2BpCk4d2Cc0" target="_blank" rel="noopener noreferrer" class="vid-title">Prompt Engineering Full Course ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Core</span>
+              <span class="chan">Tech With Tim</span>
+              <span class="dur">⏱ 37:44</span>
+              <span class="why">— Full beginner prompt engineering walkthrough with practical patterns.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="context engineering vs. prompt engineering: smarter ai with rag &amp; agents ibm technology core ibm&#x27;s clear distinction: prompt engineering vs. context engineering.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m2_v2" data-mod="m2" />
+            <span class="vid-num">02</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=vD0E3EUb8-8" target="_blank" rel="noopener noreferrer" class="vid-title">Context Engineering vs. Prompt Engineering: Smarter AI with RAG &amp; Agents ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Core</span>
+              <span class="chan">IBM Technology</span>
+              <span class="dur">⏱ 7:52</span>
+              <span class="why">— IBM&#x27;s clear distinction: Prompt Engineering vs. Context Engineering.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="context engineering explained: what every ai developer should know google cloud tech and smitha kolan - machine learning engineer core why what context you feed the model matters more than magic wording.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m2_v3" data-mod="m2" />
+            <span class="vid-num">03</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=BBPQYtR7oUk" target="_blank" rel="noopener noreferrer" class="vid-title">Context engineering explained: What every AI developer should know ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Core</span>
+              <span class="chan">Google Cloud Tech and Smitha Kolan - Machine Learning Engineer</span>
+              <span class="dur">⏱ 10:05</span>
+              <span class="why">— Why what context you feed the model matters more than magic wording.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="prompting 101 | code w/ claude anthropic official anthropic&#x27;s practical prompting 101 workflow session.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m2_v4" data-mod="m2" />
+            <span class="vid-num">04</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=ysPbXH0LpIE" target="_blank" rel="noopener noreferrer" class="vid-title">Prompting 101 | Code w/ Claude ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Official</span>
+              <span class="chan">Anthropic</span>
+              <span class="dur">⏱ 24:53</span>
+              <span class="why">— Anthropic&#x27;s practical Prompting 101 workflow session.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="4 methods of prompt engineering ibm technology core four foundational prompting methods side-by-side.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m2_v5" data-mod="m2" />
+            <span class="vid-num">05</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=1c9iyoVIwDs" target="_blank" rel="noopener noreferrer" class="vid-title">4 Methods of Prompt Engineering ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Core</span>
+              <span class="chan">IBM Technology</span>
+              <span class="dur">⏱ 12:42</span>
+              <span class="why">— Four foundational prompting methods side-by-side.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="master ai prompting: zero-shot, few-shot &amp; chain of thought explained prof. ryan ahmed core zero-shot, few-shot, and chain-of-thought clearly compared.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m2_v6" data-mod="m2" />
+            <span class="vid-num">06</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=sZIV7em3JA8" target="_blank" rel="noopener noreferrer" class="vid-title">Master AI Prompting: Zero-Shot, Few-Shot &amp; Chain of Thought Explained ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Core</span>
+              <span class="chan">Prof. Ryan Ahmed</span>
+              <span class="dur">⏱ 10:58</span>
+              <span class="why">— Zero-shot, few-shot, and Chain-of-Thought clearly compared.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="getting structured output in json format telusko output getting reliable structured json instead of messy paragraphs.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m2_v7" data-mod="m2" />
+            <span class="vid-num">07</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=CllLqPwCjD4" target="_blank" rel="noopener noreferrer" class="vid-title">Getting Structured Output in JSON format ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Output</span>
+              <span class="chan">Telusko</span>
+              <span class="dur">⏱ 9:15</span>
+              <span class="why">— Getting reliable structured JSON instead of messy paragraphs.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="how to use google notebooklm (full tutorial) kevin stratvert research using notebooklm to ground study notes &amp; research in real docs.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m2_v8" data-mod="m2" />
+            <span class="vid-num">08</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=uSVBfyHBiDU" target="_blank" rel="noopener noreferrer" class="vid-title">How to Use Google NotebookLM (Full Tutorial) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Research</span>
+              <span class="chan">Kevin Stratvert</span>
+              <span class="dur">⏱ 7:56</span>
+              <span class="why">— Using NotebookLM to ground study notes &amp; research in real docs.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="never take meeting notes again: the ai meeting workflow (summary, action items, follow-up) the ai architect workflow turning raw meetings into summaries, owners, and action items.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m2_v9" data-mod="m2" />
+            <span class="vid-num">09</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=pcyhAda8SYA" target="_blank" rel="noopener noreferrer" class="vid-title">Never Take Meeting Notes Again: The AI Meeting Workflow (Summary, Action Items, Follow-Up) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Workflow</span>
+              <span class="chan">The AI Architect</span>
+              <span class="dur">⏱ 2:49</span>
+              <span class="why">— Turning raw meetings into summaries, owners, and action items.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="how to use wispr flow - the best voice to text app (full guide) alec wilcock productivity voice-to-text prompting — speak specs faster than typing.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m2_v10" data-mod="m2" />
+            <span class="vid-num">10</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=fyifKHq8XaY" target="_blank" rel="noopener noreferrer" class="vid-title">How to Use Wispr Flow - The Best Voice to Text App (FULL GUIDE) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Productivity</span>
+              <span class="chan">Alec Wilcock</span>
+              <span class="dur">⏱ 10:49</span>
+              <span class="why">— Voice-to-text prompting — speak specs faster than typing.</span>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- ATTACHED TOOL TUTORIAL (+ 3 TOOL YOUTUBE LINKS) -->
+      <div class="tool-box">
+        <div class="tool-head">
+          <div>
+            <div class="tool-kicker">ATTACHED TOOL TUTORIAL</div>
+            <h3>🧰 Markdown &amp; JSON (Structured Prompt Packs)</h3>
+            <p class="tool-why">Reusable prompts belong in versioned `.md` files, and apps/automations talk cleanly in `.json` — never buried in random chat history.</p>
+          </div>
+          <span class="count-pill teal">3 Tool Videos</span>
+        </div>
+        <div class="tool-grid">
+          <div class="tool-steps">
+            <h4>Quick Setup &amp; Usage Steps</h4>
+            <ol><li>
+              <div class="tstep-title">Create a prompt library folder</div>
+              <div class="tstep-cmd"><code>mkdir -p ~/ai-intake1/prompt-pack &amp;&amp; code ~/ai-intake1/prompt-pack</code><button class="copy-btn" data-copy="mkdir -p ~/ai-intake1/prompt-pack &amp;&amp; code ~/ai-intake1/prompt-pack">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Write a reusable Markdown prompt</div>
+              <div class="tstep-cmd"><code>Create summarize_faq.md using # Goal, ## Context, ## Rules, ## Output Format headings.</code><button class="copy-btn" data-copy="Create summarize_faq.md using # Goal, ## Context, ## Rules, ## Output Format headings.">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Preview formatted Markdown</div>
+              <div class="tstep-cmd"><code>Press Ctrl+Shift+V inside VS Code to preview your clean rendered document.</code><button class="copy-btn" data-copy="Press Ctrl+Shift+V inside VS Code to preview your clean rendered document.">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Test a strict JSON schema</div>
+              <div class="tstep-cmd"><code>Create output_schema.json defining exact keys (e.g., &quot;title&quot;, &quot;action_items&quot;, &quot;risk_level&quot;).</code><button class="copy-btn" data-copy="Create output_schema.json defining exact keys (e.g., &quot;title&quot;, &quot;action_items&quot;, &quot;risk_level&quot;).">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Validate JSON syntax</div>
+              <div class="tstep-cmd"><code>python3 -m json.tool output_schema.json  (catches missing commas or quotes instantly).</code><button class="copy-btn" data-copy="python3 -m json.tool output_schema.json  (catches missing commas or quotes instantly).">Copy</button></div>
+            </li></ol>
+          </div>
+          <div class="tool-vids">
+            <h4>Watch to Master This Tool</h4>
+            <div class="vid-list compact">
+              
+        <div class="vid-row" data-search="the only markdown crash course you will ever need web dev simplified markdown the essential markdown crash course (22 mins, zero fluff).">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m2_t1" data-mod="m2" />
+            <span class="vid-num">T1</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=_PPWWRV6gbA" target="_blank" rel="noopener noreferrer" class="vid-title">The Only Markdown Crash Course You Will Ever Need ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Markdown</span>
+              <span class="chan">Web Dev Simplified</span>
+              <span class="dur">⏱ 22:16</span>
+              <span class="why">— The essential Markdown crash course (22 mins, zero fluff).</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="learn json - full crash course for beginners freecodecamp.org json freecodecamp&#x27;s crisp 12-minute json crash course.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m2_t2" data-mod="m2" />
+            <span class="vid-num">T2</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=GpOO5iKzOmY" target="_blank" rel="noopener noreferrer" class="vid-title">Learn JSON - Full Crash Course for Beginners ↗</a>
+            <div class="vid-meta">
+              <span class="tag">JSON</span>
+              <span class="chan">freeCodeCamp.org</span>
+              <span class="dur">⏱ 11:44</span>
+              <span class="why">— freeCodeCamp&#x27;s crisp 12-minute JSON crash course.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="learn markdown in less than 10 minutes jeremy morgan quick learn markdown formatting essentials in under 10 minutes.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m2_t3" data-mod="m2" />
+            <span class="vid-num">T3</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=H7Tc0Y4PDqM" target="_blank" rel="noopener noreferrer" class="vid-title">Learn Markdown in Less than 10 Minutes ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Quick</span>
+              <span class="chan">Jeremy Morgan</span>
+              <span class="dur">⏱ 5:59</span>
+              <span class="why">— Learn Markdown formatting essentials in under 10 minutes.</span>
+            </div>
+          </div>
+        </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 DISCUSSION QUESTIONS -->
+      <div class="discuss-box">
+        <h3>💬 End-of-Module Discussion Questions (Pick 2–3 Live)</h3>
+        <ul class="q-list">
+          <li class="q-item"><span class="q-badge">Q1</span><span>Why does &#x27;context engineering&#x27; (giving the right files, rules, and examples) beat chasing &#x27;secret magic prompt hacks&#x27; on social media?</span></li><li class="q-item"><span class="q-badge">Q2</span><span>Think of a repetitive task done by teachers, clerks, or small shop owners: how would structured JSON or table outputs make it safer and faster to reuse?</span></li><li class="q-item"><span class="q-badge">Q3</span><span>If an AI summarizes a 20-page public policy doc with 95% accuracy but silently changes one deadline date, who is responsible — and what human check stops it?</span></li>
+        </ul>
+      </div>
+    </section>
+    
+    <section class="mod-card" id="mod-3" data-mod="m3">
+      <div class="mod-head">
+        <div>
+          <div class="mod-kicker">Week 3 • MODULE 3 OF 8</div>
+          <h2>Decoding Tech Headlines (Signal vs. Hype)</h2>
+          <p class="mod-tagline">Train your BS-detector so you can read AI news, benchmarks, pricing, and model launches like a sharp engineer.</p>
+        </div>
+        <div class="mod-progress-box">
+          <div class="mp-label"><span>Module Progress</span><b id="pct-m3">0 / 13 watched</b></div>
+          <div class="bar"><div class="bar-fill" id="bar-m3" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="deliverable-strip">
+        <strong>🎯 Proof of Work (Deliverable):</strong> Written teardown of 2 real recent AI headlines (1 hyped demo, 1 genuine shift) using the 5-Question Headline Check.
+      </div>
+
+      <!-- ADMIN / FACILITATOR LEVEL PLAYBOOK -->
+      <details class="admin-panel" open>
+        <summary>🛠 Admin / Facilitator Level Playbook — Prep, Run-of-Show, Pass Gate &amp; Compliance</summary>
+        <div class="admin-grid">
+          <div class="admin-block">
+            <h4>Pre-Session Admin Checklist</h4>
+            <label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m3_1"/><span>Pull 2–3 real headlines from the past 7 days (1 viral lab announcement, 1 open-weight release or pricing drop, 1 security/policy headline).</span></label><label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m3_2"/><span>Bookmark https://lmarena.ai and https://artificialanalysis.ai in the classroom demo browser.</span></label><label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m3_3"/><span>Print or share the 5-Question Headline Check scorecard (Source • Demo vs Shipped • Cost/Limits • Risk • Actionability).</span></label>
+          </div>
+          <div class="admin-block">
+            <h4>2-Hour Session Script</h4>
+            <p>20m live dissection of 2 fresh headlines → 30m watch (benchmarks, LMArena, token pricing, open-weight vs closed) → 55m team teardown exercise (students defend &#x27;Hype&#x27; vs &#x27;Signal&#x27;) → 15m class vote &amp; takeaway.</p>
+            <h4>Pass / Acceptance Criteria</h4>
+            <p>Each learner accurately identifies benchmark bias/contamination, compares cost-per-task vs per-token price, and states clearly whether the news changes their stack *this month*.</p>
+          </div>
+          <div class="admin-block warn-soft">
+            <h4>⚠ Common Beginner Pitfall</h4>
+            <p>Avoid turning this into fanboy debates (&#x27;Brand A beats Brand B&#x27;). Keep scoring anchored to concrete constraints: cost, speed, privacy, reliability, and access.</p>
+            <h4>🛡 Compliance &amp; Public Safety Note</h4>
+            <p>Point out hidden marketing claims, synthetic demos, and misleading &#x27;AGI/100% solved&#x27; framing that can mislead non-technical decision makers.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- 10 CURATED MODULE YOUTUBE VIDEOS -->
+      <div class="sub-block">
+        <div class="sub-head">
+          <h3>📺 Curated YouTube Playlist <span class="count-pill">10 Verified Links</span></h3>
+          <span class="sub-hint">Pick 2–3 core clips in live session • assign the rest for flexible self-study</span>
+        </div>
+        <div class="vid-list">
+          
+        <div class="vid-row" data-search="ai is a lie - cutting through the hype linus tech tips hype check linus tech tips cutting through flashy ai marketing claims.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m3_v1" data-mod="m3" />
+            <span class="vid-num">01</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=nGIpdiQrFDU" target="_blank" rel="noopener noreferrer" class="vid-title">AI is a Lie - Cutting Through the Hype ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Hype Check</span>
+              <span class="chan">Linus Tech Tips</span>
+              <span class="dur">⏱ 14:35</span>
+              <span class="why">— Linus Tech Tips cutting through flashy AI marketing claims.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="arena leaderboards explained: chat, code, vision &amp; more arena benchmarks official guide to arena leaderboards (chat, code, vision).">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m3_v2" data-mod="m3" />
+            <span class="vid-num">02</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=bWamcBztN0w" target="_blank" rel="noopener noreferrer" class="vid-title">Arena leaderboards explained: chat, code, vision &amp; more ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Benchmarks</span>
+              <span class="chan">Arena</span>
+              <span class="dur">⏱ 4:22</span>
+              <span class="why">— Official guide to Arena leaderboards (chat, code, vision).</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="ai benchmark contamination &amp; leaderboard reliability | llm evaluation &amp; data leakage | uplatz uplatz evals data contamination &amp; why static benchmark scores mislead.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m3_v3" data-mod="m3" />
+            <span class="vid-num">03</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=9LDaSDLJB0Q" target="_blank" rel="noopener noreferrer" class="vid-title">AI Benchmark Contamination &amp; Leaderboard Reliability | LLM Evaluation &amp; Data Leakage | Uplatz ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Evals</span>
+              <span class="chan">Uplatz</span>
+              <span class="dur">⏱ 7:49</span>
+              <span class="why">— Data contamination &amp; why static benchmark scores mislead.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="what is llm benchmarking | benchmark saturation vs. contamination | campusx campusx deep dive benchmark saturation vs. contamination explained clearly.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m3_v4" data-mod="m3" />
+            <span class="vid-num">04</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=qIiU3lyjrhM" target="_blank" rel="noopener noreferrer" class="vid-title">What is LLM Benchmarking | Benchmark Saturation vs. Contamination | CampusX ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Deep Dive</span>
+              <span class="chan">CampusX</span>
+              <span class="dur">⏱ 51:20</span>
+              <span class="why">— Benchmark saturation vs. contamination explained clearly.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="llm pricing explained (openai api pricing) tommy eberle pricing how llm token pricing and api billing actually add up.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m3_v5" data-mod="m3" />
+            <span class="vid-num">05</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=ooNRL9FJSuk" target="_blank" rel="noopener noreferrer" class="vid-title">LLM Pricing Explained (OpenAI API Pricing) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Pricing</span>
+              <span class="chan">Tommy Eberle</span>
+              <span class="dur">⏱ 12:04</span>
+              <span class="why">— How LLM token pricing and API billing actually add up.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="what are llm tokens and api prices? (beginner friendly) eamonn cottrell pricing beginner-friendly breakdown of tokens and api cost math.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m3_v6" data-mod="m3" />
+            <span class="vid-num">06</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=7zbuEULTHIs" target="_blank" rel="noopener noreferrer" class="vid-title">What are LLM Tokens and API Prices? (Beginner Friendly) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Pricing</span>
+              <span class="chan">Eamonn Cottrell</span>
+              <span class="dur">⏱ 11:28</span>
+              <span class="why">— Beginner-friendly breakdown of tokens and API cost math.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="open weight ai models explained for everyone syntax models open-weight ai models explained for everyone (privacy &amp; control).">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m3_v7" data-mod="m3" />
+            <span class="vid-num">07</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=a-Lj9moBlqE" target="_blank" rel="noopener noreferrer" class="vid-title">Open Weight AI Models Explained for Everyone ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Models</span>
+              <span class="chan">Syntax</span>
+              <span class="dur">⏱ 21:44</span>
+              <span class="why">— Open-weight AI models explained for everyone (privacy &amp; control).</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="open source vs open weight ai models explained kodekloud models open-source vs. open-weight — why the legal label matters.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m3_v8" data-mod="m3" />
+            <span class="vid-num">08</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=KL_hBC3XcrY" target="_blank" rel="noopener noreferrer" class="vid-title">Open Source vs Open Weight AI Models Explained ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Models</span>
+              <span class="chan">KodeKloud</span>
+              <span class="dur">⏱ 7:43</span>
+              <span class="why">— Open-source vs. open-weight — why the legal label matters.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="you&#x27;re not behind: become ai-native (without the overwhelm) jeff su radar becoming ai-native and tracking news without burning out.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m3_v9" data-mod="m3" />
+            <span class="vid-num">09</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=j63bBK_ct-M" target="_blank" rel="noopener noreferrer" class="vid-title">You&#x27;re Not Behind: Become AI-Native (without the overwhelm) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Radar</span>
+              <span class="chan">Jeff Su</span>
+              <span class="dur">⏱ 10:11</span>
+              <span class="why">— Becoming AI-native and tracking news without burning out.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="claude ai’s biggest math breakthrough has a problem. two minute papers critical case study in spotting caveats behind viral ai breakthrough headlines.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m3_v10" data-mod="m3" />
+            <span class="vid-num">10</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=hwWlEuI359w" target="_blank" rel="noopener noreferrer" class="vid-title">Claude AI’s Biggest Math Breakthrough Has A Problem. ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Critical</span>
+              <span class="chan">Two Minute Papers</span>
+              <span class="dur">⏱ 8:07</span>
+              <span class="why">— Case study in spotting caveats behind viral AI breakthrough headlines.</span>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- ATTACHED TOOL TUTORIAL (+ 3 TOOL YOUTUBE LINKS) -->
+      <div class="tool-box">
+        <div class="tool-head">
+          <div>
+            <div class="tool-kicker">ATTACHED TOOL TUTORIAL</div>
+            <h3>🧰 Benchmark Dashboards &amp; RSS News Radar</h3>
+            <p class="tool-why">Stop getting your tech news from clickbait TikToks — build a calm, 30-min/week primary-source feed.</p>
+          </div>
+          <span class="count-pill teal">3 Tool Videos</span>
+        </div>
+        <div class="tool-grid">
+          <div class="tool-steps">
+            <h4>Quick Setup &amp; Usage Steps</h4>
+            <ol><li>
+              <div class="tstep-title">Bookmark 2 independent eval sites</div>
+              <div class="tstep-cmd"><code>Add Artificial Analysis (speed/cost/quality) and LMArena (blind human votes) to your browser bar.</code><button class="copy-btn" data-copy="Add Artificial Analysis (speed/cost/quality) and LMArena (blind human votes) to your browser bar.">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Set up a clean RSS reader</div>
+              <div class="tstep-cmd"><code>Create a free Feedly account (or local RSS app) and subscribe to official engineering blogs (Anthropic, OpenAI, Google AI, Simon Willison).</code><button class="copy-btn" data-copy="Create a free Feedly account (or local RSS app) and subscribe to official engineering blogs (Anthropic, OpenAI, Google AI, Simon Willison).">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Watch key GitHub repos</div>
+              <div class="tstep-cmd"><code>On any open-source tool you use, click Watch → Custom → Releases only (zero issue spam).</code><button class="copy-btn" data-copy="On any open-source tool you use, click Watch → Custom → Releases only (zero issue spam).">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Create a weekly 30-min radar slot</div>
+              <div class="tstep-cmd"><code>Friday morning: scan 5 items, run the 5-Question Check on 1, ignore the rest.</code><button class="copy-btn" data-copy="Friday morning: scan 5 items, run the 5-Question Check on 1, ignore the rest.">Copy</button></div>
+            </li></ol>
+          </div>
+          <div class="tool-vids">
+            <h4>Watch to Master This Tool</h4>
+            <div class="vid-list compact">
+              
+        <div class="vid-row" data-search="what do llm benchmarks actually tell us? (+ how to run your own) adam lucek benchmarks what llm benchmarks actually tell us (and how to test your own).">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m3_t1" data-mod="m3" />
+            <span class="vid-num">T1</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=1JaL5eVqFq0" target="_blank" rel="noopener noreferrer" class="vid-title">What Do LLM Benchmarks Actually Tell Us? (+ How to Run Your Own) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Benchmarks</span>
+              <span class="chan">Adam Lucek</span>
+              <span class="dur">⏱ 30:56</span>
+              <span class="why">— What LLM benchmarks actually tell us (and how to test your own).</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="how to use feedly effectively: quick guide! guide nation rss quick setup guide for tracking clean primary feeds with feedly.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m3_t2" data-mod="m3" />
+            <span class="vid-num">T2</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=NBpZNI1bMtM" target="_blank" rel="noopener noreferrer" class="vid-title">How To Use Feedly Effectively: QUICK Guide! ↗</a>
+            <div class="vid-meta">
+              <span class="tag">RSS</span>
+              <span class="chan">Guide Nation</span>
+              <span class="dur">⏱ 4:14</span>
+              <span class="why">— Quick setup guide for tracking clean primary feeds with Feedly.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="how to choose large language models: a developer’s guide to llms ibm technology selection ibm&#x27;s developer guide to choosing the right llm for the job.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m3_t3" data-mod="m3" />
+            <span class="vid-num">T3</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=pYax2rupKEY" target="_blank" rel="noopener noreferrer" class="vid-title">How to Choose Large Language Models: A Developer’s Guide to LLMs ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Selection</span>
+              <span class="chan">IBM Technology</span>
+              <span class="dur">⏱ 6:57</span>
+              <span class="why">— IBM&#x27;s developer guide to choosing the right LLM for the job.</span>
+            </div>
+          </div>
+        </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 DISCUSSION QUESTIONS -->
+      <div class="discuss-box">
+        <h3>💬 End-of-Module Discussion Questions (Pick 2–3 Live)</h3>
+        <ul class="q-list">
+          <li class="q-item"><span class="q-badge">Q1</span><span>Why can two models score identically on a headline chart yet differ by 5x in real-world cost, latency, or reliability on your own task?</span></li><li class="q-item"><span class="q-badge">Q2</span><span>Pick one viral AI headline from this week: using the 5-Question Check, what crucial detail did the headline leave out?</span></li><li class="q-item"><span class="q-badge">Q3</span><span>Why does the distinction between &#x27;open-weight&#x27; and &#x27;truly open-source&#x27; matter for governments, banks, and universities building public tools?</span></li>
+        </ul>
+      </div>
+    </section>
+    
+    <section class="mod-card" id="mod-4" data-mod="m4">
+      <div class="mod-head">
+        <div>
+          <div class="mod-kicker">Week 4 • MODULE 4 OF 8</div>
+          <h2>The Vibe Coding Way (Idea → Working Prototype)</h2>
+          <p class="mod-tagline">Stay in the driver&#x27;s seat: spec first, prompt small iterative diffs, read stack traces, save with Git, and ship a real micro-app.</p>
+        </div>
+        <div class="mod-progress-box">
+          <div class="mp-label"><span>Module Progress</span><b id="pct-m4">0 / 13 watched</b></div>
+          <div class="bar"><div class="bar-fill" id="bar-m4" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="deliverable-strip">
+        <strong>🎯 Proof of Work (Deliverable):</strong> 1 live single-purpose web utility built via spec-first vibe coding with clean Git commit history (save points).
+      </div>
+
+      <!-- ADMIN / FACILITATOR LEVEL PLAYBOOK -->
+      <details class="admin-panel" open>
+        <summary>🛠 Admin / Facilitator Level Playbook — Prep, Run-of-Show, Pass Gate &amp; Compliance</summary>
+        <div class="admin-grid">
+          <div class="admin-block">
+            <h4>Pre-Session Admin Checklist</h4>
+            <label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m4_1"/><span>Have a simple 1-page PRD template ready (`problem`, `user`, `3 core features`, `non-goals`, `data privacy rule`).</span></label><label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m4_2"/><span>Verify every student has Git installed and a free GitHub account created before lab starts.</span></label><label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m4_3"/><span>Pick 3 beginner-friendly project prompts (e.g., unit/fare splitter, study timer, local clinic FAQ/checklist tool).</span></label>
+          </div>
+          <div class="admin-block">
+            <h4>2-Hour Session Script</h4>
+            <p>15m Headline Clinic → 35m watch (Karpathy vibe coding, Spec-Driven Dev, reading stack traces) → 60m live build (write PRD → build v0.1 → commit → intentionally break &amp; debug → commit v0.2) → 10m Git check.</p>
+            <h4>Pass / Acceptance Criteria</h4>
+            <p>Learner ships a working app with at least 4 clean Git commits, can point to their PRD, and successfully demonstrates reading &amp; fixing 1 real error without pasting &#x27;fix it&#x27; blindly.</p>
+          </div>
+          <div class="admin-block warn-soft">
+            <h4>⚠ Common Beginner Pitfall</h4>
+            <p>Biggest beginner trap: asking the AI to build 10 features in one mega-prompt and losing working code. Enforce: 1 tiny feature → test → git commit!</p>
+            <h4>🛡 Compliance &amp; Public Safety Note</h4>
+            <p>Add a clear &#x27;Prototype / Educational Tool&#x27; note and zero hardcoded passwords or personal data inside starter repos.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- 10 CURATED MODULE YOUTUBE VIDEOS -->
+      <div class="sub-block">
+        <div class="sub-head">
+          <h3>📺 Curated YouTube Playlist <span class="count-pill">10 Verified Links</span></h3>
+          <span class="sub-hint">Pick 2–3 core clips in live session • assign the rest for flexible self-study</span>
+        </div>
+        <div class="vid-list">
+          
+        <div class="vid-row" data-search="andrej karpathy: from vibe coding to agentic engineering w/ stephanie zhan sequoia capital mindset andrej karpathy on moving from vibe coding to disciplined agentic engineering.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m4_v1" data-mod="m4" />
+            <span class="vid-num">01</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=96jN2OCOfLs" target="_blank" rel="noopener noreferrer" class="vid-title">Andrej Karpathy: From Vibe Coding to Agentic Engineering w/ Stephanie Zhan ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Mindset</span>
+              <span class="chan">Sequoia Capital</span>
+              <span class="dur">⏱ 29:49</span>
+              <span class="why">— Andrej Karpathy on moving from vibe coding to disciplined agentic engineering.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="spec-driven development: ai assisted coding explained ibm technology core ibm explains spec-driven development for ai-assisted coding.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m4_v2" data-mod="m4" />
+            <span class="vid-num">02</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=mViFYTwWvcM" target="_blank" rel="noopener noreferrer" class="vid-title">Spec-Driven Development: AI Assisted Coding Explained ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Core</span>
+              <span class="chan">IBM Technology</span>
+              <span class="dur">⏱ 9:00</span>
+              <span class="why">— IBM explains Spec-Driven Development for AI-assisted coding.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="spec-driven development in 7 minutes | stop vibe coding in 2026 tech with diego core why writing a tiny spec beats pure unstructured prompting.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m4_v3" data-mod="m4" />
+            <span class="vid-num">03</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=kBC55OvJ6Fo" target="_blank" rel="noopener noreferrer" class="vid-title">Spec-Driven Development in 7 Minutes | Stop Vibe Coding in 2026 ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Core</span>
+              <span class="chan">Tech With Diego</span>
+              <span class="dur">⏱ 7:05</span>
+              <span class="why">— Why writing a tiny spec beats pure unstructured prompting.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="cursor vibe coding tutorial - for complete beginners (no experience needed) tech with tim build-along tech with tim&#x27;s complete beginner cursor vibe coding walkthrough.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m4_v4" data-mod="m4" />
+            <span class="vid-num">04</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=8AWEPx5cHWQ" target="_blank" rel="noopener noreferrer" class="vid-title">Cursor Vibe Coding Tutorial - For COMPLETE Beginners (No Experience Needed) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Build-Along</span>
+              <span class="chan">Tech With Tim</span>
+              <span class="dur">⏱ 1:05:53</span>
+              <span class="why">— Tech With Tim&#x27;s complete beginner Cursor vibe coding walkthrough.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="windsurf tutorial for beginners (ai code editor) - better than cursor?? tech with tim tool beginner walkthrough of windsurf&#x27;s agentic editor workflow.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m4_v5" data-mod="m4" />
+            <span class="vid-num">05</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=8TcWGk1DJVs" target="_blank" rel="noopener noreferrer" class="vid-title">Windsurf Tutorial for Beginners (AI Code Editor) - Better than Cursor?? ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Tool</span>
+              <span class="chan">Tech With Tim</span>
+              <span class="dur">⏱ 19:23</span>
+              <span class="why">— Beginner walkthrough of Windsurf&#x27;s agentic editor workflow.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="ai vibe coding tutorial + workflow (cursor, best practices, prd, rules, mcp) bytegrad workflow production-minded vibe coding: prd, rules, mcp, and best practices.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m4_v6" data-mod="m4" />
+            <span class="vid-num">06</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=qIO9Mg1Man4" target="_blank" rel="noopener noreferrer" class="vid-title">AI Vibe Coding Tutorial + Workflow (Cursor, Best Practices, PRD, Rules, MCP) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Workflow</span>
+              <span class="chan">ByteGrad</span>
+              <span class="dur">⏱ 42:40</span>
+              <span class="why">— Production-minded vibe coding: PRD, rules, MCP, and best practices.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="vibe coding tutorial and best practices (cursor / windsurf) matthew berman tips matthew berman&#x27;s practical vibe coding tips &amp; habits.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m4_v7" data-mod="m4" />
+            <span class="vid-num">07</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=YWwS911iLhg" target="_blank" rel="noopener noreferrer" class="vid-title">Vibe Coding Tutorial and Best Practices (Cursor / Windsurf) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Tips</span>
+              <span class="chan">Matthew Berman</span>
+              <span class="dur">⏱ 21:48</span>
+              <span class="why">— Matthew Berman&#x27;s practical vibe coding tips &amp; habits.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="vibe coding debugging: the only tutorial you need for 10x fast debugging ai labs debug breaking infinite ai loops when vibe-coding debugging gets stuck.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m4_v8" data-mod="m4" />
+            <span class="vid-num">08</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=2h8WSChA1-o" target="_blank" rel="noopener noreferrer" class="vid-title">Vibe Coding Debugging: The Only Tutorial You Need for 10X Fast Debugging ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Debug</span>
+              <span class="chan">AI LABS</span>
+              <span class="dur">⏱ 9:28</span>
+              <span class="why">— Breaking infinite AI loops when vibe-coding debugging gets stuck.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="debugging with stack traces | intro to cs - python | khan academy khan academy debug khan academy&#x27;s classic primer on reading stack traces calmly.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m4_v9" data-mod="m4" />
+            <span class="vid-num">09</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=WUoCSkSW4cs" target="_blank" rel="noopener noreferrer" class="vid-title">Debugging with stack traces | Intro to CS - Python | Khan Academy ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Debug</span>
+              <span class="chan">Khan Academy</span>
+              <span class="dur">⏱ 5:50</span>
+              <span class="why">— Khan Academy&#x27;s classic primer on reading stack traces calmly.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="software testing explained in 100 seconds fireship quality software testing basics in 2 minutes — test before you celebrate.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m4_v10" data-mod="m4" />
+            <span class="vid-num">10</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=u6QfIXgjwGQ" target="_blank" rel="noopener noreferrer" class="vid-title">Software Testing Explained in 100 Seconds ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Quality</span>
+              <span class="chan">Fireship</span>
+              <span class="dur">⏱ 2:16</span>
+              <span class="why">— Software testing basics in 2 minutes — test before you celebrate.</span>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- ATTACHED TOOL TUTORIAL (+ 3 TOOL YOUTUBE LINKS) -->
+      <div class="tool-box">
+        <div class="tool-head">
+          <div>
+            <div class="tool-kicker">ATTACHED TOOL TUTORIAL</div>
+            <h3>🧰 Git &amp; GitHub Essentials (Your Save-Point Machine)</h3>
+            <p class="tool-why">When an AI agent breaks 4 files at once, Git lets you rewind safely to a working save point in 2 seconds.</p>
+          </div>
+          <span class="count-pill teal">3 Tool Videos</span>
+        </div>
+        <div class="tool-grid">
+          <div class="tool-steps">
+            <h4>Quick Setup &amp; Usage Steps</h4>
+            <ol><li>
+              <div class="tstep-title">Install &amp; configure Git</div>
+              <div class="tstep-cmd"><code>git --version  →  git config --global user.name &quot;Your Name&quot; &amp;&amp; git config --global user.email &quot;you@email.com&quot;</code><button class="copy-btn" data-copy="git --version  →  git config --global user.name &quot;Your Name&quot; &amp;&amp; git config --global user.email &quot;you@email.com&quot;">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Start tracking your project</div>
+              <div class="tstep-cmd"><code>git init &amp;&amp; printf &quot;.env\nnode_modules/\n.DS_Store\n&quot; &gt; .gitignore</code><button class="copy-btn" data-copy="git init &amp;&amp; printf &quot;.env\nnode_modules/\n.DS_Store\n&quot; &gt; .gitignore">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Make your first save point</div>
+              <div class="tstep-cmd"><code>git status &amp;&amp; git add . &amp;&amp; git commit -m &quot;feat: initial working v0.1&quot;</code><button class="copy-btn" data-copy="git status &amp;&amp; git add . &amp;&amp; git commit -m &quot;feat: initial working v0.1&quot;">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Check what changed before saving</div>
+              <div class="tstep-cmd"><code>git diff  (always skim AI changes before committing!)</code><button class="copy-btn" data-copy="git diff  (always skim AI changes before committing!)">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Undo a bad AI edit safely</div>
+              <div class="tstep-cmd"><code>git restore broken_file.js  (rewinds to your last clean save point).</code><button class="copy-btn" data-copy="git restore broken_file.js  (rewinds to your last clean save point).">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Push to GitHub</div>
+              <div class="tstep-cmd"><code>git remote add origin &lt;your-repo-url&gt; &amp;&amp; git branch -M main &amp;&amp; git push -u origin main</code><button class="copy-btn" data-copy="git remote add origin &lt;your-repo-url&gt; &amp;&amp; git branch -M main &amp;&amp; git push -u origin main">Copy</button></div>
+            </li></ol>
+          </div>
+          <div class="tool-vids">
+            <h4>Watch to Master This Tool</h4>
+            <div class="vid-list compact">
+              
+        <div class="vid-row" data-search="git and github for beginners - crash course freecodecamp.org core freecodecamp&#x27;s classic 1-hour git &amp; github crash course.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m4_t1" data-mod="m4" />
+            <span class="vid-num">T1</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=RGOj5yH7evk" target="_blank" rel="noopener noreferrer" class="vid-title">Git and GitHub for Beginners - Crash Course ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Core</span>
+              <span class="chan">freeCodeCamp.org</span>
+              <span class="dur">⏱ 1:08:30</span>
+              <span class="why">— freeCodeCamp&#x27;s classic 1-hour Git &amp; GitHub crash course.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="git tutorial for beginners: learn git in 1 hour programming with mosh core programming with mosh — learn git fundamentals in 1 hour.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m4_t2" data-mod="m4" />
+            <span class="vid-num">T2</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=8JJ101D3knE" target="_blank" rel="noopener noreferrer" class="vid-title">Git Tutorial for Beginners: Learn Git in 1 Hour ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Core</span>
+              <span class="chan">Programming with Mosh</span>
+              <span class="dur">⏱ 1:09:13</span>
+              <span class="why">— Programming with Mosh — learn Git fundamentals in 1 hour.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="learning git - how to use the gitignore file devops journey safety how `.gitignore` keeps junk &amp; secrets out of your repo.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m4_t3" data-mod="m4" />
+            <span class="vid-num">T3</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=1Qk8jrBrp9o" target="_blank" rel="noopener noreferrer" class="vid-title">Learning Git - How to use the gitignore file ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Safety</span>
+              <span class="chan">DevOps Journey</span>
+              <span class="dur">⏱ 7:14</span>
+              <span class="why">— How `.gitignore` keeps junk &amp; secrets out of your repo.</span>
+            </div>
+          </div>
+        </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 DISCUSSION QUESTIONS -->
+      <div class="discuss-box">
+        <h3>💬 End-of-Module Discussion Questions (Pick 2–3 Live)</h3>
+        <ul class="q-list">
+          <li class="q-item"><span class="q-badge">Q1</span><span>What is the difference between reckless vibe coding (&#x27;accept all and pray&#x27;) and spec-driven engineering (&#x27;plan, small diff, test, commit&#x27;)?</span></li><li class="q-item"><span class="q-badge">Q2</span><span>Why is reading an error message bottom-up with expected-vs-actual context dramatically faster than typing &#x27;it&#x27;s broken, fix it&#x27;?</span></li><li class="q-item"><span class="q-badge">Q3</span><span>If you cannot explain what a single file in your AI-generated app does, are you safe shipping it to real users? Where do you draw the line?</span></li>
+        </ul>
+      </div>
+    </section>
+    
+    <section class="mod-card" id="mod-5" data-mod="m5">
+      <div class="mod-head">
+        <div>
+          <div class="mod-kicker">Week 5 • MODULE 5 OF 8</div>
+          <h2>APIs, Grounding (RAG) &amp; Deploying Live</h2>
+          <p class="mod-tagline">Connect your app to real data safely, ground AI answers in trusted docs to curb hallucinations, protect API keys, and deploy publicly.</p>
+        </div>
+        <div class="mod-progress-box">
+          <div class="mp-label"><span>Module Progress</span><b id="pct-m5">0 / 13 watched</b></div>
+          <div class="bar"><div class="bar-fill" id="bar-m5" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="deliverable-strip">
+        <strong>🎯 Proof of Work (Deliverable):</strong> Deployed live web app that reads structured/document data, cites sources, says &#x27;Not found&#x27; instead of guessing, and leaks zero secrets.
+      </div>
+
+      <!-- ADMIN / FACILITATOR LEVEL PLAYBOOK -->
+      <details class="admin-panel" open>
+        <summary>🛠 Admin / Facilitator Level Playbook — Prep, Run-of-Show, Pass Gate &amp; Compliance</summary>
+        <div class="admin-grid">
+          <div class="admin-block">
+            <h4>Pre-Session Admin Checklist</h4>
+            <label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m5_1"/><span>Prepare a tiny sample JSON FAQ dataset &amp; 2 short public PDFs for the RAG/grounding lab.</span></label><label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m5_2"/><span>Demonstrate a real HTTP 429 rate-limit error and a graceful offline/fallback UI banner.</span></label><label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m5_3"/><span>Ensure students use free-tier API keys (e.g., Gemini free tier) or local mock JSON endpoints so nobody pays a surprise bill.</span></label>
+          </div>
+          <div class="admin-block">
+            <h4>2-Hour Session Script</h4>
+            <p>15m Headline Clinic → 35m watch (REST APIs, RAG, `.env`, HTTP status codes, PWAs) → 60m live lab (add `.env`, call API or local doc search, deploy to Vercel/GitHub Pages) → 10m live URL test on phones!</p>
+            <h4>Pass / Acceptance Criteria</h4>
+            <p>Public URL loads cleanly on a phone, zero API keys appear anywhere in GitHub commits or frontend JS, and the app handles offline/timeout errors gracefully.</p>
+          </div>
+          <div class="admin-block warn-soft">
+            <h4>⚠ Common Beginner Pitfall</h4>
+            <p>CRITICAL: Never put an LLM API key inside browser JavaScript (`index.html`) — anyone can press View Source and steal it. Use server routes or static grounded lookup for public zero-cost apps.</p>
+            <h4>🛡 Compliance &amp; Public Safety Note</h4>
+            <p>Set hard API usage quotas/caps before sharing any live endpoint publicly to protect against abuse or runaway loops.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- 10 CURATED MODULE YOUTUBE VIDEOS -->
+      <div class="sub-block">
+        <div class="sub-head">
+          <h3>📺 Curated YouTube Playlist <span class="count-pill">10 Verified Links</span></h3>
+          <span class="sub-hint">Pick 2–3 core clips in live session • assign the rest for flexible self-study</span>
+        </div>
+        <div class="vid-list">
+          
+        <div class="vid-row" data-search="what is rest api? examples and how to use it: crash course system design #3 bytebytego core bytebytego&#x27;s crystal-clear 5-minute rest api visual primer.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m5_v1" data-mod="m5" />
+            <span class="vid-num">01</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=-mN3VyJuCjM" target="_blank" rel="noopener noreferrer" class="vid-title">What Is REST API? Examples And How To Use It: Crash Course System Design #3 ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Core</span>
+              <span class="chan">ByteByteGo</span>
+              <span class="dur">⏱ 5:21</span>
+              <span class="why">— ByteByteGo&#x27;s crystal-clear 5-minute REST API visual primer.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="json api: explained in 4 minutes (+ examples) adrian wydmański core json apis explained in 4 minutes with concrete examples.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m5_v2" data-mod="m5" />
+            <span class="vid-num">02</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=N-4prIh7t38" target="_blank" rel="noopener noreferrer" class="vid-title">JSON API: Explained in 4 minutes (+ EXAMPLES) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Core</span>
+              <span class="chan">Adrian Wydmański</span>
+              <span class="dur">⏱ 4:11</span>
+              <span class="why">— JSON APIs explained in 4 minutes with concrete examples.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="what is retrieval-augmented generation (rag)? ibm technology core ibm&#x27;s clear 6-minute explanation of retrieval-augmented generation (rag).">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m5_v3" data-mod="m5" />
+            <span class="vid-num">03</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=T-D1OfcDW1M" target="_blank" rel="noopener noreferrer" class="vid-title">What is Retrieval-Augmented Generation (RAG)? ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Core</span>
+              <span class="chan">IBM Technology</span>
+              <span class="dur">⏱ 6:36</span>
+              <span class="why">— IBM&#x27;s clear 6-minute explanation of Retrieval-Augmented Generation (RAG).</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="is rag still needed? choosing the best approach for llms ibm technology strategy when you actually need rag vs. simple long context or search.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m5_v4" data-mod="m5" />
+            <span class="vid-num">04</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=UabBYexBD4k" target="_blank" rel="noopener noreferrer" class="vid-title">Is RAG Still Needed? Choosing the Best Approach for LLMs ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Strategy</span>
+              <span class="chan">IBM Technology</span>
+              <span class="dur">⏱ 11:10</span>
+              <span class="why">— When you actually need RAG vs. simple long context or search.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="what is a vector database? powering semantic search &amp; ai applications ibm technology data what vector databases are and how semantic search works.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m5_v5" data-mod="m5" />
+            <span class="vid-num">05</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=gl1r1XV0SLw" target="_blank" rel="noopener noreferrer" class="vid-title">What is a Vector Database? Powering Semantic Search &amp; AI Applications ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Data</span>
+              <span class="chan">IBM Technology</span>
+              <span class="dur">⏱ 9:49</span>
+              <span class="why">— What vector databases are and how semantic search works.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="how i reduced hallucinations in a rag system by 60% | fixing grounding stackops ai reliability practical tactics for reducing hallucinations via better grounding.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m5_v6" data-mod="m5" />
+            <span class="vid-num">06</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=4Oam0MB61iw" target="_blank" rel="noopener noreferrer" class="vid-title">How I Reduced Hallucinations in a RAG System by 60% | Fixing Grounding ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Reliability</span>
+              <span class="chan">StackOps AI</span>
+              <span class="dur">⏱ 6:15</span>
+              <span class="why">— Practical tactics for reducing hallucinations via better grounding.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="python tutorial: securely manage passwords and api keys with dotenv corey schafer security corey schafer&#x27;s definitive guide to `.env` files &amp; hiding secrets.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m5_v7" data-mod="m5" />
+            <span class="vid-num">07</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=PYuTzLswn_Y" target="_blank" rel="noopener noreferrer" class="vid-title">Python Tutorial: Securely Manage Passwords and API Keys with DotEnv ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Security</span>
+              <span class="chan">Corey Schafer</span>
+              <span class="dur">⏱ 16:58</span>
+              <span class="why">— Corey Schafer&#x27;s definitive guide to `.env` files &amp; hiding secrets.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="http status codes explained in 5 minutes bytebytego apis http status codes (200, 401, 404, 429, 500) in 5 minutes.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m5_v8" data-mod="m5" />
+            <span class="vid-num">08</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=qmpUfWN7hh4" target="_blank" rel="noopener noreferrer" class="vid-title">HTTP Status Codes Explained In 5 Minutes ↗</a>
+            <div class="vid-meta">
+              <span class="tag">APIs</span>
+              <span class="chan">ByteByteGo</span>
+              <span class="dur">⏱ 5:07</span>
+              <span class="why">— HTTP status codes (200, 401, 404, 429, 500) in 5 minutes.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="how to use the gemini api in python in 2026 pretty printed build calling the gemini api cleanly from python (2026 walkthrough).">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m5_v9" data-mod="m5" />
+            <span class="vid-num">09</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=3CW_mr00xYM" target="_blank" rel="noopener noreferrer" class="vid-title">How to Use the Gemini API in Python in 2026 ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Build</span>
+              <span class="chan">Pretty Printed</span>
+              <span class="dur">⏱ 12:55</span>
+              <span class="why">— Calling the Gemini API cleanly from Python (2026 walkthrough).</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="progressive web apps in 100 seconds // build a pwa from scratch fireship offline progressive web apps (pwas) — fast, installable, offline-capable web apps.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m5_v10" data-mod="m5" />
+            <span class="vid-num">10</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=sFsRylCQblw" target="_blank" rel="noopener noreferrer" class="vid-title">Progressive Web Apps in 100 Seconds // Build a PWA from Scratch ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Offline</span>
+              <span class="chan">Fireship</span>
+              <span class="dur">⏱ 8:10</span>
+              <span class="why">— Progressive Web Apps (PWAs) — fast, installable, offline-capable web apps.</span>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- ATTACHED TOOL TUTORIAL (+ 3 TOOL YOUTUBE LINKS) -->
+      <div class="tool-box">
+        <div class="tool-head">
+          <div>
+            <div class="tool-kicker">ATTACHED TOOL TUTORIAL</div>
+            <h3>🧰 `.env` Secrets &amp; Free Hosting (Vercel / GitHub Pages)</h3>
+            <p class="tool-why">Keep secrets off GitHub forever and turn your local project into a shareable HTTPS link in under 3 minutes.</p>
+          </div>
+          <span class="count-pill teal">3 Tool Videos</span>
+        </div>
+        <div class="tool-grid">
+          <div class="tool-steps">
+            <h4>Quick Setup &amp; Usage Steps</h4>
+            <ol><li>
+              <div class="tstep-title">Create a local `.env` + public template</div>
+              <div class="tstep-cmd"><code>printf &quot;GEMINI_API_KEY=your_key_here\n&quot; &gt; .env &amp;&amp; printf &quot;GEMINI_API_KEY=\n&quot; &gt; .env.example</code><button class="copy-btn" data-copy="printf &quot;GEMINI_API_KEY=your_key_here\n&quot; &gt; .env &amp;&amp; printf &quot;GEMINI_API_KEY=\n&quot; &gt; .env.example">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Confirm `.env` is ignored by Git</div>
+              <div class="tstep-cmd"><code>git check-ignore -v .env  (must print .gitignore!).</code><button class="copy-btn" data-copy="git check-ignore -v .env  (must print .gitignore!).">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Static app? Deploy on GitHub Pages</div>
+              <div class="tstep-cmd"><code>Repo Settings → Pages → Source: Deploy from branch (main / root) → Save.</code><button class="copy-btn" data-copy="Repo Settings → Pages → Source: Deploy from branch (main / root) → Save.">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Dynamic/serverless app? Deploy on Vercel</div>
+              <div class="tstep-cmd"><code>Sign in to vercel.com with GitHub → Import Repo → add env vars in Project Settings → Deploy.</code><button class="copy-btn" data-copy="Sign in to vercel.com with GitHub → Import Repo → add env vars in Project Settings → Deploy.">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Smoke-test on mobile data</div>
+              <div class="tstep-cmd"><code>Open the live HTTPS link on your phone with Wi-Fi off to check load speed &amp; error handling.</code><button class="copy-btn" data-copy="Open the live HTTPS link on your phone with Wi-Fi off to check load speed &amp; error handling.">Copy</button></div>
+            </li></ol>
+          </div>
+          <div class="tool-vids">
+            <h4>Watch to Master This Tool</h4>
+            <div class="vid-list compact">
+              
+        <div class="vid-row" data-search="3.4 hiding api keys with environment variables (dotenv) and pushing code to github the coding train secrets hiding api keys with dotenv before pushing to github.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m5_t1" data-mod="m5" />
+            <span class="vid-num">T1</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=17UVejOw3zA" target="_blank" rel="noopener noreferrer" class="vid-title">3.4 Hiding API Keys with Environment Variables (dotenv) and Pushing Code to GitHub ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Secrets</span>
+              <span class="chan">The Coding Train</span>
+              <span class="dur">⏱ 11:51</span>
+              <span class="why">— Hiding API keys with dotenv before pushing to GitHub.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="how to deploy github project on vercel (step by step) knowledgebase vercel step-by-step free github-to-vercel deployment (3 mins).">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m5_t2" data-mod="m5" />
+            <span class="vid-num">T2</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=E8xaV6fiTaA" target="_blank" rel="noopener noreferrer" class="vid-title">How To Deploy GitHub Project on Vercel (Step By Step) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Vercel</span>
+              <span class="chan">KnowledgeBase</span>
+              <span class="dur">⏱ 2:58</span>
+              <span class="why">— Step-by-step free GitHub-to-Vercel deployment (3 mins).</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="how to use github pages in 2026! (beginner&#x27;s guide) the common coder gh pages beginner guide to hosting static apps free on github pages (2026).">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m5_t3" data-mod="m5" />
+            <span class="vid-num">T3</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=5XhxR9Vs6zc" target="_blank" rel="noopener noreferrer" class="vid-title">How to Use GitHub Pages in 2026! (Beginner&#x27;s Guide) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">GH Pages</span>
+              <span class="chan">The Common Coder</span>
+              <span class="dur">⏱ 7:26</span>
+              <span class="why">— Beginner guide to hosting static apps free on GitHub Pages (2026).</span>
+            </div>
+          </div>
+        </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 DISCUSSION QUESTIONS -->
+      <div class="discuss-box">
+        <h3>💬 End-of-Module Discussion Questions (Pick 2–3 Live)</h3>
+        <ul class="q-list">
+          <li class="q-item"><span class="q-badge">Q1</span><span>Why does putting an API key directly in frontend HTML/JS immediately break security — even if the repo is &#x27;just a student demo&#x27;?</span></li><li class="q-item"><span class="q-badge">Q2</span><span>When is a grounded keyword/FAQ lookup actually smarter, cheaper, and safer for the general public than calling a cloud LLM?</span></li><li class="q-item"><span class="q-badge">Q3</span><span>If your app hits a 429 rate limit or the user loses mobile data mid-form, what should they see so they still trust your tool?</span></li>
+        </ul>
+      </div>
+    </section>
+    
+    <section class="mod-card" id="mod-6" data-mod="m6">
+      <div class="mod-head">
+        <div>
+          <div class="mod-kicker">Week 6 • MODULE 6 OF 8</div>
+          <h2>Compliance, Privacy, Security &amp; Public Safety</h2>
+          <p class="mod-tagline">Think like a responsible engineer: red-team your own app, protect user privacy, respect licenses, and add clear public disclaimers.</p>
+        </div>
+        <div class="mod-progress-box">
+          <div class="mp-label"><span>Module Progress</span><b id="pct-m6">0 / 13 watched</b></div>
+          <div class="bar"><div class="bar-fill" id="bar-m6" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="deliverable-strip">
+        <strong>🎯 Proof of Work (Deliverable):</strong> Completed Peer Red-Team &amp; 10-Point Compliance Audit + visible privacy/disclaimer notice &amp; MIT/Apache LICENSE added to repo.
+      </div>
+
+      <!-- ADMIN / FACILITATOR LEVEL PLAYBOOK -->
+      <details class="admin-panel" open>
+        <summary>🛠 Admin / Facilitator Level Playbook — Prep, Run-of-Show, Pass Gate &amp; Compliance</summary>
+        <div class="admin-grid">
+          <div class="admin-block">
+            <h4>Pre-Session Admin Checklist</h4>
+            <label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m6_1"/><span>Prepare the 10-point Compliance Gate checklist (PII minimized • consent • zero leaked keys • license file • citations • health/legal/finance disclaimer • prompt-injection sanity check • rate limit • attribution • contact/report link).</span></label><label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m6_2"/><span>Pair learners up for a friendly &#x27;Red-Team Swap&#x27; (try to break or trick each other&#x27;s Week 5 app).</span></label><label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m6_3"/><span>Collect 1 quick reference summary of applicable data protection laws (e.g., GDPR principles &amp; local Cyber/Data Protection Act rules).</span></label>
+          </div>
+          <div class="admin-block">
+            <h4>2-Hour Session Script</h4>
+            <p>15m Headline Clinic (recent breach or AI policy story) → 35m watch (OWASP LLM Top 10, prompt injection, GDPR, licenses, copyright) → 55m Peer Red-Team Swap &amp; fix top 2 issues → 15m sign-off.</p>
+            <h4>Pass / Acceptance Criteria</h4>
+            <p>Zero high-severity issues open (no leaked secrets, no unconsented PII collection), valid LICENSE file committed, and clear &#x27;Study Aid / Verify with a Professional&#x27; disclaimer where relevant.</p>
+          </div>
+          <div class="admin-block warn-soft">
+            <h4>⚠ Common Beginner Pitfall</h4>
+            <p>Students often assume &#x27;I didn&#x27;t ask for passwords so I&#x27;m compliant.&#x27; Remind them: names, phone numbers, IDs, GPS, photos, and chat logs are ALL personal data (PII).</p>
+            <h4>🛡 Compliance &amp; Public Safety Note</h4>
+            <p>If any team builds a dosage, tax, legal, or radiography helper, require authoritative source citations and explicit &#x27;Not professional advice&#x27; banners.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- 10 CURATED MODULE YOUTUBE VIDEOS -->
+      <div class="sub-block">
+        <div class="sub-head">
+          <h3>📺 Curated YouTube Playlist <span class="count-pill">10 Verified Links</span></h3>
+          <span class="sub-hint">Pick 2–3 core clips in live session • assign the rest for flexible self-study</span>
+        </div>
+        <div class="vid-list">
+          
+        <div class="vid-row" data-search="explained: the owasp top 10 for large language model applications ibm technology security ibm&#x27;s clear tour of the owasp top 10 risks for llm apps.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m6_v1" data-mod="m6" />
+            <span class="vid-num">01</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=cYuesqIKf9A" target="_blank" rel="noopener noreferrer" class="vid-title">Explained: The OWASP Top 10 for Large Language Model Applications ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Security</span>
+              <span class="chan">IBM Technology</span>
+              <span class="dur">⏱ 14:22</span>
+              <span class="why">— IBM&#x27;s clear tour of the OWASP Top 10 risks for LLM apps.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="generative ai&#x27;s greatest flaw - computerphile computerphile attack computerphile&#x27;s classic explanation of prompt injection flaws.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m6_v2" data-mod="m6" />
+            <span class="vid-num">02</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=rAEqP9VEhe8" target="_blank" rel="noopener noreferrer" class="vid-title">Generative AI&#x27;s Greatest Flaw - Computerphile ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Attack</span>
+              <span class="chan">Computerphile</span>
+              <span class="dur">⏱ 12:23</span>
+              <span class="why">— Computerphile&#x27;s classic explanation of prompt injection flaws.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="what is a prompt injection attack? ibm technology attack ibm breakdown of direct vs. indirect prompt injection.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m6_v3" data-mod="m6" />
+            <span class="vid-num">03</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=jrHRe9lSqqA" target="_blank" rel="noopener noreferrer" class="vid-title">What Is a Prompt Injection Attack? ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Attack</span>
+              <span class="chan">IBM Technology</span>
+              <span class="dur">⏱ 10:57</span>
+              <span class="why">— IBM breakdown of direct vs. indirect prompt injection.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="what is llm red teaming? how generative ai safety testing works ai lingua defense what llm red teaming is and how safety testing works.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m6_v4" data-mod="m6" />
+            <span class="vid-num">04</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=-OUmHDuaPPA" target="_blank" rel="noopener noreferrer" class="vid-title">What is LLM Red Teaming? How Generative AI Safety Testing Works ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Defense</span>
+              <span class="chan">AI Lingua</span>
+              <span class="dur">⏱ 13:01</span>
+              <span class="why">— What LLM red teaming is and how safety testing works.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="gdpr data privacy basics for it developers - part 1 mamczur law firm privacy gdpr data privacy basics explained specifically for developers.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m6_v5" data-mod="m6" />
+            <span class="vid-num">05</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=HLxerzwqd7w" target="_blank" rel="noopener noreferrer" class="vid-title">GDPR data privacy basics for IT developers - Part 1 ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Privacy</span>
+              <span class="chan">Mamczur Law Firm</span>
+              <span class="dur">⏱ 7:48</span>
+              <span class="why">— GDPR data privacy basics explained specifically for developers.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="what are the 7 principles of gdpr? privacy kitchen privacy the 7 core data protection principles you can apply anywhere.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m6_v6" data-mod="m6" />
+            <span class="vid-num">06</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=NcHSD3fWJiQ" target="_blank" rel="noopener noreferrer" class="vid-title">What are the 7 principles of GDPR? ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Privacy</span>
+              <span class="chan">Privacy Kitchen</span>
+              <span class="dur">⏱ 8:00</span>
+              <span class="why">— The 7 core data protection principles you can apply anywhere.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="ai bias &amp; fairness: understanding algorithmic bias in machine learning codelucky ethics understanding algorithmic bias and fairness in ai systems.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m6_v7" data-mod="m6" />
+            <span class="vid-num">07</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=Ezap2E2BHTs" target="_blank" rel="noopener noreferrer" class="vid-title">AI Bias &amp; Fairness: Understanding Algorithmic Bias in Machine Learning ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Ethics</span>
+              <span class="chan">CodeLucky</span>
+              <span class="dur">⏱ 6:40</span>
+              <span class="why">— Understanding algorithmic bias and fairness in AI systems.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="the eu&#x27;s ai act explained eu made simple policy quick 5-minute overview of the eu ai act risk tiers.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m6_v8" data-mod="m6" />
+            <span class="vid-num">08</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=s_rxOnCt3HQ" target="_blank" rel="noopener noreferrer" class="vid-title">The EU&#x27;s AI Act Explained ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Policy</span>
+              <span class="chan">EU Made Simple</span>
+              <span class="dur">⏱ 5:24</span>
+              <span class="why">— Quick 5-minute overview of the EU AI Act risk tiers.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="copyright lawyer explains drake ai song and more | wsj the wall street journal ip/law wsj breakdown of copyright issues around generative ai.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m6_v9" data-mod="m6" />
+            <span class="vid-num">09</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=Cds-p_QG1-g" target="_blank" rel="noopener noreferrer" class="vid-title">Copyright Lawyer Explains Drake AI Song and More | WSJ ↗</a>
+            <div class="vid-meta">
+              <span class="tag">IP/Law</span>
+              <span class="chan">The Wall Street Journal</span>
+              <span class="dur">⏱ 8:18</span>
+              <span class="why">— WSJ breakdown of copyright issues around generative AI.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="api key leaked on github? these 6 tools protect your ai code ,    english version ki brueg secrets preventing leaked api keys across ai-assisted github repos.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m6_v10" data-mod="m6" />
+            <span class="vid-num">10</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=OoWF7JVkPLY" target="_blank" rel="noopener noreferrer" class="vid-title">API Key Leaked on GitHub? These 6 Tools Protect Your AI Code ,    English version ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Secrets</span>
+              <span class="chan">Ki Brueg</span>
+              <span class="dur">⏱ 8:47</span>
+              <span class="why">— Preventing leaked API keys across AI-assisted GitHub repos.</span>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- ATTACHED TOOL TUTORIAL (+ 3 TOOL YOUTUBE LINKS) -->
+      <div class="tool-box">
+        <div class="tool-head">
+          <div>
+            <div class="tool-kicker">ATTACHED TOOL TUTORIAL</div>
+            <h3>🧰 Secret Scanning (`gitleaks`) &amp; Open-Source Licensing</h3>
+            <p class="tool-why">Automated checks catch leaked keys before hackers do, and a LICENSE file protects both you and anyone reusing your work.</p>
+          </div>
+          <span class="count-pill teal">3 Tool Videos</span>
+        </div>
+        <div class="tool-grid">
+          <div class="tool-steps">
+            <h4>Quick Setup &amp; Usage Steps</h4>
+            <ol><li>
+              <div class="tstep-title">Turn on GitHub Push Protection</div>
+              <div class="tstep-cmd"><code>Repo Settings → Security → Code security → Enable Secret scanning &amp; Push protection.</code><button class="copy-btn" data-copy="Repo Settings → Security → Code security → Enable Secret scanning &amp; Push protection.">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Run a quick local secret scan</div>
+              <div class="tstep-cmd"><code>gitleaks detect --source . --verbose  (install via binary/brew/apt; scans full Git history!).</code><button class="copy-btn" data-copy="gitleaks detect --source . --verbose  (install via binary/brew/apt; scans full Git history!).">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Check your commit diff for keys</div>
+              <div class="tstep-cmd"><code>git log -p -n 3 | grep -iE &quot;api_key|secret|token|password&quot; || echo &quot;Clean!&quot;</code><button class="copy-btn" data-copy="git log -p -n 3 | grep -iE &quot;api_key|secret|token|password&quot; || echo &quot;Clean!&quot;">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Add a clear LICENSE file</div>
+              <div class="tstep-cmd"><code>On GitHub: Add file → Create new file → name it LICENSE → click &#x27;Choose a license template&#x27; (e.g., MIT).</code><button class="copy-btn" data-copy="On GitHub: Add file → Create new file → name it LICENSE → click &#x27;Choose a license template&#x27; (e.g., MIT).">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Add a Privacy &amp; Disclaimer block</div>
+              <div class="tstep-cmd"><code>Place a 3-line Data &amp; Accuracy Notice in both README.md and your app footer.</code><button class="copy-btn" data-copy="Place a 3-line Data &amp; Accuracy Notice in both README.md and your app footer.">Copy</button></div>
+            </li></ol>
+          </div>
+          <div class="tool-vids">
+            <h4>Watch to Master This Tool</h4>
+            <div class="vid-list compact">
+              
+        <div class="vid-row" data-search="introduction to secret leaks and getting started with github secret protection github github official github intro to secret leaks &amp; push protection.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m6_t1" data-mod="m6" />
+            <span class="vid-num">T1</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=vMhDkt5JNN0" target="_blank" rel="noopener noreferrer" class="vid-title">Introduction to secret leaks and getting started with GitHub Secret Protection ↗</a>
+            <div class="vid-meta">
+              <span class="tag">GitHub</span>
+              <span class="chan">GitHub</span>
+              <span class="dur">⏱ 3:11</span>
+              <span class="why">— Official GitHub intro to secret leaks &amp; Push Protection.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="gitleaks github overview: detect, redact, and audit secrets in git history alex hitt scanner using gitleaks to audit and redact secrets in git history.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m6_t2" data-mod="m6" />
+            <span class="vid-num">T2</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=48W0zIUrS4k" target="_blank" rel="noopener noreferrer" class="vid-title">Gitleaks GitHub Overview: Detect, Redact, and Audit Secrets in Git History ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Scanner</span>
+              <span class="chan">Alex Hitt</span>
+              <span class="dur">⏱ 4:35</span>
+              <span class="why">— Using Gitleaks to audit and redact secrets in Git history.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="every open source license explained in 11 minutes (mit, gpl, apache, agpl) dots and arrows licenses every major open-source license explained in 11 minutes.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m6_t3" data-mod="m6" />
+            <span class="vid-num">T3</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=SX1VtT2rKs8" target="_blank" rel="noopener noreferrer" class="vid-title">Every Open Source License Explained in 11 Minutes (MIT, GPL, Apache, AGPL) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Licenses</span>
+              <span class="chan">Dots and Arrows</span>
+              <span class="dur">⏱ 11:06</span>
+              <span class="why">— Every major open-source license explained in 11 minutes.</span>
+            </div>
+          </div>
+        </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 DISCUSSION QUESTIONS -->
+      <div class="discuss-box">
+        <h3>💬 End-of-Module Discussion Questions (Pick 2–3 Live)</h3>
+        <ul class="q-list">
+          <li class="q-item"><span class="q-badge">Q1</span><span>Why is prompt injection still considered &#x27;unsolved&#x27; at the model level — and how does limiting what tools/data an AI can touch protect your users?</span></li><li class="q-item"><span class="q-badge">Q2</span><span>If you accidentally commit an API key to a public repo and delete it in the next commit, is it safe now? (Explain Git history &amp; rotation!)</span></li><li class="q-item"><span class="q-badge">Q3</span><span>What makes a disclaimer genuinely protective and helpful to the public versus lazy fine print hidden at the bottom?</span></li>
+        </ul>
+      </div>
+    </section>
+    
+    <section class="mod-card" id="mod-7" data-mod="m7">
+      <div class="mod-head">
+        <div>
+          <div class="mod-kicker">Week 7 • MODULE 7 OF 8</div>
+          <h2>Automation, Workflows &amp; Serving Real People</h2>
+          <p class="mod-tagline">Connect real tools with webhooks, design mobile-first for low bandwidth, and test your prototype with 3 real non-technical users.</p>
+        </div>
+        <div class="mod-progress-box">
+          <div class="mp-label"><span>Module Progress</span><b id="pct-m7">0 / 13 watched</b></div>
+          <div class="bar"><div class="bar-fill" id="bar-m7" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="deliverable-strip">
+        <strong>🎯 Proof of Work (Deliverable):</strong> 1 working automated workflow/integration + User Test Log (3 real users) + v1.1 improvements shipped from feedback.
+      </div>
+
+      <!-- ADMIN / FACILITATOR LEVEL PLAYBOOK -->
+      <details class="admin-panel" open>
+        <summary>🛠 Admin / Facilitator Level Playbook — Prep, Run-of-Show, Pass Gate &amp; Compliance</summary>
+        <div class="admin-grid">
+          <div class="admin-block">
+            <h4>Pre-Session Admin Checklist</h4>
+            <label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m7_1"/><span>Prepare a 1-page User Testing Script (3 realistic tasks, observe silently, note where users hesitate — no leading hints!).</span></label><label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m7_2"/><span>Optionally spin up a local or free-tier n8n/Make/Google Forms sandbox for webhook demos.</span></label><label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m7_3"/><span>Remind learners to test on a mid-range Android phone over throttled 3G/slow network in Chrome DevTools.</span></label>
+          </div>
+          <div class="admin-block">
+            <h4>2-Hour Session Script</h4>
+            <p>15m Headline Clinic → 30m watch (webhooks, n8n/Zapier, mobile-first, accessibility, UX testing) → 60m live lab (wire 1 form/webhook flow + run 10-min usability tests in pairs) → 15m prioritize top 3 UX fixes.</p>
+            <h4>Pass / Acceptance Criteria</h4>
+            <p>3 documented real-user tests (task completed? confusion points? quote?) and at least 2 real UI/flow fixes shipped and committed to Git.</p>
+          </div>
+          <div class="admin-block warn-soft">
+            <h4>⚠ Common Beginner Pitfall</h4>
+            <p>Builders love explaining *how* their app works during a user test — which ruins the test! Enforce the &#x27;Zip-Lips Rule&#x27;: watch silently and write notes.</p>
+            <h4>🛡 Compliance &amp; Public Safety Note</h4>
+            <p>If automating messages/forms (e.g., WhatsApp/email), require explicit opt-in consent and include an easy pause/stop switch to prevent spam.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- 10 CURATED MODULE YOUTUBE VIDEOS -->
+      <div class="sub-block">
+        <div class="sub-head">
+          <h3>📺 Curated YouTube Playlist <span class="count-pill">10 Verified Links</span></h3>
+          <span class="sub-hint">Pick 2–3 core clips in live session • assign the rest for flexible self-study</span>
+        </div>
+        <div class="vid-list">
+          
+        <div class="vid-row" data-search="webhooks for beginners – from polling to real‑time events ctrl alt explain core webhooks vs. polling — crisp 7-minute visual explanation.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m7_v1" data-mod="m7" />
+            <span class="vid-num">01</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=bXY7899m6M8" target="_blank" rel="noopener noreferrer" class="vid-title">Webhooks for Beginners – From Polling to Real‑Time Events ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Core</span>
+              <span class="chan">Ctrl Alt Explain</span>
+              <span class="dur">⏱ 7:33</span>
+              <span class="why">— Webhooks vs. polling — crisp 7-minute visual explanation.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="n8n tutorial for beginners: how to build ai automations for free (step-by-step) charlie chang automation step-by-step free ai workflow automation tutorial using n8n.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m7_v2" data-mod="m7" />
+            <span class="vid-num">02</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=Fy1UCBcgF2o" target="_blank" rel="noopener noreferrer" class="vid-title">n8n Tutorial for Beginners: How to Build AI Automations for FREE (Step-by-Step) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Automation</span>
+              <span class="chan">Charlie Chang</span>
+              <span class="dur">⏱ 19:15</span>
+              <span class="why">— Step-by-step free AI workflow automation tutorial using n8n.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="zapier ai tutorial for beginners: automation made simple 🟧 kevin stratvert no-code kevin stratvert&#x27;s beginner-friendly zapier ai tutorial.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m7_v3" data-mod="m7" />
+            <span class="vid-num">03</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=JtdUgJGI_Oo" target="_blank" rel="noopener noreferrer" class="vid-title">Zapier AI Tutorial for Beginners: Automation Made Simple 🟧 ↗</a>
+            <div class="vid-meta">
+              <span class="tag">No-Code</span>
+              <span class="chan">Kevin Stratvert</span>
+              <span class="dur">⏱ 19:43</span>
+              <span class="why">— Kevin Stratvert&#x27;s beginner-friendly Zapier AI tutorial.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="make.com automation tutorial for beginners kevin stratvert no-code make.com visual automation tutorial for beginners.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m7_v4" data-mod="m7" />
+            <span class="vid-num">04</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=JSA2oezQWOU" target="_blank" rel="noopener noreferrer" class="vid-title">Make.com Automation Tutorial for Beginners ↗</a>
+            <div class="vid-meta">
+              <span class="tag">No-Code</span>
+              <span class="chan">Kevin Stratvert</span>
+              <span class="dur">⏱ 24:46</span>
+              <span class="why">— Make.com visual automation tutorial for beginners.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="how to connect google forms to n8n using webhooks | step-by-step tutorial neuralvarsity lab connecting google forms directly to n8n via webhooks.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m7_v5" data-mod="m7" />
+            <span class="vid-num">05</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=EAbl9QFoLlA" target="_blank" rel="noopener noreferrer" class="vid-title">How to Connect Google Forms to n8n Using Webhooks | Step-by-Step Tutorial ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Lab</span>
+              <span class="chan">NeuralVarsity</span>
+              <span class="dur">⏱ 7:33</span>
+              <span class="why">— Connecting Google Forms directly to n8n via webhooks.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="how to build a whatsapp agent with n8n (credential tutorial) nate herk | ai automation messaging building a whatsapp automation workflow responsibly with n8n.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m7_v6" data-mod="m7" />
+            <span class="vid-num">06</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=A0OwvNOLNlw" target="_blank" rel="noopener noreferrer" class="vid-title">How to Build a WhatsApp Agent with n8n (credential tutorial) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Messaging</span>
+              <span class="chan">Nate Herk | AI Automation</span>
+              <span class="dur">⏱ 7:04</span>
+              <span class="why">— Building a WhatsApp automation workflow responsibly with n8n.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="build a responsive, mobile first website - html5 &amp; css3 traversy media ux traversy media&#x27;s mobile-first responsive design foundation.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m7_v7" data-mod="m7" />
+            <span class="vid-num">07</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=XsEnj-1hG2o" target="_blank" rel="noopener noreferrer" class="vid-title">Build a Responsive, Mobile First Website - HTML5 &amp; CSS3 ↗</a>
+            <div class="vid-meta">
+              <span class="tag">UX</span>
+              <span class="chan">Traversy Media</span>
+              <span class="dur">⏱ 48:23</span>
+              <span class="why">— Traversy Media&#x27;s mobile-first responsive design foundation.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="the ultimate guide to web performance beyond fireship speed practical web performance basics for low-data/slow devices.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m7_v8" data-mod="m7" />
+            <span class="vid-num">08</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=0fONene3OIA" target="_blank" rel="noopener noreferrer" class="vid-title">The ultimate guide to web performance ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Speed</span>
+              <span class="chan">Beyond Fireship</span>
+              <span class="dur">⏱ 6:43</span>
+              <span class="why">— Practical web performance basics for low-data/slow devices.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="accessible web design: what is it &amp; how to do it flux academy a11y accessible web design (contrast, labels, readable text).">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m7_v9" data-mod="m7" />
+            <span class="vid-num">09</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=-ao_Kc_8rpE" target="_blank" rel="noopener noreferrer" class="vid-title">Accessible Web Design: What Is It &amp; How To Do It ↗</a>
+            <div class="vid-meta">
+              <span class="tag">A11y</span>
+              <span class="chan">Flux Academy</span>
+              <span class="dur">⏱ 16:24</span>
+              <span class="why">— Accessible web design (contrast, labels, readable text).</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="what is usability testing? test types, examples &amp; tools | uxarmy uxarmy testing usability testing fundamentals — learn from real users fast.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m7_v10" data-mod="m7" />
+            <span class="vid-num">10</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=u261LfnxGF0" target="_blank" rel="noopener noreferrer" class="vid-title">What is Usability Testing? Test Types, Examples &amp; Tools | UXArmy ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Testing</span>
+              <span class="chan">UXArmy</span>
+              <span class="dur">⏱ 8:32</span>
+              <span class="why">— Usability testing fundamentals — learn from real users fast.</span>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- ATTACHED TOOL TUTORIAL (+ 3 TOOL YOUTUBE LINKS) -->
+      <div class="tool-box">
+        <div class="tool-head">
+          <div>
+            <div class="tool-kicker">ATTACHED TOOL TUTORIAL</div>
+            <h3>🧰 Workflow Automation &amp; Webhooks (n8n / Zapier)</h3>
+            <p class="tool-why">Let real events (a form submit, schedule, or button click) trigger useful notifications and summaries automatically — even while you sleep.</p>
+          </div>
+          <span class="count-pill teal">3 Tool Videos</span>
+        </div>
+        <div class="tool-grid">
+          <div class="tool-steps">
+            <h4>Quick Setup &amp; Usage Steps</h4>
+            <ol><li>
+              <div class="tstep-title">Pick a real trigger event</div>
+              <div class="tstep-cmd"><code>Example: Google Form submission → Webhook URL → clean summary → Telegram/Email alert.</code><button class="copy-btn" data-copy="Example: Google Form submission → Webhook URL → clean summary → Telegram/Email alert.">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Test with a sample JSON payload</div>
+              <div class="tstep-cmd"><code>Always verify the incoming fields first before connecting AI or sending real messages.</code><button class="copy-btn" data-copy="Always verify the incoming fields first before connecting AI or sending real messages.">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Add error handling &amp; rate guard</div>
+              <div class="tstep-cmd"><code>Stop duplicate fires or loops so a buggy webhook never spams 100 emails.</code><button class="copy-btn" data-copy="Stop duplicate fires or loops so a buggy webhook never spams 100 emails.">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Use placeholders during testing</div>
+              <div class="tstep-cmd"><code>Send test alerts ONLY to your own inbox/chat until verified end-to-end.</code><button class="copy-btn" data-copy="Send test alerts ONLY to your own inbox/chat until verified end-to-end.">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Document the flow diagram</div>
+              <div class="tstep-cmd"><code>Add a 4-line Input → Process → Output → Fallback summary in your README.</code><button class="copy-btn" data-copy="Add a 4-line Input → Process → Output → Fallback summary in your README.">Copy</button></div>
+            </li></ol>
+          </div>
+          <div class="tool-vids">
+            <h4>Watch to Master This Tool</h4>
+            <div class="vid-list compact">
+              
+        <div class="vid-row" data-search="n8n webhooks tutorial (2026): trigger workflows from any app plain workflows n8n n8n webhooks tutorial (2026) — trigger flows from any app.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m7_t1" data-mod="m7" />
+            <span class="vid-num">T1</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=Iua45TakApc" target="_blank" rel="noopener noreferrer" class="vid-title">n8n Webhooks Tutorial (2026): Trigger Workflows From Any App ↗</a>
+            <div class="vid-meta">
+              <span class="tag">n8n</span>
+              <span class="chan">Plain Workflows</span>
+              <span class="dur">⏱ 8:39</span>
+              <span class="why">— n8n Webhooks tutorial (2026) — trigger flows from any app.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="n8n tutorial for beginners - build your first free ai agent kevin stratvert n8n ai kevin stratvert&#x27;s beginner n8n ai agent step-by-step guide.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m7_t2" data-mod="m7" />
+            <span class="vid-num">T2</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=dpoMEcXjVH8" target="_blank" rel="noopener noreferrer" class="vid-title">n8n Tutorial for Beginners - Build Your First Free AI Agent ↗</a>
+            <div class="vid-meta">
+              <span class="tag">n8n AI</span>
+              <span class="chan">Kevin Stratvert</span>
+              <span class="dur">⏱ 23:10</span>
+              <span class="why">— Kevin Stratvert&#x27;s beginner n8n AI Agent step-by-step guide.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="how to create a webhook catch hook with zapier [full guide 2026] easy click fix zapier creating a webhook catch hook in zapier (fast 2.5 mins).">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m7_t3" data-mod="m7" />
+            <span class="vid-num">T3</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=uMS9kVykWS0" target="_blank" rel="noopener noreferrer" class="vid-title">How to Create a Webhook Catch Hook with Zapier [Full Guide 2026] ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Zapier</span>
+              <span class="chan">Easy Click Fix</span>
+              <span class="dur">⏱ 2:28</span>
+              <span class="why">— Creating a webhook catch hook in Zapier (fast 2.5 mins).</span>
+            </div>
+          </div>
+        </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 DISCUSSION QUESTIONS -->
+      <div class="discuss-box">
+        <h3>💬 End-of-Module Discussion Questions (Pick 2–3 Live)</h3>
+        <ul class="q-list">
+          <li class="q-item"><span class="q-badge">Q1</span><span>Why does watching 3 regular users quietly try your app beat 3 weeks of guessing features alone in your room?</span></li><li class="q-item"><span class="q-badge">Q2</span><span>What changes when you design strictly mobile-first for low bandwidth and expensive data instead of a fast office laptop?</span></li><li class="q-item"><span class="q-badge">Q3</span><span>Which parts of a public workflow should stay 100% deterministic code/rules — and which parts actually benefit from AI?</span></li>
+        </ul>
+      </div>
+    </section>
+    
+    <section class="mod-card" id="mod-8" data-mod="m8">
+      <div class="mod-head">
+        <div>
+          <div class="mod-kicker">Week 8 • MODULE 8 OF 8</div>
+          <h2>Capstone Launch, Demo Day &amp; Staying Current Forever</h2>
+          <p class="mod-tagline">Ship your public AI tool with clear docs, deliver a sharp 3-minute demo, publish your digital trail, and lock in your ongoing learning radar.</p>
+        </div>
+        <div class="mod-progress-box">
+          <div class="mp-label"><span>Module Progress</span><b id="pct-m8">0 / 13 watched</b></div>
+          <div class="bar"><div class="bar-fill" id="bar-m8" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="deliverable-strip">
+        <strong>🎯 Proof of Work (Deliverable):</strong> Capstone Public AI Tool (live URL + clean README + Compliance pass + 3-min demo video) + 90-day personal learning radar.
+      </div>
+
+      <!-- ADMIN / FACILITATOR LEVEL PLAYBOOK -->
+      <details class="admin-panel" open>
+        <summary>🛠 Admin / Facilitator Level Playbook — Prep, Run-of-Show, Pass Gate &amp; Compliance</summary>
+        <div class="admin-grid">
+          <div class="admin-block">
+            <h4>Pre-Session Admin Checklist</h4>
+            <label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m8_1"/><span>Lock Demo Day slots (3 min live demo + 2 min Q&amp;A per learner/team; keep a strict timer!).</span></label><label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m8_2"/><span>Require a backup recorded demo video (OBS) in case venue Wi-Fi drops during Demo Day.</span></label><label class="admin-item"><input type="checkbox" class="admin-cb" data-k="adm_m8_3"/><span>Publish a shared Intake 1 Showcase page/repo list and collect post-course feedback for Intake 2.</span></label>
+          </div>
+          <div class="admin-block">
+            <h4>2-Hour Session Script</h4>
+            <p>10m welcome &amp; rules → Demo Day rounds (3m pitch + 2m Q&amp;A per builder, graded with Rubric below) → 15m &#x27;Your Next 90 Days&#x27; radar workshop → 10m certificates, public links &amp; community handoff!</p>
+            <h4>Pass / Acceptance Criteria</h4>
+            <p>Capstone passes ALL 4 gates: (1) Live/working demo solving a real problem, (2) Clean GitHub README + screenshots, (3) Compliance &amp; zero-secret check, (4) Clear 3-minute problem → solution → risk → impact story.</p>
+          </div>
+          <div class="admin-block warn-soft">
+            <h4>⚠ Common Beginner Pitfall</h4>
+            <p>Teams waste 2.5 minutes on slides and rush the live product! Force: 30s problem → 90s live demo → 30s compliance/limits → 30s next steps.</p>
+            <h4>🛡 Compliance &amp; Public Safety Note</h4>
+            <p>Remind graduates: remove any temporary test user data and leave active contact/feedback channels if keeping the tool live for the public.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- 10 CURATED MODULE YOUTUBE VIDEOS -->
+      <div class="sub-block">
+        <div class="sub-head">
+          <h3>📺 Curated YouTube Playlist <span class="count-pill">10 Verified Links</span></h3>
+          <span class="sub-hint">Pick 2–3 core clips in live session • assign the rest for flexible self-study</span>
+        </div>
+        <div class="vid-list">
+          
+        <div class="vid-row" data-search="how to pitch your hackathon project &amp; win the judges 🔥 | 3-minute pitch formula techno pruthviraj pitch the 3-minute project pitch formula that actually lands.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m8_v1" data-mod="m8" />
+            <span class="vid-num">01</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=rpUbhWKUSU0" target="_blank" rel="noopener noreferrer" class="vid-title">How to Pitch Your Hackathon Project &amp; WIN the Judges 🔥 | 3-Minute Pitch Formula ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Pitch</span>
+              <span class="chan">Techno Pruthviraj</span>
+              <span class="dur">⏱ 4:56</span>
+              <span class="why">— The 3-minute project pitch formula that actually lands.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="demo day pitch: make your 5 minutes memorable google for developers demo day google for developers — making your demo day talk memorable.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m8_v2" data-mod="m8" />
+            <span class="vid-num">02</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=7u0cKqRPYhY" target="_blank" rel="noopener noreferrer" class="vid-title">Demo day pitch: make your 5 minutes memorable ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Demo Day</span>
+              <span class="chan">Google for Developers</span>
+              <span class="dur">⏱ 8:45</span>
+              <span class="why">— Google for Developers — making your demo day talk memorable.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="how to create beautiful and useful readme documents for github the git guild docs how to write a clean, useful github readme people actually read.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m8_v3" data-mod="m8" />
+            <span class="vid-num">03</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=a8CwpGARAsQ" target="_blank" rel="noopener noreferrer" class="vid-title">How To Create Beautiful and Useful ReadMe Documents For GitHub ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Docs</span>
+              <span class="chan">The Git Guild</span>
+              <span class="dur">⏱ 7:26</span>
+              <span class="why">— How to write a clean, useful GitHub README people actually read.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="simple guide, getting started with technical writing dillion megida writing simple beginner guide to clear technical writing.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m8_v4" data-mod="m8" />
+            <span class="vid-num">04</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=uHnIIeV8hZ0" target="_blank" rel="noopener noreferrer" class="vid-title">SIMPLE GUIDE, Getting Started with Technical Writing ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Writing</span>
+              <span class="chan">Dillion Megida</span>
+              <span class="dur">⏱ 10:56</span>
+              <span class="why">— Simple beginner guide to clear technical writing.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="grab opportunities by featuring your projects 💥😎 | feature your github projects on linkedin 🎓 kushal vijay portfolio showcasing your github projects cleanly on linkedin.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m8_v5" data-mod="m8" />
+            <span class="vid-num">05</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=xg3Na72y3FI" target="_blank" rel="noopener noreferrer" class="vid-title">Grab Opportunities by featuring your Projects 💥😎 | Feature your Github Projects on Linkedin 🎓 ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Portfolio</span>
+              <span class="chan">Kushal Vijay</span>
+              <span class="dur">⏱ 5:27</span>
+              <span class="why">— Showcasing your GitHub projects cleanly on LinkedIn.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="ai engineering: a realistic roadmap for beginners tech with lucy roadmap realistic ai engineering roadmap beyond intake 1.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m8_v6" data-mod="m8" />
+            <span class="vid-num">06</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=pAXbl1EBHJ8" target="_blank" rel="noopener noreferrer" class="vid-title">AI Engineering: A Realistic Roadmap for Beginners ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Roadmap</span>
+              <span class="chan">Tech With Lucy</span>
+              <span class="dur">⏱ 9:26</span>
+              <span class="why">— Realistic AI engineering roadmap beyond Intake 1.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="how to evaluate agents in practice google cloud tech ops google cloud tech — evaluating ai apps/agents in practice.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m8_v7" data-mod="m8" />
+            <span class="vid-num">07</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=vuBvf7ZRKTA" target="_blank" rel="noopener noreferrer" class="vid-title">How to evaluate agents in practice ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Ops</span>
+              <span class="chan">Google Cloud Tech</span>
+              <span class="dur">⏱ 10:54</span>
+              <span class="why">— Google Cloud Tech — evaluating AI apps/agents in practice.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="llm as a judge: scaling ai evaluation strategies ibm technology evals ibm overview of llm-as-a-judge evaluation concepts.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m8_v8" data-mod="m8" />
+            <span class="vid-num">08</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=trfUBIDeI1Y" target="_blank" rel="noopener noreferrer" class="vid-title">LLM as a Judge: Scaling AI Evaluation Strategies ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Evals</span>
+              <span class="chan">IBM Technology</span>
+              <span class="dur">⏱ 6:09</span>
+              <span class="why">— IBM overview of LLM-as-a-Judge evaluation concepts.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="things i always do before launching new apps (4 apps, 100% profitable) chris raroque launch practical pre-launch checklist before shipping apps to users.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m8_v9" data-mod="m8" />
+            <span class="vid-num">09</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=MnF-zJhyUtE" target="_blank" rel="noopener noreferrer" class="vid-title">Things I ALWAYS Do Before Launching New Apps (4 Apps, 100% Profitable) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Launch</span>
+              <span class="chan">Chris Raroque</span>
+              <span class="dur">⏱ 9:53</span>
+              <span class="why">— Practical pre-launch checklist before shipping apps to users.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="getting started with open source contributions for beginners github community official github guide to making your first open-source contribution.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m8_v10" data-mod="m8" />
+            <span class="vid-num">10</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=WldXhauP024" target="_blank" rel="noopener noreferrer" class="vid-title">Getting started with open source contributions for beginners ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Community</span>
+              <span class="chan">GitHub</span>
+              <span class="dur">⏱ 5:33</span>
+              <span class="why">— Official GitHub guide to making your first open-source contribution.</span>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <!-- ATTACHED TOOL TUTORIAL (+ 3 TOOL YOUTUBE LINKS) -->
+      <div class="tool-box">
+        <div class="tool-head">
+          <div>
+            <div class="tool-kicker">ATTACHED TOOL TUTORIAL</div>
+            <h3>🧰 OBS Studio Demo Recording &amp; GitHub Profile Portfolio</h3>
+            <p class="tool-why">A crisp 2-minute backup video protects Demo Day from Wi-Fi failures AND becomes permanent proof of your work online.</p>
+          </div>
+          <span class="count-pill teal">3 Tool Videos</span>
+        </div>
+        <div class="tool-grid">
+          <div class="tool-steps">
+            <h4>Quick Setup &amp; Usage Steps</h4>
+            <ol><li>
+              <div class="tstep-title">Install OBS Studio (free)</div>
+              <div class="tstep-cmd"><code>Linux: sudo apt install obs-studio  |  Windows/macOS: obsproject.com</code><button class="copy-btn" data-copy="Linux: sudo apt install obs-studio  |  Windows/macOS: obsproject.com">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Configure clean 1080p MP4 output</div>
+              <div class="tstep-cmd"><code>Tools → Auto-Configuration Wizard → Optimize for recording → Settings → Output: MKV or MP4, 30 fps.</code><button class="copy-btn" data-copy="Tools → Auto-Configuration Wizard → Optimize for recording → Settings → Output: MKV or MP4, 30 fps.">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Add Display + Mic sources</div>
+              <div class="tstep-cmd"><code>Sources (+) → Display Capture (or Window Capture) + Audio Input Capture; do a 10-second audio check!</code><button class="copy-btn" data-copy="Sources (+) → Display Capture (or Window Capture) + Audio Input Capture; do a 10-second audio check!">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Create your GitHub Profile README</div>
+              <div class="tstep-cmd"><code>Create a public repo named exactly &lt;your-username&gt;/&lt;your-username&gt; with a README.md listing your Intake 1 project + live link.</code><button class="copy-btn" data-copy="Create a public repo named exactly &lt;your-username&gt;/&lt;your-username&gt; with a README.md listing your Intake 1 project + live link.">Copy</button></div>
+            </li><li>
+              <div class="tstep-title">Keep demos under 3 minutes</div>
+              <div class="tstep-cmd"><code>Cut dead air: hook → live walkthrough → compliance check → GitHub/live URL.</code><button class="copy-btn" data-copy="Cut dead air: hook → live walkthrough → compliance check → GitHub/live URL.">Copy</button></div>
+            </li></ol>
+          </div>
+          <div class="tool-vids">
+            <h4>Watch to Master This Tool</h4>
+            <div class="vid-list compact">
+              
+        <div class="vid-row" data-search="how to use obs studio to record screen (beginner tutorial) kevin stratvert obs kevin stratvert&#x27;s clean obs studio screen recording tutorial.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m8_t1" data-mod="m8" />
+            <span class="vid-num">T1</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=xoe9ZOzlfnQ" target="_blank" rel="noopener noreferrer" class="vid-title">How to Use OBS Studio to Record Screen (Beginner Tutorial) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">OBS</span>
+              <span class="chan">Kevin Stratvert</span>
+              <span class="dur">⏱ 11:43</span>
+              <span class="why">— Kevin Stratvert&#x27;s clean OBS Studio screen recording tutorial.</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="how to use obs studio - complete obs tutorial for beginners (2026!) justin brown - primal video obs complete beginner obs setup guide (2026).">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m8_t2" data-mod="m8" />
+            <span class="vid-num">T2</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=B4vV28a8mPM" target="_blank" rel="noopener noreferrer" class="vid-title">How to Use OBS Studio - Complete OBS Tutorial for Beginners (2026!) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">OBS</span>
+              <span class="chan">Justin Brown - Primal Video</span>
+              <span class="dur">⏱ 20:38</span>
+              <span class="why">— Complete beginner OBS setup guide (2026).</span>
+            </div>
+          </div>
+        </div>
+        <div class="vid-row" data-search="i made a custom github profile readme portfolio (and you can, too) forrestknight portfolio building a standout github profile readme portfolio.">
+          <label class="vid-check">
+            <input type="checkbox" class="progress-cb" data-k="m8_t3" data-mod="m8" />
+            <span class="vid-num">T3</span>
+          </label>
+          <div class="vid-body">
+            <a href="https://www.youtube.com/watch?v=9A8sQZDRn5o" target="_blank" rel="noopener noreferrer" class="vid-title">I Made a Custom GitHub Profile README Portfolio (and you can, too) ↗</a>
+            <div class="vid-meta">
+              <span class="tag">Portfolio</span>
+              <span class="chan">ForrestKnight</span>
+              <span class="dur">⏱ 9:23</span>
+              <span class="why">— Building a standout GitHub Profile README portfolio.</span>
+            </div>
+          </div>
+        </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 DISCUSSION QUESTIONS -->
+      <div class="discuss-box">
+        <h3>💬 End-of-Module Discussion Questions (Pick 2–3 Live)</h3>
+        <ul class="q-list">
+          <li class="q-item"><span class="q-badge">Q1</span><span>Six months from now, when new models and tools replace half of today&#x27;s apps, which habits from Intake 1 will still make you valuable?</span></li><li class="q-item"><span class="q-badge">Q2</span><span>If you had to pitch your Capstone to a skeptical community leader in 60 seconds, what ONE real outcome and ONE safety safeguard would you lead with?</span></li><li class="q-item"><span class="q-badge">Q3</span><span>What small, real open-source or local community contribution will you ship in the next 30 days so your momentum doesn&#x27;t fade?</span></li>
+        </ul>
+      </div>
+    </section>
+    
+
+</main>
+
+<footer>
+  <div class="wrap">
+    AI Computer Engineers Skills Course — Intake 1 Roadmap • Built for beginners serving the general public with compliance &amp; productivity.<br/>
+    104 unique verified YouTube links (80 module + 24 tool tutorials) • 24 discussion questions • Zero filler.
+  </div>
+</footer>
+
+<script>
+  const TOTAL_VIDS = 104;
+  const MOD_COUNT = 8;
+
+  // Toggle Admin / Student View
+  const btnAdmin = document.getElementById('btnAdminMode');
+  let adminOn = localStorage.getItem('intake1_admin_mode') !== '0';
+  function applyAdminMode() {
+    document.body.classList.toggle('student-mode', !adminOn);
+    btnAdmin.classList.toggle('active-mode', adminOn);
+    btnAdmin.textContent = adminOn ? '🛠 Admin View: ON' : '🎓 Student View: ON';
+  }
+  btnAdmin.onclick = () => {
+    adminOn = !adminOn;
+    localStorage.setItem('intake1_admin_mode', adminOn ? '1' : '0');
+    applyAdminMode();
+  };
+  applyAdminMode();
+
+  // Persistent Progress Checkboxes (videos + admin tasks)
+  function updateProgressUI() {
+    let totalChecked = 0;
+    for (let m = 1; m <= MOD_COUNT; m++) {
+      const cbs = document.querySelectorAll(`.progress-cb[data-mod="m${m}"]`);
+      let done = 0;
+      cbs.forEach(cb => {
+        if (cb.checked) done++;
+        cb.closest('.vid-row').classList.toggle('watched', cb.checked);
+      });
+      totalChecked += done;
+      const pct = Math.round((done / cbs.length) * 100);
+      document.getElementById(`pct-m${m}`).textContent = `${done} / ${cbs.length} watched`;
+      document.getElementById(`bar-m${m}`).style.width = `${pct}%`;
+      document.getElementById(`nav-pct-m${m}`).textContent = `${pct}%`;
+      document.querySelector(`.step-pill[data-nav="m${m}"]`).classList.toggle('done', done === cbs.length);
+    }
+    const totalPct = Math.round((totalChecked / TOTAL_VIDS) * 100);
+    document.getElementById('overallCount').textContent = `${totalChecked} / ${TOTAL_VIDS} watched (${totalPct}%)`;
+    document.getElementById('overallBar').style.width = `${totalPct}%`;
+  }
+
+  document.querySelectorAll('.progress-cb, .admin-cb').forEach(cb => {
+    const k = 'intake1_cb_' + cb.dataset.k;
+    cb.checked = localStorage.getItem(k) === '1';
+    cb.addEventListener('change', () => {
+      localStorage.setItem(k, cb.checked ? '1' : '0');
+      updateProgressUI();
+    });
+  });
+  updateProgressUI();
+
+  // Copy command buttons
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.onclick = () => {
+      navigator.clipboard?.writeText(btn.dataset.copy).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = orig, 1200);
+      });
+    };
+  });
+
+  // Search filter across videos
+  document.getElementById('searchBox').addEventListener('input', e => {
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('.vid-row').forEach(row => {
+      const match = !q || row.dataset.search.includes(q);
+      row.classList.toggle('hidden-search', !match);
+    });
+  });
+
+  // Reset progress
+  document.getElementById('btnReset').onclick = () => {
+    if (!confirm('Reset all watched video checkmarks and admin checkboxes in this browser?')) return;
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith('intake1_cb_')) localStorage.removeItem(k);
+    });
+    document.querySelectorAll('.progress-cb, .admin-cb').forEach(cb => cb.checked = false);
+    updateProgressUI();
+  };
+</script>
+</body>
+</html>

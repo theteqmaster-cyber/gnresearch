@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Pi Library — Master Pi</title>
+  <title>Wakina Library — Wakina</title>
   <link rel="stylesheet" href="/assets/app.css" />
 </head>
 <body>
@@ -11,7 +11,7 @@
     <div class="vault-wrap">
       <div class="vault-head">
         <div>
-          <h1>🍓 Pi Library <span class="nav-pill emerald" id="vaultStats" style="vertical-align:middle;margin-left:8px">0 docs • 0 MB</span></h1>
+          <h1>🍓 Wakina Library <span class="nav-pill emerald" id="vaultStats" style="vertical-align:middle;margin-left:8px">0 docs • 0 MB</span></h1>
           <p>Offline files saved directly to your Pi 4 SD card — always accessible even when Gateway is off.</p>
         </div>
         <div class="vault-toolbar">
@@ -29,7 +29,7 @@
 
   <script src="/assets/shell.js"></script>
   <script>
-    MasterPi.init('pi-library', 'Pi Library (Offline Vault)');
+    MasterPi.init('pi-library', 'Wakina Library (Offline Vault)');
 
     function cardIcon(it) {
       const k = it.viewable_kind || '';
@@ -51,8 +51,8 @@
           grid.innerHTML = `
             <div style="grid-column:1/-1;text-align:center;padding:56px 24px;color:var(--text-secondary);line-height:1.7">
               <div style="font-size:2.6rem;margin-bottom:10px">🍓</div>
-              <div style="font-size:1.05rem;font-weight:700;color:#fff;margin-bottom:6px">${q ? 'No matching offline files' : 'Your Pi Library is empty'}</div>
-              <div>Search any note or PDF in <a href="/qlinker" style="color:var(--sky);text-decoration:underline">iLearn QLinker</a> and tap <b>🍓 Add to Pi Library</b> to pin it here for 100% offline reading.</div>
+              <div style="font-size:1.05rem;font-weight:700;color:#fff;margin-bottom:6px">${q ? 'No matching offline files' : 'Your Wakina Library is empty'}</div>
+              <div>Search any note or PDF in <a href="/qlinker" style="color:var(--sky);text-decoration:underline">iLearn QLinker</a> and tap <b>🍓 Add to Wakina Library</b> to pin it here for 100% offline reading.</div>
             </div>
           `;
           return;
@@ -89,7 +89,7 @@
 
         grid.querySelectorAll('[data-del]').forEach(btn => {
           btn.onclick = async () => {
-            if (!confirm('Remove this offline copy from Pi Library? (Original in iLearn is untouched.)')) return;
+            if (!confirm('Remove this offline copy from Wakina Library? (Original in iLearn is untouched.)')) return;
             const res = await MasterPi.postJson('/api/pi_library/delete', { id: btn.dataset.del });
             if (res.ok) {
               MasterPi.toast('Removed local copy');
@@ -99,7 +99,7 @@
           };
         });
       } catch {
-        grid.innerHTML = '<div style="color:var(--rose);padding:24px">Error loading Pi Library.</div>';
+        grid.innerHTML = '<div style="color:var(--rose);padding:24px">Error loading Wakina Library.</div>';
       }
     }
 

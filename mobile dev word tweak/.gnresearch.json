@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "name": "Mobile Dev Word Tweak",
+  "category": "Academic & Research",
+  "subcategory": "Mobile Development & Documentation",
+  "status": "completed",
+  "completion_pct": 100,
+  "summary": "Academic Word (.docx) documents for mobile development coursework: Comparative Evaluation of Candidate Frameworks table and sanitized Harvard-style References list.",
+  "problem": "Needed clean, print- and submission-ready Word documents for a candidate mobile frameworks comparison table and properly formatted Harvard references.",
+  "solution": "Generated a fixed-width A4 comparative table docx and a separate Harvard-style References docx with 0.5-inch hanging indents, italicized sentence-case titles, alphabetical ordering, and zero bullet artifacts using python-docx.",
+  "stack": ["Python", "python-docx", "LibreOffice"],
+  "impact": "Produced two clean, editable Word documents ready for direct submission or copy-pasting into the main report.",
+  "key_files": [
+    "Comparative_Evaluation_of_Candidate_Frameworks.docx",
+    "References_Harvard_Style.docx"
+  ],
+  "launch_cmd": "onlyoffice-desktopeditors \"References_Harvard_Style.docx\"",
+  "next_steps": [
+    "Paste the table and Harvard reference list into the final mobile development assignment"
+  ],
+  "tags": ["mobile", "dev", "word", "docx", "table", "harvard", "references", "frameworks"],
+  "updated_at": "2026-12-19T06:28:00+02:00"
+}

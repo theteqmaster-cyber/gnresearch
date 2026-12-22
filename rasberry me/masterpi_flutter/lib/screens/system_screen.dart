@@ -14,7 +14,9 @@ class _SystemScreenState extends State<SystemScreen> {
   final _gwIpCtrl = TextEditingController();
   final _gwPassCtrl = TextEditingController();
   final _piIpCtrl = TextEditingController();
+  final _groqKeyCtrl = TextEditingController();
   bool _pairing = false;
+  bool _savingVoice = false;
 
   @override
   void initState() {
@@ -28,6 +30,7 @@ class _SystemScreenState extends State<SystemScreen> {
     _gwIpCtrl.dispose();
     _gwPassCtrl.dispose();
     _piIpCtrl.dispose();
+    _groqKeyCtrl.dispose();
     super.dispose();
   }
 
@@ -44,7 +47,7 @@ class _SystemScreenState extends State<SystemScreen> {
         title: Text(action == 'reboot' ? 'Safe Reboot Pi 4?' : 'Safe Shutdown Pi 4?'),
         content: Text(
           action == 'reboot'
-              ? 'Master Pi will reboot cleanly and rejoin Wi-Fi automatically.'
+              ? 'Wakina will reboot cleanly and rejoin Wi-Fi automatically.'
               : 'Wait 10 seconds after shutdown before unplugging USB-C power.',
         ),
         actions: [
@@ -96,7 +99,7 @@ class _SystemScreenState extends State<SystemScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              pi.connected ? 'Master Pi Connected (${sys['lan_ip'] ?? pi.host})' : 'Master Pi Discovery',
+                              pi.connected ? 'Wakina Connected (${sys['lan_ip'] ?? pi.host})' : 'Wakina Discovery',
                               style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800),
                             ),
                           ),
@@ -204,6 +207,7 @@ class _SystemScreenState extends State<SystemScreen> {
                                         'password': _gwPassCtrl.text.trim(),
                                         'gateway_ip': _gwIpCtrl.text.trim(),
                                       });
+                                      if (!mounted) return;
                                       setState(() => _pairing = false);
                                       if (res['ok'] == true) {
                                         _gwPassCtrl.clear();
@@ -224,6 +228,67 @@ class _SystemScreenState extends State<SystemScreen> {
                               await pi.refreshStatus();
                             },
                             child: const Text('Ping'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+
+              // Groq Voice Assistant Setup Card
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Text('🎙 Groq Voice Assistant', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
+                          ),
+                          _bridgePill(
+                            pi.voice['configured'] == true ? 'Active (${pi.voice['voice'] ?? 'troy'})' : 'Needs Key',
+                            pi.voice['configured'] == true,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Stored on Pi (0600) so Voice AI works online even when PC is powered off.',
+                        style: TextStyle(fontSize: 12, color: MpColors.muted),
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _groqKeyCtrl,
+                              obscureText: true,
+                              decoration: const InputDecoration(hintText: 'Update Groq API key (gsk_...)'),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          FilledButton(
+                            onPressed: _savingVoice
+                                ? null
+                                : () async {
+                                    final k = _groqKeyCtrl.text.trim();
+                                    if (k.isEmpty) return _snack('Enter a Groq API key');
+                                    setState(() => _savingVoice = true);
+                                    final r = await pi.voiceConfig(groqApiKey: k);
+                                    if (!mounted) return;
+                                    setState(() => _savingVoice = false);
+                                    if (r['ok'] == true) {
+                                      _groqKeyCtrl.clear();
+                                      _snack('Groq Voice key saved on Pi!');
+                                    } else {
+                                      _snack((r['error'] ?? 'Save failed').toString());
+                                    }
+                                  },
+                            child: Text(_savingVoice ? '...' : 'Save'),
                           ),
                         ],
                       ),

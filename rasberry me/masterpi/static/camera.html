@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sony IMX500 Camera — Master Pi</title>
+  <title>Sony IMX500 Camera — Wakina</title>
   <link rel="stylesheet" href="/assets/app.css" />
 </head>
 <body>
@@ -12,13 +12,13 @@
       <div class="open-subbar">
         <div>
           <h1>Sony IMX500 Live Camera</h1>
-          <small>On-demand 1024×768 feed with resilient frame engine — auto-sleeps when stopped to keep Pi cool</small>
+          <small>On-demand 1024×768 feed + Wakina Pi snapshot gallery — auto-sleeps when stopped to keep Pi cool</small>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <span class="nav-pill" id="camPill">IDLE (COOL)</span>
           <button type="button" class="btn sm primary" id="btnToggle">▶ Start Live View</button>
           <button type="button" class="btn sm" id="btnMode" title="Switch between MJPEG stream and Frame-Sync live mode">Mode: Auto</button>
-          <a class="btn sm emerald" href="/api/camera/snapshot" target="_blank" download="masterpi_snapshot.jpg">📷 Snap Photo</a>
+          <button type="button" class="btn sm emerald" id="btnSnapSave">📷 Snap &amp; Save</button>
           <button type="button" class="btn sm" id="btnFull" title="Fullscreen">⛶</button>
         </div>
       </div>
@@ -29,10 +29,12 @@
           <div style="font-size:3rem;margin-bottom:12px">📷</div>
           <div style="font-size:1.1rem;font-weight:700;color:#fff">Sony IMX500 Standing By</div>
           <p style="font-size:0.86rem;margin-top:8px;line-height:1.6">
-            Tap <b>▶ Start Live View</b> for smooth live preview, or <b>📷 Snap Photo</b> for an instant full 1024×768 JPEG.
+            Tap <b>▶ Start Live View</b> for smooth live preview, or <b>📷 Snap &amp; Save</b> to archive a full 1024×768 JPEG directly into Wakina's snapshot gallery.
           </p>
         </div>
       </div>
+
+      <div class="cam-gallery-bar" id="camGallery" style="display:none"></div>
     </div>
   </div>
 
@@ -131,6 +133,7 @@
         if (streaming && activeEngine === 'mjpeg' && !gotFirstFrame && streamMode === 'auto') {
           camImg.onload = null;
           camImg.onerror = null;
+          camImg.src = '';
           camImg.removeAttribute('src');
           startFrameLoop();
         }
@@ -145,7 +148,7 @@
       else startMjpeg();
     }
 
-    function stopStream() {
+    async function stopStream(notifyServer = true) {
       streaming = false;
       activeEngine = 'none';
       clearTimeout(frameTimer);
@@ -153,6 +156,7 @@
       camImg.onload = null;
       camImg.onerror = null;
       if (preloader) { preloader.onload = null; preloader.onerror = null; preloader = null; }
+      camImg.src = '';
       camImg.removeAttribute('src');
       camImg.style.display = 'none';
       camIdle.style.display = 'block';
@@ -160,25 +164,67 @@
       btnToggle.className = 'btn sm primary';
       camPill.textContent = 'IDLE (COOL)';
       camPill.className = 'nav-pill';
-      fetch('/api/camera/stop', { method: 'POST' }).catch(() => {});
+      if (notifyServer) {
+        try {
+          await fetch('/api/camera/stop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        } catch {}
+      }
     }
 
-    btnToggle.onclick = () => streaming ? stopStream() : startStream();
-    btnMode.onclick = () => {
+    btnToggle.onclick = () => streaming ? stopStream(true) : startStream();
+    btnMode.onclick = async () => {
       const order = ['auto', 'frames', 'mjpeg'];
       streamMode = order[(order.indexOf(streamMode) + 1) % order.length];
       btnMode.textContent = streamMode === 'auto' ? 'Mode: Auto' : (streamMode === 'frames' ? 'Mode: Frame-Sync' : 'Mode: MJPEG');
       if (streaming) {
-        stopStream();
-        setTimeout(startStream, 250);
+        await stopStream(false);
+        setTimeout(startStream, 120);
       }
     };
     document.getElementById('btnFull').onclick = () => {
       if (!document.fullscreenElement) camStage.requestFullscreen?.();
       else document.exitFullscreen?.();
     };
+
+    async function loadGallery() {
+      try {
+        const r = await fetch('/api/camera/snapshots', { cache: 'no-store' });
+        const d = await r.json();
+        const bar = document.getElementById('camGallery');
+        const snaps = (d && d.snapshots) || [];
+        if (!snaps.length) { bar.style.display = 'none'; return; }
+        bar.style.display = 'flex';
+        bar.innerHTML = `<span style="font-size:0.72rem;font-weight:700;color:var(--text-muted);flex-shrink:0">SAVED (${snaps.length})</span>` +
+          snaps.map(s => `
+            <div class="cam-snap-thumb">
+              <a href="${s.url}" target="_blank" title="${MasterPi.esc(s.name)}"><img loading="lazy" src="${s.url}" alt="" /></a>
+              <button type="button" class="cam-snap-del" data-del="${MasterPi.esc(s.name)}" title="Delete snapshot">✕</button>
+            </div>
+          `).join('');
+        bar.querySelectorAll('[data-del]').forEach(btn => {
+          btn.onclick = async e => {
+            e.preventDefault();
+            e.stopPropagation();
+            await MasterPi.postJson('/api/camera/snapshot_delete', { name: btn.dataset.del });
+            loadGallery();
+          };
+        });
+      } catch {}
+    }
+
+    document.getElementById('btnSnapSave').onclick = async () => {
+      MasterPi.toast('Capturing IMX500 snapshot...');
+      const d = await MasterPi.postJson('/api/camera/snapshot_save');
+      if (d.ok) {
+        MasterPi.toast(`📷 Saved ${d.name}`);
+        loadGallery();
+      } else {
+        MasterPi.toast(d.error || 'Snapshot failed');
+      }
+    };
+    loadGallery();
     window.addEventListener('beforeunload', () => {
-      if (streaming) navigator.sendBeacon('/api/camera/stop');
+      if (streaming) navigator.sendBeacon('/api/camera/stop', new Blob(['{}'], { type: 'application/json' }));
     });
   </script>
 </body>

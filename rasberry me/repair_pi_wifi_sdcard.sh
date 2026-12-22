@@ -109,16 +109,17 @@ EOF
 chmod 0644 "${NM_CONF_DIR}/99-wifi-powersave-off.conf"
 echo "  -> Disabled Wi-Fi power-save (wifi.powersave = 2)"
 
-# 3. Enable lightweight persistent journald (max 64M) so boot/Wi-Fi logs survive reboots
+# 3. Enable lightweight persistent journald (max 64M) — remove conflicting volatile drop-in if present
 J_DIR="${ROOTFS}/etc/systemd/journald.conf.d"
 mkdir -p "${J_DIR}"
+rm -f "${J_DIR}/50-masterpi-volatile.conf"
 cat > "${J_DIR}/50-masterpi-persist.conf" <<'EOF'
 [Journal]
 Storage=persistent
 SystemMaxUse=64M
 EOF
 chmod 0644 "${J_DIR}/50-masterpi-persist.conf"
-echo "  -> Enabled 64M capped persistent journald logs"
+echo "  -> Enabled 64M capped persistent journald logs (removed any conflicting volatile override)"
 
 # 4. Flush buffers & safely unmount both partitions
 echo ""

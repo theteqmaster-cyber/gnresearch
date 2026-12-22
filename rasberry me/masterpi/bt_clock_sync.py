@@ -59,9 +59,13 @@ def save_sync_state(device_path: str, mse_time: str):
             "local_time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "timestamp": int(time.time()),
         }
-        with open(STATE_FILE, "w", encoding="utf-8") as f:
+        tmp = f"{STATE_FILE}.{os.getpid()}.tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump(payload, f)
-        os.chmod(STATE_FILE, 0o644)
+            f.flush()
+            os.fsync(f.fileno())
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, STATE_FILE)
     except Exception:
         pass
 

@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wakina Voice — Live Web + Speaker AI</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body>
+  <div id="appRoot" data-bleed="1">
+    <div class="open-workspace">
+      <div class="open-subbar">
+        <div>
+          <h1>🎙 Wakina Voice</h1>
+          <small>Powered by Groq + live web search — responds aloud through your active Pi speaker (BT3401 or 3.5mm jack)</small>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="nav-pill emerald" id="voiceSinkPill">Output: BT3401</span>
+          <select id="voiceSelect" class="select" style="padding:5px 10px;font-size:0.78rem" title="Voice Tone">
+            <option value="troy">Voice: Troy</option>
+            <option value="diana">Voice: Diana</option>
+            <option value="hannah">Voice: Hannah</option>
+            <option value="autumn">Voice: Autumn</option>
+            <option value="austin">Voice: Austin</option>
+            <option value="daniel">Voice: Daniel</option>
+          </select>
+          <button type="button" class="btn sm danger" id="btnStopSpeak" style="display:none">⏹ Stop Speaking</button>
+          <button type="button" class="btn sm" id="btnClearVoice">🗑 Clear</button>
+        </div>
+      </div>
+
+      <!-- Optional HTTPS Mic Notice when opened on plain HTTP LAN IP -->
+      <div id="httpsNotice" style="display:none;padding:9px 24px;background:rgba(56,189,248,0.1);border-bottom:1px solid rgba(56,189,248,0.28);font-size:0.8rem;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <span>🔒 Browsers require HTTPS for LAN microphone access. Open the local HTTPS mic bridge (accept self-signed cert once) or use the Master Pi Android APK — typing below works on plain HTTP right now!</span>
+        <a id="btnHttpsLink" href="#" class="btn sm primary">Open HTTPS Mic (:8443) →</a>
+      </div>
+
+      <div class="open-stream" id="voiceScroll">
+        <div class="open-stream-inner" id="voiceChat"></div>
+      </div>
+
+      <div class="voice-stage">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center">
+          <button type="button" class="voice-orb-btn" id="micBtn" title="Tap to record, tap again to send">🎙</button>
+          <div style="text-align:left;min-width:190px">
+            <div id="micStatus" style="font-size:0.9rem;font-weight:700;color:#fff">Tap microphone to talk</div>
+            <div id="micSub" style="font-size:0.75rem;color:var(--text-secondary);margin-top:2px">Searches live web automatically • Speaks on Pi speaker</div>
+          </div>
+          <div id="voiceSinks" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        </div>
+
+        <form class="open-composer" id="voiceForm" style="margin-top:4px">
+          <input id="voiceInput" autocomplete="off" placeholder="Or type anything — Master Pi will search if needed and reply out loud..." />
+          <label style="display:flex;align-items:center;gap:5px;font-size:0.75rem;color:var(--text-secondary);padding:0 6px;cursor:pointer">
+            <input type="checkbox" id="chkSpeak" checked /> Speak
+          </label>
+          <button type="submit" class="btn indigo" id="btnSendText">Ask</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/shell.js"></script>
+  <script>
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let isBusy = false;
+    let lastSinksKey = '';
+    let voiceSynced = false;
+
+    MasterPi.init('voice', 'Wakina Voice', d => {
+      const aud = d.audio || {};
+      const vo = d.voice || {};
+      const sys = d.system || {};
+
+      document.getElementById('voiceSinkPill').textContent = `Output: ${aud.active_label || 'BT3401'}`;
+      document.getElementById('btnStopSpeak').style.display = vo.speaking ? 'inline-flex' : 'none';
+
+      if (vo.voice && !voiceSynced) {
+        voiceSynced = true;
+        document.getElementById('voiceSelect').value = vo.voice;
+      }
+
+      // Show HTTPS Mic Bridge banner if browser is on non-secure HTTP LAN IP and HTTPS :8443 is live
+      const secureOk = window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+      const notice = document.getElementById('httpsNotice');
+      if (!secureOk && sys.https_url) {
+        notice.style.display = 'flex';
+        document.getElementById('btnHttpsLink').href = `${sys.https_url}/voice`;
+      } else {
+        notice.style.display = 'none';
+      }
+
+      // Render sink switcher only when changed
+      const sinks = aud.sinks || [];
+      const skey = JSON.stringify(sinks.map(s => [s.id, s.default, s.label]));
+      if (skey !== lastSinksKey) {
+        lastSinksKey = skey;
+        const box = document.getElementById('voiceSinks');
+        box.innerHTML = sinks.map(s =>
+          `<button type="button" class="btn xs ${s.default ? 'chip-on' : ''}" data-vsink="${s.id}">${s.default ? '🔊 ' : ''}${MasterPi.esc(s.label)}</button>`
+        ).join('');
+        box.querySelectorAll('[data-vsink]').forEach(b => {
+          b.onclick = async () => {
+            await MasterPi.postJson('/api/audio/sink', { sink_id: Number(b.dataset.vsink) });
+            MasterPi.toast('Switched Pi audio output');
+            MasterPi.pollStatus();
+          };
+        });
+      }
+    });
+
+    const chatEl = document.getElementById('voiceChat');
+    const scrollEl = document.getElementById('voiceScroll');
+    const micBtn = document.getElementById('micBtn');
+    const micStatus = document.getElementById('micStatus');
+    const micSub = document.getElementById('micSub');
+    const voiceInput = document.getElementById('voiceInput');
+    const voiceSelect = document.getElementById('voiceSelect');
+
+    function renderWelcome() {
+      chatEl.innerHTML = `
+        <div class="chat-msg bot">
+          <div class="chat-role-lbl"><span>🎙 Wakina Voice</span><span style="color:var(--text-muted);font-weight:500">• Groq + Live Web Search</span></div>
+          <div class="chat-bubble">
+            Say hello or ask anything — news, weather, quick facts, or casual chat. Your voice goes through Groq Whisper, pulls live web results whenever needed, and speaks right out of your BT3401 speaker or wired jack! You can also save any answer straight into <b>Wakina Write</b>.
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHistory(items) {
+      if (!Array.isArray(items) || !items.length) {
+        renderWelcome();
+        return;
+      }
+      chatEl.innerHTML = '';
+      items.forEach((m, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'chat-msg ' + (m.role === 'user' ? 'user' : 'bot');
+        if (m.role === 'user') {
+          wrap.innerHTML = `<div class="chat-bubble">${MasterPi.esc(m.content)}</div>`;
+        } else {
+          const srcs = (m.sources || []).slice(0, 4).map(s =>
+            `<a class="cite-pill" href="${MasterPi.esc(s.url || '#')}" target="_blank" rel="noopener noreferrer">🌐 ${MasterPi.esc(s.source || s.title || 'Web')}</a>`
+          ).join('');
+          const prevUser = idx > 0 && items[idx - 1].role === 'user' ? items[idx - 1].content : 'Voice Note';
+          wrap.innerHTML = `
+            <div class="chat-role-lbl">
+              <span>🎙 Wakina Voice</span>
+              ${m.searched ? '<span class="nav-pill cyan">🌐 Live Web</span>' : ''}
+              ${m.model ? `<span style="color:var(--text-muted);font-weight:500">• ${MasterPi.esc(m.model)}</span>` : ''}
+            </div>
+            <div class="chat-bubble">
+              <div class="md-body">${MasterPi.renderMd(m.content)}</div>
+              ${srcs ? `<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px">${srcs}</div>` : ''}
+              <div style="margin-top:9px;display:flex;gap:6px">
+                <button type="button" class="btn xs" data-towrite="${idx}">✍ Save to Wakina Write</button>
+              </div>
+            </div>
+          `;
+          wrap.querySelector('[data-towrite]').onclick = async () => {
+            const title = String(prevUser || 'Voice Note').trim().slice(0, 72);
+            const body = `> **Prompt:** ${prevUser}\n\n${m.content || ''}`;
+            const r = await MasterPi.postJson('/api/write/save', {
+              title,
+              content: body,
+              folder: 'Inbox',
+              tags: ['voice'],
+              color: 'rose',
+              source_device: 'Wakina Voice Web',
+            });
+            MasterPi.toast(r.ok ? '✍ Saved to Wakina Write (syncing to iLearn)' : (r.error || 'Could not save'));
+          };
+        }
+        chatEl.appendChild(wrap);
+      });
+      scrollEl.scrollTop = scrollEl.scrollHeight;
+    }
+
+    async function loadHistory() {
+      try {
+        const r = await fetch('/api/voice/history', { cache: 'no-store' });
+        const d = await r.json();
+        if (d.ok) renderHistory(d.history || []);
+        else renderWelcome();
+      } catch {
+        renderWelcome();
+      }
+    }
+
+    function setBusyState(busy, label = '') {
+      isBusy = busy;
+      micBtn.classList.toggle('thinking', busy);
+      document.getElementById('btnSendText').disabled = busy;
+      if (busy) {
+        micStatus.textContent = label || 'Thinking & searching web...';
+        micSub.textContent = 'Preparing spoken reply for Pi speaker';
+      } else if (!isRecording) {
+        micStatus.textContent = 'Tap microphone to talk';
+        micSub.textContent = 'Searches live web automatically • Speaks on Pi speaker';
+      }
+    }
+
+    async function askText(text) {
+      const prompt = text.trim();
+      if (!prompt || isBusy) return;
+      setBusyState(true, 'Thinking...');
+      try {
+        const d = await MasterPi.postJson('/api/voice/ask', {
+          text: prompt,
+          speak: document.getElementById('chkSpeak').checked,
+          voice: voiceSelect.value,
+        });
+        if (d.ok) {
+          renderHistory(d.history || []);
+          MasterPi.toast(d.speaking ? `🔊 Speaking (${d.latency_ms}ms)` : `Replied (${d.latency_ms}ms)`);
+          MasterPi.pollStatus();
+        } else {
+          MasterPi.toast(d.error || 'Voice assistant error');
+        }
+      } catch {
+        MasterPi.toast('Could not reach Master Pi Voice');
+      } finally {
+        setBusyState(false);
+      }
+    }
+
+    async function sendAudioBlob(blob) {
+      setBusyState(true, 'Transcribing & thinking...');
+      try {
+        const ext = (blob.type || '').includes('ogg') ? 'ogg' : ((blob.type || '').includes('mp4') ? 'm4a' : 'webm');
+        const speak = document.getElementById('chkSpeak').checked ? '1' : '0';
+        const url = `/api/voice/ask?filename=mic.${ext}&speak=${speak}&voice=${encodeURIComponent(voiceSelect.value)}`;
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': blob.type || 'audio/webm', 'X-MasterPi-Action': '1' },
+          body: blob,
+        });
+        const d = await r.json();
+        if (d.ok) {
+          renderHistory(d.history || []);
+          MasterPi.toast(d.speaking ? `🔊 Speaking (${d.latency_ms}ms)` : `Heard: "${d.transcript}"`);
+          MasterPi.pollStatus();
+        } else {
+          MasterPi.toast(d.error || 'Voice request failed');
+        }
+      } catch {
+        MasterPi.toast('Audio upload failed');
+      } finally {
+        setBusyState(false);
+      }
+    }
+
+    async function toggleMic() {
+      if (isBusy) return;
+      if (isRecording && mediaRecorder) {
+        isRecording = false;
+        micBtn.classList.remove('recording');
+        micBtn.textContent = '🎙';
+        mediaRecorder.stop();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        MasterPi.toast('Mic needs HTTPS (:8443) or Master Pi APK — or type below!');
+        voiceInput.focus();
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+          ? 'audio/webm;codecs=opus'
+          : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+        mediaRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          if (blob.size > 400) sendAudioBlob(blob);
+          else MasterPi.toast('Recording too short — try speaking a bit longer');
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        micBtn.classList.add('recording');
+        micBtn.textContent = '⏹';
+        micStatus.textContent = 'Listening... tap mic again to send';
+        micSub.textContent = 'Speak clearly into your device microphone';
+      } catch (err) {
+        MasterPi.toast('Microphone permission denied or blocked over HTTP');
+      }
+    }
+
+    micBtn.onclick = toggleMic;
+    voiceSelect.onchange = async () => {
+      await MasterPi.postJson('/api/voice/config', { voice: voiceSelect.value });
+      MasterPi.toast(`Voice set to ${voiceSelect.value}`);
+    };
+    document.getElementById('btnStopSpeak').onclick = async () => {
+      await MasterPi.postJson('/api/voice/stop');
+      MasterPi.toast('Stopped speaking');
+      MasterPi.pollStatus();
+    };
+    document.getElementById('btnClearVoice').onclick = async () => {
+      await MasterPi.postJson('/api/voice/clear');
+      renderWelcome();
+      MasterPi.toast('Voice chat cleared');
+    };
+    document.getElementById('voiceForm').onsubmit = e => {
+      e.preventDefault();
+      const v = voiceInput.value;
+      if (!v.trim() || isBusy) return;
+      voiceInput.value = '';
+      askText(v);
+    };
+
+    const initQ = new URLSearchParams(window.location.search).get('q');
+    loadHistory().then(() => { if (initQ) askText(initQ); });
+  </script>
+</body>
+</html>

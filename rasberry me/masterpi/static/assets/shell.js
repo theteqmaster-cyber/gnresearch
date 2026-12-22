@@ -32,7 +32,7 @@ window.MasterPi = (function () {
   async function postJson(url, body = {}) {
     const r = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-MasterPi-Action': '1' },
       body: JSON.stringify(body),
     });
     return await r.json();
@@ -40,25 +40,40 @@ window.MasterPi = (function () {
 
   function renderMd(md) {
     if (!md) return '';
-    let h = esc(md);
-    h = h.replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, _lang, c) => `<pre><code>${c.trim()}</code></pre>`);
+    // Protect fenced code blocks before inline formatting so *, `, and \n inside code are never mangled
+    const codeBlocks = [];
+    let h = esc(md).replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, _lang, c) => {
+      const idx = codeBlocks.length;
+      codeBlocks.push(`<pre><code>${c.trim()}</code></pre>`);
+      return `\u0000CODEBLOCK${idx}\u0000`;
+    });
+    const inlineCodes = [];
+    h = h.replace(/`([^`\n]+)`/g, (_, c) => {
+      const idx = inlineCodes.length;
+      inlineCodes.push(`<code>${c}</code>`);
+      return `\u0000INLINECODE${idx}\u0000`;
+    });
     h = h.replace(/^### (.*)$/gm, '<h3>$1</h3>');
     h = h.replace(/^## (.*)$/gm, '<h2>$1</h2>');
     h = h.replace(/^# (.*)$/gm, '<h1>$1</h1>');
     h = h.replace(/^&gt; (.*)$/gm, '<blockquote>$1</blockquote>');
     h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
     h = h.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
-    h = h.replace(/`([^`]+)`/g, '<code>$1</code>');
     h = h.replace(/\[Source:\s*([^\]]+)\]/g, '<span class="cite-pill">📄 $1</span>');
     h = h.replace(/^\s*[-•*] (.*)$/gm, '<li>$1</li>');
     h = h.replace(/(<li>.*<\/li>\n?)+/g, m => `<ul>${m}</ul>`);
     h = h.replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br/>');
+    h = h.replace(/\u0000INLINECODE(\d+)\u0000/g, (_, i) => inlineCodes[Number(i)] || '');
+    h = h.replace(/\u0000CODEBLOCK(\d+)\u0000/g, (_, i) => codeBlocks[Number(i)] || '');
     return `<p>${h}</p>`;
   }
 
   // Offline QR SVG Generator (Version 3-L, up to 53 bytes)
   function makeQrSvg(text, sizePx = 148) {
-    const bytes = Array.from(new TextEncoder().encode(text));
+    const bytes = Array.from(new TextEncoder().encode(String(text || '')));
+    if (!bytes.length || bytes.length > 53) {
+      return `<div style="font-size:11px;color:#334155;text-align:center;padding:8px;line-height:1.35">URL exceeds v3 QR limit (${bytes.length}B). Tap Copy or Download.</div>`;
+    }
     const size = 29, dataLen = 55, ecLen = 15, bits = [];
     const push = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
     push(4, 4); push(bytes.length, 8); bytes.forEach(b => push(b, 8));
@@ -122,17 +137,21 @@ window.MasterPi = (function () {
   const NAV_ITEMS = [
     { key: 'home', href: '/', label: 'Home', pillId: null, pillText: null, pillCls: '',
       ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>' },
+    { key: 'write', href: '/write', label: 'Wakina Write', pillId: 'sbPillWrite', pillText: '0', pillCls: 'cyan',
+      ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>' },
     { key: 'qlinker', href: '/qlinker', label: 'iLearn QLinker', pillId: 'sbPillQlinker', pillText: 'RO', pillCls: 'cyan',
       ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' },
     { key: 'mread', href: '/mread', label: "Cannai's mRead", pillId: 'sbPillMread', pillText: 'AI', pillCls: 'purple',
       ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-7 7c0 2.5 1.3 4.7 3.3 6l.7 3h6l.7-3c2-1.3 3.3-3.5 3.3-6a7 7 0 0 0-7-7z"/><path d="M9 22h6"/></svg>' },
     { key: 'music', href: '/music', label: 'Music', pillId: 'sbPillMusic', pillText: 'BT', pillCls: 'indigo',
       ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>' },
-    { key: 'pi-library', href: '/pi-library', label: 'Pi Library', pillId: 'sbPillPiLib', pillText: '0', pillCls: 'emerald',
+    { key: 'voice', href: '/voice', label: 'Wakina Voice', pillId: 'sbPillVoice', pillText: 'MIC', pillCls: 'rose',
+      ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>' },
+    { key: 'pi-library', href: '/pi-library', label: 'Wakina Library', pillId: 'sbPillPiLib', pillText: '0', pillCls: 'emerald',
       ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
     { key: 'camera', href: '/camera', label: 'Camera', pillId: 'sbPillCam', pillText: 'IMX', pillCls: '',
       ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>' },
-    { key: 'system', href: '/system', label: 'Pi & QR', pillId: 'sbPillTemp', pillText: '--°', pillCls: '',
+    { key: 'system', href: '/system', label: 'Wakina & QR', pillId: 'sbPillTemp', pillText: '--°', pillCls: '',
       ico: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>' },
   ];
 
@@ -147,21 +166,28 @@ window.MasterPi = (function () {
   }
 
   function renderShell(activeKey, pageTitle) {
+    if (!document.querySelector('link[rel="icon"]')) {
+      const fav = document.createElement('link');
+      fav.rel = 'icon'; fav.type = 'image/svg+xml'; fav.href = '/assets/wakina-logo.svg';
+      document.head.appendChild(fav);
+    }
     const showSidebarNp = activeKey !== 'music';
     const sidebarHtml = `
-      <aside id="mpSidebar" class="sidebar collapsed" aria-label="Master Pi Navigation">
+      <aside id="mpSidebar" class="sidebar collapsed" aria-label="Wakina Navigation">
         <div class="sb-header">
-          <a href="/" class="brand-link" title="Master Pi Dashboard">
-            <div class="brand-icon">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="4" y="4" width="16" height="16" rx="3"/><rect x="9" y="9" width="6" height="6"/>
-                <line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/>
-                <line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/>
+          <a href="/" class="brand-link" title="Wakina Dashboard">
+            <div class="brand-icon" style="background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.35)">
+              <svg viewBox="0 0 120 120" width="22" height="22" fill="none">
+                <defs><linearGradient id="wkSbG" x1="16" y1="20" x2="104" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a855f7"/></linearGradient></defs>
+                <path d="M 46 21 A 18 18 0 0 1 74 21" stroke="url(#wkSbG)" stroke-width="3.2" stroke-linecap="round" opacity="0.72"/>
+                <circle cx="60" cy="29" r="3.8" stroke="url(#wkSbG)" stroke-width="3"/>
+                <path d="M 30 34 L 38 61 M 90 34 L 82 61" stroke="url(#wkSbG)" stroke-width="2.8" stroke-linecap="round" opacity="0.5"/>
+                <path d="M 18 34 L 36 88 L 60 46 L 84 88 L 102 34" stroke="url(#wkSbG)" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </div>
             <div class="brand-text">
-              <span class="brand-name">Master Pi</span>
-              <span class="brand-tag" id="sbIpTag">Headless OS</span>
+              <span class="brand-name">Wakina</span>
+              <span class="brand-tag" id="sbIpTag">Wakina OS</span>
             </div>
           </a>
           <button type="button" id="sbToggleBtn" class="icon-btn" title="Expand / Collapse Sidebar (Ctrl+B)">
@@ -233,13 +259,21 @@ window.MasterPi = (function () {
               <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
             </svg>
           </button>
-          <a href="/" class="context-pill" title="Back to Master Pi Home">
-            <span>Master Pi</span>
+          <a href="/" class="context-pill" title="Back to Wakina Home">
+            <span>Wakina</span>
             <small>• ${esc(pageTitle)}</small>
           </a>
         </div>
         <div class="top-right">
-          <a href="/system" class="status-chip" title="Pi & BT3401 Status">
+          <a href="/write" class="status-chip" title="Open Wakina Write" style="border-color:rgba(56,189,248,0.35)">
+            <span>✍</span>
+            <b>Write</b>
+          </a>
+          <a href="/voice" class="status-chip" title="Talk to Wakina Voice Assistant" style="border-color:rgba(244,63,94,0.35)">
+            <span>🎙</span>
+            <b id="topVoiceLbl">Voice</b>
+          </a>
+          <a href="/system" class="status-chip" title="Wakina & BT3401 Status">
             <span class="dot" id="topOnlineDot"></span>
             <b id="topStatusText">Online</b>
             <span id="topMetaText" style="color:var(--text-muted)">• BT3401</span>
@@ -247,9 +281,11 @@ window.MasterPi = (function () {
         </div>
       </header>
       <div class="offline-banner" id="mpOfflineBanner">
-        <span>⚠️ <b>Gateway offline</b> — Pi Library, Camera, cached mRead chats &amp; Pi &amp; QR remain available.</span>
+        <span>⚠️ <b>Gateway PC offline</b> — Wakina Write, 500-song Offline Music Cache, Voice AI (online), Wakina Library &amp; Camera stay active.</span>
         <div style="display:flex;gap:8px">
-          <a href="/pi-library" class="btn sm emerald">🍓 Open Pi Library</a>
+          <a href="/write" class="btn sm cyan">✍ Wakina Write</a>
+          <a href="/music" class="btn sm primary">🎵 Offline Music</a>
+          <a href="/pi-library" class="btn sm emerald">📚 Library</a>
           <button type="button" class="btn sm" id="mpRetryGwBtn">↻ Retry</button>
         </div>
       </div>
@@ -329,12 +365,20 @@ window.MasterPi = (function () {
     const gwSub = document.getElementById('sbGwSub');
     if (gwSub) gwSub.textContent = gw.online ? `Online • ${gw.gateway_ip}` : `Offline • ${gw.gateway_ip}`;
 
+    const pWr = document.getElementById('sbPillWrite');
+    if (pWr && d.write) pWr.textContent = String(d.write.count || 0);
     const pQl = document.getElementById('sbPillQlinker');
     if (pQl) pQl.textContent = gw.counts.ilearn ? String(gw.counts.ilearn) : 'RO';
     const pMr = document.getElementById('sbPillMread');
     if (pMr) pMr.textContent = gw.counts.mread_docs ? String(gw.counts.mread_docs) : 'AI';
     const pMu = document.getElementById('sbPillMusic');
     if (pMu) pMu.textContent = mus.play_state === 'playing' ? '▶' : (gw.counts.mspot ? String(gw.counts.mspot) : 'BT');
+    const pVo = document.getElementById('sbPillVoice');
+    const topVo = document.getElementById('topVoiceLbl');
+    if (d.voice) {
+      if (pVo) pVo.textContent = d.voice.speaking ? '🔊' : (d.voice.configured ? 'LIVE' : 'KEY');
+      if (topVo) topVo.textContent = d.voice.speaking ? 'Speaking...' : 'Voice';
+    }
     const pPi = document.getElementById('sbPillPiLib');
     if (pPi) pPi.textContent = String(pil.count);
     const pTmp = document.getElementById('sbPillTemp');

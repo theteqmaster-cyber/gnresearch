@@ -4,40 +4,43 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Master Pi — Headless Hub</title>
+  <title>Wakina — Headless Edge Hub</title>
   <link rel="stylesheet" href="/assets/app.css" />
 </head>
 
 <body>
   <div id="appRoot">
     <div class="landing-wrap">
-      <!-- Subtle Glowing Emblem -->
-      <div class="hero-orb">
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <rect x="4" y="4" width="16" height="16" rx="3" />
-          <rect x="9" y="9" width="6" height="6" />
-          <line x1="9" y1="1" x2="9" y2="4" />
-          <line x1="15" y1="1" x2="15" y2="4" />
-          <line x1="9" y1="20" x2="9" y2="23" />
-          <line x1="15" y1="20" x2="15" y2="23" />
-          <line x1="20" y1="9" x2="23" y2="9" />
-          <line x1="20" y1="14" x2="23" y2="14" />
-          <line x1="1" y1="9" x2="4" y2="9" />
-          <line x1="1" y1="14" x2="4" y2="14" />
+      <!-- Wakina Signal Monogram Emblem -->
+      <div class="hero-orb" style="background:rgba(12,18,34,0.92);border:1px solid rgba(56,189,248,0.38)">
+        <svg viewBox="0 0 120 120" width="38" height="38" fill="none">
+          <defs>
+            <linearGradient id="wkHomeG" x1="16" y1="20" x2="104" y2="96" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#a855f7" />
+            </linearGradient>
+          </defs>
+          <path d="M 46 21 A 18 18 0 0 1 74 21" stroke="url(#wkHomeG)" stroke-width="2.8" stroke-linecap="round" opacity="0.72" />
+          <circle cx="60" cy="29" r="3.6" stroke="url(#wkHomeG)" stroke-width="2.8" />
+          <path d="M 30 34 L 38 61 M 90 34 L 82 61" stroke="url(#wkHomeG)" stroke-width="2.5" stroke-linecap="round" opacity="0.48" />
+          <path d="M 18 34 L 36 88 L 60 46 L 84 88 L 102 34" stroke="url(#wkHomeG)" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </div>
 
       <div class="hero-badge">
         <span class="dot" id="heroDot"></span>
-        <span id="heroPillTxt">Master Pi 4 • BT3401 &amp; Gateway Ready</span>
+        <span id="heroPillTxt">Wakina Edge Node • BT3401 &amp; Gateway Ready</span>
       </div>
 
       <h1 class="hero-title" id="heroGreeting">
         Good Day, Master Mphathisi.<br />Can I help you with anything?
       </h1>
 
-      <!-- Optional Quick Pairing Prompt (Hidden automatically once all 3 bridges are linked) -->
+      <!-- Ecosystem Standard Timio 48h Timeline Mirror (Read-Only from Zwanane via /api/timio) -->
+      <div data-timio-mirror data-endpoint="/api/timio" data-surface="Wakina Hub"
+        style="width:100%;max-width:960px;margin-bottom:18px"></div>
+
+      <!-- Optional Quick Pairing Prompt -->
       <div id="homePairAlert" class="card"
         style="display:none;width:100%;max-width:760px;margin-bottom:18px;border-color:rgba(56,189,248,0.35);background:rgba(56,189,248,0.08)">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
@@ -53,12 +56,14 @@
       <!-- Central Mphathisi-Style Command Bar -->
       <form id="cmdForm" class="cmd-card">
         <textarea id="cmdInput" class="cmd-input" rows="2"
-          placeholder="Ask iLearn QLinker, query mRead AI, or search a track to play on BT3401..."></textarea>
+          placeholder="Start a Wakina Write note, search QLinker, ask mRead AI, play music, or talk to Wakina Voice..."></textarea>
         <div class="cmd-bottom">
           <div class="cmd-modes">
-            <button type="button" class="cmd-mode-pill active" data-mode="qlinker">💬 iLearn QLinker (RO)</button>
+            <button type="button" class="cmd-mode-pill active" data-mode="write">✍ Wakina Write</button>
+            <button type="button" class="cmd-mode-pill" data-mode="qlinker">💬 iLearn QLinker</button>
             <button type="button" class="cmd-mode-pill" data-mode="mread">🧠 Cannai's mRead</button>
-            <button type="button" class="cmd-mode-pill" data-mode="music">♫ Search Music → BT3401</button>
+            <button type="button" class="cmd-mode-pill" data-mode="music">♫ Music → BT3401</button>
+            <button type="button" class="cmd-mode-pill" data-mode="voice">🎙 Wakina Voice</button>
           </div>
           <button type="submit" class="cmd-send" title="Launch Query">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4"
@@ -70,8 +75,68 @@
         </div>
       </form>
 
-      <!-- 3x2 Feature Cards Grid (Dedicated Standalone Pages) -->
+      <!-- The Morning Press (Cached Offline from Upgraded iLearn) -->
+      <div id="pressWrap" style="display:none;width:100%;max-width:1080px;margin-bottom:18px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding:0 2px">
+          <span style="font-size:0.74rem;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;color:var(--amber)">📰 The Morning Press</span>
+          <span style="font-size:0.72rem;color:var(--text-muted)" id="pressMeta">Daily iLearn Edition</span>
+        </div>
+        <div class="press-strip" id="pressGrid"></div>
+      </div>
+
+      <!-- Feature Cards Grid (Dedicated Standalone Pages) -->
       <div class="feature-grid">
+        <a href="/write" class="feature-card" style="border-color:rgba(56,189,248,0.34)">
+          <div class="fc-icon sky">
+            <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+            </svg>
+          </div>
+          <div class="fc-head">
+            <span class="fc-title">Wakina Write</span>
+            <span class="fc-badge cyan" id="fcWriteBadge">0 Notes</span>
+          </div>
+          <p class="fc-desc">Pi-first low-latency Markdown studio — saves locally in ~10ms even with PC off, then auto-syncs into iLearn &amp; Gateway.</p>
+          <div class="fc-foot"><span>Open Wakina Write</span><span>→</span></div>
+        </a>
+
+        <a href="/voice" class="feature-card" style="border-color:rgba(244,63,94,0.28)">
+          <div class="fc-icon rose">
+            <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="23" />
+              <line x1="8" y1="23" x2="16" y2="23" />
+            </svg>
+          </div>
+          <div class="fc-head">
+            <span class="fc-title">Wakina Voice</span>
+            <span class="fc-badge" id="fcVoiceBadge" style="background:rgba(244,63,94,0.18);color:#fda4af">Live Web + TTS</span>
+          </div>
+          <p class="fc-desc">Talk or type from any device — searches the live web via Groq and speaks aloud over BT3401 or 3.5mm jack.</p>
+          <div class="fc-foot"><span>Open Wakina Voice</span><span>→</span></div>
+        </a>
+
+        <a href="/music" class="feature-card">
+          <div class="fc-icon purple">
+            <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13" />
+              <circle cx="6" cy="18" r="3" />
+              <circle cx="18" cy="16" r="3" />
+            </svg>
+          </div>
+          <div class="fc-head">
+            <span class="fc-title">Okum Music</span>
+            <span class="fc-badge" id="fcMusicBadge">0/500 Offline</span>
+          </div>
+          <p class="fc-desc">Instant search, Categories, Smart Flow, and a 500-song rolling Pi cache so music keeps playing even with PC off.</p>
+          <div class="fc-foot"><span>Launch Player</span><span>→</span></div>
+        </a>
+
         <a href="/qlinker" class="feature-card">
           <div class="fc-icon sky">
             <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2"
@@ -83,13 +148,12 @@
             <span class="fc-title">iLearn QLinker</span>
             <span class="fc-badge cyan" id="fcQlinkerBadge">Read-Only</span>
           </div>
-          <p class="fc-desc">Conversational read-only search across all iLearn notes, courses, gnresearch dossiers, and
-            offline Pi Library.</p>
+          <p class="fc-desc">Conversational read-only search across Zwanane, NoTak, Okum, gnresearch dossiers, and offline Pi Library.</p>
           <div class="fc-foot"><span>Open QLinker</span><span>→</span></div>
         </a>
 
         <a href="/mread" class="feature-card">
-          <div class="fc-icon purple">
+          <div class="fc-icon indigo">
             <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 2a7 7 0 0 0-7 7c0 2.5 1.3 4.7 3.3 6l.7 3h6l.7-3c2-1.3 3.3-3.5 3.3-6a7 7 0 0 0-7-7z" />
@@ -100,27 +164,8 @@
             <span class="fc-title">Cannai's mRead</span>
             <span class="fc-badge purple" id="fcMreadBadge">Grounded AI</span>
           </div>
-          <p class="fc-desc">Open, persistent study assistant grounded in your indexed iLearn notes with cross-device
-            chat history.</p>
+          <p class="fc-desc">Grounded study assistant with internal visual cards, interactive 5Q quizzes, pinned threads &amp; cross-device history.</p>
           <div class="fc-foot"><span>Open Cannai's mRead</span><span>→</span></div>
-        </a>
-
-        <a href="/music" class="feature-card">
-          <div class="fc-icon rose">
-            <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 18V5l12-2v13" />
-              <circle cx="6" cy="18" r="3" />
-              <circle cx="18" cy="16" r="3" />
-            </svg>
-          </div>
-          <div class="fc-head">
-            <span class="fc-title">Okum Music</span>
-            <span class="fc-badge" id="fcMusicBadge">BT3401</span>
-          </div>
-          <p class="fc-desc">Okum queue, Cosmic Shuffle, Up Next, and true mpv real-time progress streaming Gateway
-            mSpot via BT3401.</p>
-          <div class="fc-foot"><span>Launch Player</span><span>→</span></div>
         </a>
 
         <a href="/pi-library" class="feature-card">
@@ -132,11 +177,10 @@
             </svg>
           </div>
           <div class="fc-head">
-            <span class="fc-title">Pi Library</span>
+            <span class="fc-title">Wakina Library</span>
             <span class="fc-badge emerald" id="fcPiLibBadge">0 Offline</span>
           </div>
-          <p class="fc-desc">Local SD-card study vault pinned straight from iLearn — always readable even when your
-            Gateway laptop is off.</p>
+          <p class="fc-desc">Local SD-card study vault pinned straight from iLearn — always readable even when your Gateway laptop is off.</p>
           <div class="fc-foot"><span>Open Vault</span><span>→</span></div>
         </a>
 
@@ -152,8 +196,7 @@
             <span class="fc-title">IMX500 Camera</span>
             <span class="fc-badge amber" id="fcCamBadge">Idle (Cool)</span>
           </div>
-          <p class="fc-desc">On-demand Sony IMX500 1024×768 live MJPEG viewer and instant snapshot with automatic
-            thermal sleep.</p>
+          <p class="fc-desc">Multi-viewer safe Sony IMX500 1024×768 live preview and snapshot gallery with automatic thermal sleep.</p>
           <div class="fc-foot"><span>Open Camera</span><span>→</span></div>
         </a>
 
@@ -168,20 +211,20 @@
             </svg>
           </div>
           <div class="fc-head">
-            <span class="fc-title">Pi &amp; QR Control</span>
+            <span class="fc-title">Wakina &amp; QR Control</span>
             <span class="fc-badge" id="fcSysBadge">Node</span>
           </div>
-          <p class="fc-desc">Offline QR connect, Gateway pairing, CPU/RAM/SD telemetry, BT3401 clock sync, chime test,
-            and safe power.</p>
-          <div class="fc-foot"><span>Manage Pi</span><span>→</span></div>
+          <p class="fc-desc">Offline QR connect, Wakina APK OTA download, Gateway pairing, Voice setup, BT3401 clock sync, and safe power.</p>
+          <div class="fc-foot"><span>Manage Wakina</span><span>→</span></div>
         </a>
       </div>
     </div>
   </div>
 
   <script src="/assets/shell.js"></script>
+  <script src="/assets/timio_strip.js"></script>
   <script>
-    let cmdMode = 'qlinker';
+    let cmdMode = 'write';
     function updateGreeting() {
       const hr = new Date().getHours();
       const greet = hr < 12 ? 'Good Morning' : (hr < 18 ? 'Good Afternoon' : 'Good Evening');
@@ -189,28 +232,64 @@
     }
 
     MasterPi.init('home', 'Home Dashboard', d => {
-      const gw = d.gateway, bt = d.bt, sys = d.system, mus = d.music, pil = d.pi_library, cam = d.camera;
+      const gw = d.gateway, bt = d.bt, sys = d.system, mus = d.music, pil = d.pi_library, cam = d.camera, vo = d.voice || {}, wr = d.write || {};
       document.getElementById('heroDot').className = 'dot' + (gw.online ? '' : ' off');
       document.getElementById('heroPillTxt').textContent =
-        `Pi ${sys.lan_ip} • ${d.audio.active_label}${bt.connected && bt.battery != null ? ' (' + bt.battery + '%)' : ''} • ${Math.round(sys.temp_c)}°C`;
+        `Wakina ${sys.lan_ip} • ${d.audio.active_label}${bt.connected && bt.battery != null ? ' (' + bt.battery + '%)' : ''} • ${Math.round(sys.temp_c)}°C`;
 
       const allPaired = gw.paired && gw.paired.mspot && gw.paired.ilearn && gw.paired.mread;
       document.getElementById('homePairAlert').style.display = (!allPaired && gw.online) ? 'block' : 'none';
 
+      document.getElementById('fcWriteBadge').textContent = `${wr.count || 0} Notes${(wr.pending_sync || 0) > 0 ? ' • Queued' : ' • Synced'}`;
+      document.getElementById('fcVoiceBadge').textContent = vo.speaking ? '🔊 Speaking' : (vo.configured ? `Ready • ${vo.voice || 'troy'}` : 'Set Groq Key');
       document.getElementById('fcQlinkerBadge').textContent = gw.counts.ilearn ? `${gw.counts.ilearn} Docs` : (gw.online ? 'Read-Only' : 'Offline Mode');
       document.getElementById('fcMreadBadge').textContent = gw.counts.mread_docs ? `${gw.counts.mread_docs} Indexed` : 'Grounded AI';
-      document.getElementById('fcMusicBadge').textContent = mus.play_state === 'playing' ? '▶ Playing' : (gw.counts.mspot ? `${gw.counts.mspot} Tracks` : 'BT3401');
+      const mc = mus.cache || {};
+      document.getElementById('fcMusicBadge').textContent = mus.play_state === 'playing'
+        ? (mus.from_cache ? '▶ Offline Cache' : '▶ Playing')
+        : `${mc.offline_count || 0}/${mc.max_smart || 500} Cached`;
       document.getElementById('fcPiLibBadge').textContent = `${pil.count} Saved • ${pil.total_mb} MB`;
       document.getElementById('fcCamBadge').textContent = cam.active ? '● Streaming' : 'Idle (Cool)';
       document.getElementById('fcSysBadge').textContent = `${Math.round(sys.temp_c)}°C • ${sys.disk_free_gb} GB free`;
     });
 
+    async function loadMorningPress() {
+      try {
+        const r = await fetch('/api/ilearn/morning_press', { cache: 'no-store' });
+        const d = await r.json();
+        if (!d.ok || !d.edition) return;
+        const ed = d.edition;
+        const cards = ed.cards || ed.items || [];
+        if (!Array.isArray(cards) || !cards.length) return;
+        document.getElementById('pressWrap').style.display = 'block';
+        document.getElementById('pressMeta').textContent = `${ed.date || ed.edition_date || 'Today'}${d.offline_cache ? ' • Pi Cache' : ''}`;
+        document.getElementById('pressGrid').innerHTML = cards.slice(0, 4).map(c => {
+          const title = c.title || c.headline || 'Briefing';
+          const tag = c.course || c.category || c.slot || 'iLearn';
+          const body = c.summary || c.excerpt || c.takeaway || '';
+          const href = c.doc_id
+            ? `/view?origin=ilearn&id=${encodeURIComponent(c.doc_id)}&source=${encodeURIComponent(c.source || '')}&title=${encodeURIComponent(title)}&back=/`
+            : '/qlinker';
+          return `
+            <a href="${href}" class="press-card">
+              <span style="font-size:0.68rem;font-weight:700;color:var(--sky);text-transform:uppercase">${MasterPi.esc(tag)}</span>
+              <b style="font-size:0.86rem;color:#fff;line-height:1.3">${MasterPi.esc(title)}</b>
+              <span style="font-size:0.75rem;color:var(--text-secondary);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${MasterPi.esc(body)}</span>
+            </a>
+          `;
+        }).join('');
+      } catch {}
+    }
+
     updateGreeting();
+    loadMorningPress();
 
     const placeholders = {
-      qlinker: 'Search iLearn notes, courses (e.g. SCS 2211), or gnresearch projects...',
+      write: 'Type a title to instantly start a new Wakina Write note on Pi...',
+      qlinker: 'Search iLearn notes, Zwanane, Wakina Write, courses (e.g. SCS 2211), or gnresearch...',
       mread: 'Ask Cannai • mRead any study question grounded in your notes...',
       music: 'Search a song or artist to play on BT3401...',
+      voice: 'Ask Wakina Voice anything (live web search + spoken reply on speaker)...',
     };
     document.querySelectorAll('.cmd-mode-pill').forEach(btn => {
       btn.onclick = () => {
@@ -232,7 +311,11 @@
     cmdForm.onsubmit = e => {
       e.preventDefault();
       const q = cmdInput.value.trim();
-      const routes = { qlinker: '/qlinker', mread: '/mread', music: '/music' };
+      if (cmdMode === 'write') {
+        window.location.href = q ? `/write?new=1&q=${encodeURIComponent(q)}` : '/write';
+        return;
+      }
+      const routes = { qlinker: '/qlinker', mread: '/mread', music: '/music', voice: '/voice' };
       const target = routes[cmdMode] || '/qlinker';
       window.location.href = q ? `${target}?q=${encodeURIComponent(q)}` : target;
     };

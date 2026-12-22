@@ -6,8 +6,14 @@ import 'viewer_screen.dart';
 class QLinkerScreen extends StatefulWidget {
   final PiService pi;
   final String? initialQuery;
+  final int queryNonce;
 
-  const QLinkerScreen({super.key, required this.pi, this.initialQuery});
+  const QLinkerScreen({
+    super.key,
+    required this.pi,
+    this.initialQuery,
+    this.queryNonce = 0,
+  });
 
   @override
   State<QLinkerScreen> createState() => _QLinkerScreenState();
@@ -43,7 +49,7 @@ class _QLinkerScreenState extends State<QLinkerScreen> {
     super.didUpdateWidget(oldWidget);
     if (widget.initialQuery != null &&
         widget.initialQuery!.isNotEmpty &&
-        widget.initialQuery != oldWidget.initialQuery) {
+        (widget.initialQuery != oldWidget.initialQuery || widget.queryNonce != oldWidget.queryNonce)) {
       _send(widget.initialQuery!);
     }
   }

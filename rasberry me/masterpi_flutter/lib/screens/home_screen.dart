@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../services/pi_service.dart';
 import '../theme.dart';
+import '../widgets/wakina_logo.dart';
 import 'camera_screen.dart';
 import 'pi_library_screen.dart';
 import 'system_screen.dart';
+import 'voice_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final PiService pi;
@@ -17,7 +20,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _cmdCtrl = TextEditingController();
-  String _mode = 'qlinker';
+  String _mode = 'write';
 
   @override
   void dispose() {
@@ -35,12 +38,17 @@ class _HomeScreenState extends State<HomeScreen> {
   void _launchCommand() {
     final q = _cmdCtrl.text.trim();
     _cmdCtrl.clear();
-    if (_mode == 'qlinker') {
-      widget.onSwitchTab(2, initialQuery: q);
-    } else if (_mode == 'mread') {
-      widget.onSwitchTab(3, initialQuery: q);
-    } else {
+    HapticFeedback.lightImpact();
+    if (_mode == 'write') {
       widget.onSwitchTab(1, initialQuery: q);
+    } else if (_mode == 'music') {
+      widget.onSwitchTab(2, initialQuery: q);
+    } else if (_mode == 'qlinker') {
+      widget.onSwitchTab(3, initialQuery: q);
+    } else if (_mode == 'mread') {
+      widget.onSwitchTab(98, initialQuery: q);
+    } else if (_mode == 'voice') {
+      widget.onSwitchTab(99, initialQuery: q);
     }
   }
 
@@ -50,7 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: MpColors.surface,
-        title: const Text('Connect Master Pi IP'),
+        title: const Text('Connect Wakina IP'),
         content: TextField(
           controller: ctrl,
           keyboardType: TextInputType.url,
@@ -60,11 +68,12 @@ class _HomeScreenState extends State<HomeScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           FilledButton(
             onPressed: () async {
+              final ip = ctrl.text;
               Navigator.pop(ctx);
-              final ok = await widget.pi.connectManual(ctrl.text);
+              final ok = await widget.pi.connectManual(ip);
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(ok ? 'Connected to ${widget.pi.host}' : 'Could not reach Pi at ${ctrl.text}')),
+                  SnackBar(content: Text(ok ? 'Connected to Wakina (${widget.pi.host})' : 'Could not reach Wakina at $ip')),
                 );
               }
             },
@@ -72,7 +81,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-    );
+    ).whenComplete(ctrl.dispose);
   }
 
   @override
@@ -85,6 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final pil = pi.piLib;
     final cam = pi.camera;
     final mus = pi.music;
+    final wr = pi.writeStats;
 
     return RefreshIndicator(
       onRefresh: () => pi.discoverPi(forceScan: !pi.connected),
@@ -120,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   Expanded(
                     child: Text(
                       pi.connected
-                          ? 'Pi ${sys['lan_ip'] ?? pi.host} • BT3401 ${bt['connected'] == true ? '${bt['battery'] ?? ''}%' : 'OFF'} • ${sys['temp_c'] ?? '--'}°C'
+                          ? 'Wakina ${sys['lan_ip'] ?? pi.host} • BT3401 ${bt['connected'] == true ? '${bt['battery'] ?? ''}%' : 'OFF'} • ${sys['temp_c'] ?? '--'}°C'
                           : pi.discoveryStatus,
                       style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
                       maxLines: 1,
@@ -142,28 +152,42 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          const SizedBox(height: 22),
-          Text(
-            '${_greeting()},\nMaster Mphathisi.',
-            style: const TextStyle(
-              fontSize: 27,
-              fontWeight: FontWeight.w800,
-              height: 1.18,
-              letterSpacing: -0.6,
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Your headless Raspberry Pi 4 hub — synced on local Wi-Fi.',
-            style: TextStyle(color: MpColors.muted, fontSize: 13.5),
+          const SizedBox(height: 18),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const WakinaLogo(size: 46),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${_greeting()}, Mphathisi.',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        height: 1.15,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    const Text(
+                      'Wakina Edge Hub — low-latency notes, audio remote & AI.',
+                      style: TextStyle(color: MpColors.muted, fontSize: 12.5),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
 
           const SizedBox(height: 16),
-          // Standard Timio 48h Ambient Mirror Strip (Read-Only from Zwanane via Master Pi)
+          // Standard Timio 48h Ambient Mirror Strip (Read-Only from Zwanane via Wakina)
           _buildTimioMirrorCard(pi.timio),
 
           const SizedBox(height: 16),
-          // Mphathisi-Style Quick Command Box
+          // Wakina Quick Command Box
           Container(
             padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
             decoration: BoxDecoration(
@@ -185,11 +209,15 @@ class _HomeScreenState extends State<HomeScreen> {
                           enabledBorder: InputBorder.none,
                           focusedBorder: InputBorder.none,
                           contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                          hintText: _mode == 'qlinker'
-                              ? 'Search iLearn notes, courses, gnresearch...'
-                              : (_mode == 'mread'
-                                  ? "Ask Cannai's mRead a study question..."
-                                  : 'Search a song or artist to play on BT3401...'),
+                          hintText: _mode == 'write'
+                              ? 'Jot a new Wakina Write note title...'
+                              : (_mode == 'qlinker'
+                                  ? 'Search iLearn notes, Wakina Write, gnresearch...'
+                                  : (_mode == 'mread'
+                                      ? "Ask Cannai's mRead a study question..."
+                                      : (_mode == 'voice'
+                                          ? 'Ask Wakina Voice (live web + speaker)...'
+                                          : 'Search a song or artist to play on BT3401...'))),
                         ),
                       ),
                     ),
@@ -201,21 +229,78 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                Row(
-                  children: [
-                    _modeChip('qlinker', 'QLinker'),
-                    const SizedBox(width: 6),
-                    _modeChip('mread', "Cannai's mRead"),
-                    const SizedBox(width: 6),
-                    _modeChip('music', 'Music'),
-                  ],
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _modeChip('write', '✍ Write'),
+                      const SizedBox(width: 6),
+                      _modeChip('music', 'Music'),
+                      const SizedBox(width: 6),
+                      _modeChip('qlinker', 'QLinker'),
+                      const SizedBox(width: 6),
+                      _modeChip('mread', 'mRead'),
+                      const SizedBox(width: 6),
+                      _modeChip('voice', '🎙 Voice'),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
 
-          const SizedBox(height: 20),
-          // 6 Dedicated Feature Cards Grid
+          const SizedBox(height: 16),
+          // Featured Wakina Voice Hero Action Card (1-Tap Phone Mic -> Wakina Speaker!)
+          InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => VoiceScreen(pi: pi))),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    MpColors.rose.withValues(alpha: 0.22),
+                    MpColors.purple.withValues(alpha: 0.16),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: MpColors.rose.withValues(alpha: 0.4)),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: MpColors.rose.withValues(alpha: 0.22),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.mic_rounded, color: MpColors.rose, size: 24),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Wakina Voice', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Hold or tap mic → live web search → speaks on ${pi.audio['active_label'] ?? 'BT3401'}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 11.5, color: MpColors.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.arrow_forward_ios_rounded, size: 15, color: MpColors.rose),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+          // Dedicated Wakina Feature Cards Grid
           GridView.count(
             crossAxisCount: 2,
             shrinkWrap: true,
@@ -225,49 +310,59 @@ class _HomeScreenState extends State<HomeScreen> {
             childAspectRatio: 1.08,
             children: [
               _hubCard(
-                icon: Icons.forum_rounded,
+                icon: Icons.edit_note_rounded,
                 color: MpColors.sky,
+                title: 'Wakina Write',
+                badge: '${wr['count'] ?? pi.cachedWriteNotes.length} Notes',
+                sub: 'Pi-first Markdown → syncs to iLearn',
+                onTap: () => widget.onSwitchTab(1),
+              ),
+              _hubCard(
+                icon: Icons.music_note_rounded,
+                color: MpColors.pink,
+                title: 'Okum Music',
+                badge: mus['play_state'] == 'playing'
+                    ? (mus['from_cache'] == true ? '⚡ Playing' : '▶ Playing')
+                    : '${((mus['cache'] as Map?)?['offline_count'] ?? 0)}/500 Pi',
+                sub: 'MSpot-grade remote, 500 cache',
+                onTap: () => widget.onSwitchTab(2),
+              ),
+              _hubCard(
+                icon: Icons.forum_rounded,
+                color: MpColors.emerald,
                 title: 'iLearn QLinker',
                 badge: counts['ilearn'] != null ? '${counts['ilearn']} Docs' : 'Read-Only',
-                sub: 'Search, View, Download & Pin',
-                onTap: () => widget.onSwitchTab(2),
+                sub: 'Wakina Write, Zwanane, Okum & more',
+                onTap: () => widget.onSwitchTab(3),
               ),
               _hubCard(
                 icon: Icons.psychology_rounded,
                 color: MpColors.purple,
                 title: "Cannai's mRead",
                 badge: counts['mread_docs'] != null ? '${counts['mread_docs']} Notes' : 'Synced AI',
-                sub: 'Persistent cross-device study AI',
-                onTap: () => widget.onSwitchTab(3),
-              ),
-              _hubCard(
-                icon: Icons.music_note_rounded,
-                color: MpColors.pink,
-                title: 'Okum Music',
-                badge: mus['play_state'] == 'playing' ? '▶ Playing' : '${counts['mspot'] ?? 0} Tracks',
-                sub: 'BT3401 deck, art & Up Next',
-                onTap: () => widget.onSwitchTab(1),
+                sub: 'Visual cards, 5Q Quiz & synced AI',
+                onTap: () => widget.onSwitchTab(98),
               ),
               _hubCard(
                 icon: Icons.library_books_rounded,
                 color: MpColors.emerald,
-                title: 'Pi Library',
+                title: 'Wakina Library',
                 badge: '${pil['count'] ?? 0} Offline',
-                sub: 'SD card vault (${pil['total_mb'] ?? 0} MB)',
+                sub: 'SD vault (${pil['total_mb'] ?? 0} MB) + Upload',
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PiLibraryScreen(pi: pi))),
               ),
               _hubCard(
                 icon: Icons.videocam_rounded,
                 color: MpColors.amber,
                 title: 'IMX500 Camera',
-                badge: cam['active'] == true ? '● Live' : 'Cool Idle',
-                sub: 'Smooth live preview & snap',
+                badge: cam['active'] == true ? '● Live' : 'Gallery',
+                sub: 'Live preview, Snap gallery & Share',
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CameraScreen(pi: pi))),
               ),
               _hubCard(
                 icon: Icons.qr_code_2_rounded,
                 color: MpColors.indigo,
-                title: 'Pi & QR Control',
+                title: 'Wakina & QR',
                 badge: '${sys['temp_c'] ?? '--'}°C',
                 sub: 'BT3401, Gateway, Power',
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SystemScreen(pi: pi))),

@@ -10,8 +10,8 @@
 #        - Unblocks rfkill wifi
 #   3. 2-minute runtime Wi-Fi watchdog timer (masterpi-wifi-watchdog.timer)
 #   4. RAM-only volatile journald (zero constant SD-card log writes) + Wi-Fi power-save OFF
-#   5. Built-in BCM2835 Pi 4 Hardware Watchdog (RuntimeWatchdogSec=15s)
-#   6. Syncs atomic-write masterpi_server.py + .bak backups onto the SD card
+#   5. Built-in BCM2835 Pi 4 Hardware Watchdog (RuntimeWatchdogSec=60s)
+#   6. Syncs ALL atomic-write Master Pi Python & static files + .bak backups onto the SD card
 # ==============================================================================
 set -euo pipefail
 
@@ -23,9 +23,15 @@ fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Auto-mount if plugged in but not mounted
+# Auto-mount if plugged in but not mounted (strictly MMC SD card safety check!)
 BOOTFS="$(lsblk -rn -o LABEL,MOUNTPOINT | awk '$1=="bootfs" && $2!="" {print $2; exit}')"
 ROOTFS="$(lsblk -rn -o LABEL,MOUNTPOINT | awk '$1=="rootfs" && $2!="" {print $2; exit}')"
+if [[ -z "${BOOTFS}" || -z "${ROOTFS}" ]]; then
+  if [[ ! -b /dev/mmcblk0 ]] || [[ "$(lsblk -no TRAN /dev/mmcblk0 2>/dev/null | head -n1 | tr -d '[:space:]')" != "mmc" ]]; then
+    echo "[SAFETY ABORT] Pi SD card (bootfs/rootfs on mmcblk0) not detected!"
+    exit 1
+  fi
+fi
 if [[ -z "${BOOTFS}" ]]; then
   mkdir -p /mnt/pi_bootfs
   mount /dev/mmcblk0p1 /mnt/pi_bootfs
@@ -144,16 +150,27 @@ PY
     fi
   fi
 
-  # 3. Restore Master Pi JSON configs from .bak if ever truncated to 0 bytes
-  for jfile in /home/master/masterpi/config.json /home/master/masterpi/pi_library/index.json; do
+  # 3. Restore Master Pi JSON configs & caches from .bak if ever truncated to 0 bytes
+  for jfile in \
+    /home/master/masterpi/config.json \
+    /home/master/masterpi/pi_library/index.json \
+    /home/master/masterpi/mread_history_cache.json \
+    /home/master/masterpi/timio_cache.json \
+    /home/master/masterpi/music_cache/index.json \
+    /home/master/masterpi/music_cache/catalog.json \
+    /home/master/masterpi/music_cache/pending_events.json
+  do
     if [[ -f "${jfile}.bak" ]]; then
-      if [[ ! -s "${jfile}" ]] || ! python3 -c "import json; json.load(open('${jfile}'))" >/dev/null 2>&1; then
+      if [[ ! -s "${jfile}" ]] || ! python3 -c "import json, sys; json.load(open(sys.argv[1]))" "${jfile}" >/dev/null 2>&1; then
         cp -a "${jfile}.bak" "${jfile}"
         changed=1
         logger -t masterpi-heal "Restored ${jfile} from backup" 2>/dev/null || true
       fi
     fi
   done
+
+  # Clean orphaned .part / .tmp files from interrupted SD writes
+  find /home/master/masterpi/music_cache -maxdepth 2 -type f \( -name '*.part' -o -name '*.tmp' \) -delete 2>/dev/null || true
 
   # 4. Ensure Wi-Fi is never soft-blocked
   rfkill unblock wifi >/dev/null 2>&1 || true
@@ -272,25 +289,32 @@ EOF
 echo "  -> Hardware watchdog enabled (60s)."
 
 # ------------------------------------------------------------------------------
-# LAYER 5: Sync Crash-Safe Atomic-Write masterpi_server.py & music.html + .bak Snapshots
+# LAYER 5: Sync ALL Master Pi v5 Python Modules, Static Web UI & .bak Snapshots
 # ------------------------------------------------------------------------------
-echo "[5/6] Syncing atomic-write masterpi_server.py, music.html & creating .bak snapshots..."
+echo "[5/6] Syncing all Master Pi Python modules, static Web UI & .bak snapshots..."
 PI_APP="${ROOTFS}/home/master/masterpi"
 if [[ -d "${PI_APP}" && -f "${SCRIPT_DIR}/masterpi/masterpi_server.py" ]]; then
-  cp "${SCRIPT_DIR}/masterpi/masterpi_server.py" "${PI_APP}/masterpi_server.py"
-  chmod 0755 "${PI_APP}/masterpi_server.py"
-  chown 1000:1000 "${PI_APP}/masterpi_server.py"
-  if [[ -f "${SCRIPT_DIR}/masterpi/static/music.html" && -d "${PI_APP}/static" ]]; then
-    cp "${SCRIPT_DIR}/masterpi/static/music.html" "${PI_APP}/static/music.html"
-    chown 1000:1000 "${PI_APP}/static/music.html"
+  for pyf in "${SCRIPT_DIR}"/masterpi/*.py; do
+    [[ -f "${pyf}" ]] || continue
+    cp "${pyf}" "${PI_APP}/$(basename "${pyf}")"
+    chmod 0755 "${PI_APP}/$(basename "${pyf}")"
+    chown 1000:1000 "${PI_APP}/$(basename "${pyf}")"
+  done
+  if [[ -d "${SCRIPT_DIR}/masterpi/static" ]]; then
+    rm -rf "${PI_APP}/static.new"
+    cp -a "${SCRIPT_DIR}/masterpi/static" "${PI_APP}/static.new"
+    chown -R 1000:1000 "${PI_APP}/static.new"
+    rm -rf "${PI_APP}/static.prev"
+    [[ -d "${PI_APP}/static" ]] && mv "${PI_APP}/static" "${PI_APP}/static.prev"
+    mv "${PI_APP}/static.new" "${PI_APP}/static"
+    rm -rf "${PI_APP}/static.prev"
   fi
-  if [[ -s "${PI_APP}/config.json" ]]; then
-    cp -a "${PI_APP}/config.json" "${PI_APP}/config.json.bak"
-  fi
-  if [[ -s "${PI_APP}/pi_library/index.json" ]]; then
-    cp -a "${PI_APP}/pi_library/index.json" "${PI_APP}/pi_library/index.json.bak"
-  fi
-  echo "  -> Atomic masterpi_server.py, seek-locked music.html & golden .bak snapshots synced."
+  for jf in config.json pi_library/index.json music_cache/index.json music_cache/catalog.json; do
+    if [[ -s "${PI_APP}/${jf}" ]]; then
+      cp -a "${PI_APP}/${jf}" "${PI_APP}/${jf}.bak"
+    fi
+  done
+  echo "  -> Full Master Pi v5 backend, static Web UI & golden .bak snapshots synced."
 fi
 
 # ------------------------------------------------------------------------------

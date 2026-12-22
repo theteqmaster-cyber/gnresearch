@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "name": "AI Computer Engineers Skills Course Intake 1",
+  "category": "Academic & Research",
+  "subcategory": "AI Engineering & Training",
+  "status": "active",
+  "completion_pct": 95,
+  "summary": "Interactive YouTube-first 8-module AI engineering curriculum roadmap and 10-video pre-course starter pack for total beginners covering tools, disciplined vibe coding, tech headline literacy, and compliant public-ready delivery.",
+  "problem": "Beginners entering AI development are slowed down by outdated textbooks, hype-heavy news, unguided copy-paste coding, and missing privacy/security habits.",
+  "solution": "Built two self-contained interactive HTML guides: roadmap.html (8 modules, Admin/Facilitator playbooks, 80 module videos, 8 tool tutorials with 24 videos, 24 discussion questions) and strter pack.html (10 beginner-friendly 7-8 minute overview videos spanning M1-M8 with a 3-day watch plan and Day-1 checklist).",
+  "stack": ["HTML5", "CSS3", "JavaScript", "YouTube", "Git", "VS Code"],
+  "impact": "Delivered roadmap.html (104 unique verified YouTube links) and strter pack.html (10 concise ~7-8 min overview videos totaling ~79 min) with persistent browser progress tracking.",
+  "key_files": [
+    "roadmap.html",
+    "strter pack.html"
+  ],
+  "launch_cmd": "xdg-open \"strter pack.html\"",
+  "next_steps": [
+    "Send strter pack.html to Intake 1 learners ahead of Week 1",
+    "Kick off Module 1 using roadmap.html in Admin View"
+  ],
+  "tags": ["ai", "computer-engineers", "skills", "course", "intake1", "roadmap", "starter-pack", "youtube", "vibe-coding", "compliance"],
+  "updated_at": "2026-12-19T07:21:00+02:00"
+}

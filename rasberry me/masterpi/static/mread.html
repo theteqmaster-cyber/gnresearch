@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Cannai's mRead — Master Pi</title>
+  <title>Cannai's mRead — Wakina</title>
   <link rel="stylesheet" href="/assets/app.css" />
 </head>
 <body>
@@ -30,13 +30,15 @@
             <button type="button" class="btn sm" id="btnToggleHist" title="Toggle Persistent Chat History">☰ History</button>
             <div style="min-width:0">
               <h1>Cannai's mRead</h1>
-              <small id="sessionSub">Grounded study assistant • Persistent cross-device history</small>
+              <small id="sessionSub">Grounded study AI • Visual Cards, 5Q Quiz &amp; Persistent History</small>
             </div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <select id="mreadScope" class="select" style="padding:7px 11px;font-size:0.81rem;max-width:360px">
+            <select id="mreadScope" class="select" style="padding:7px 11px;font-size:0.81rem;max-width:300px">
               <option value="__ALL__">All Indexed Courses</option>
             </select>
+            <button type="button" class="btn sm emerald" id="btnPicsMode" title="Toggle Internal Study Visual Cards (NServer + iLearn Slides)">🖼 Pics: Auto</button>
+            <button type="button" class="btn sm" id="btnQuiz" title="Generate 5-Question Grounded Quiz">⚡ 5Q Quiz</button>
             <button type="button" class="btn sm primary" id="btnNewChatTop">+ New Chat</button>
           </div>
         </div>
@@ -61,14 +63,16 @@
     let sessionsList = [];
     let mreadHistory = [];
     let coursesLoaded = false;
+    let coursesLoading = false;
     let sessionsLoaded = false;
+    let sessionsLoading = false;
     let isAsking = false;
+    let picsMode = 'auto'; // auto | off
 
-    // Initialize shared shell FIRST before binding DOM references
     MasterPi.init('mread', "Cannai's mRead", d => {
       if (d.gateway && d.gateway.online) {
-        if (!coursesLoaded) loadCourses();
-        if (!sessionsLoaded) loadSessions(false);
+        if (!coursesLoaded && !coursesLoading) loadCourses();
+        if (!sessionsLoaded && !sessionsLoading) loadSessions(false);
       }
     });
 
@@ -80,19 +84,105 @@
     const histList = document.getElementById('histList');
     const btnToggleHist = document.getElementById('btnToggleHist');
     const btnAsk = document.getElementById('btnAsk');
+    const btnQuiz = document.getElementById('btnQuiz');
+
+    function picProxyUrl(img) {
+      if (!img) return '';
+      const raw = String(img.url || img.local_url || '');
+      const m = raw.match(/[?&]f=([^&]+)/);
+      if (m) return `/api/mread/pic?f=${m[1]}`;
+      if (img.file) return `/api/mread/pic?f=${encodeURIComponent(img.file)}`;
+      return raw;
+    }
 
     function renderWelcome() {
       chatBox.innerHTML = `
         <div class="chat-msg bot">
           <div class="chat-role-lbl"><span>🧠 Cannai's mRead</span><span style="color:var(--text-muted);font-weight:500">• Grounded in iLearn</span></div>
           <div class="chat-bubble">
-            Ask anything from your indexed courses. Every conversation is automatically saved and synced across your laptop, phone, and Master Pi — click <b>☰ History</b> anytime to continue any past session.
+            Ask anything from your indexed courses, get internal visual cards from your Study Vault &amp; slides, or tap <b>⚡ 5Q Quiz</b> to test yourself. Every conversation stays synced across your laptop, phone, and Master Pi.
           </div>
         </div>
       `;
     }
 
-    function appendTurn(role, content, citations = [], model = '') {
+    function renderQuizWidget(quiz) {
+      const card = document.createElement('div');
+      card.className = 'quiz-card';
+      const qs = Array.isArray(quiz.questions) ? quiz.questions : [];
+      const submitted = !!quiz.submitted;
+      const userAns = Array.isArray(quiz.user_answers) ? [...quiz.user_answers] : new Array(qs.length).fill(-1);
+
+      function draw() {
+        const hdrScore = submitted
+          ? `<span class="nav-pill emerald">Score: ${quiz.score}/${quiz.total}</span>`
+          : `<span class="nav-pill purple">5Q Grounded Quiz</span>`;
+        card.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <b style="font-size:0.98rem;color:#fff">⚡ ${MasterPi.esc(quiz.quiz_title || '5-Question Quiz')}</b>
+            ${hdrScore}
+          </div>
+          ${qs.map((q, qi) => {
+            const picked = userAns[qi];
+            const opts = Array.isArray(q.options) ? q.options : [];
+            return `
+              <div class="quiz-q">
+                <div style="font-size:0.88rem;font-weight:700;color:#f8fafc">${qi + 1}. ${MasterPi.esc(q.question)}</div>
+                ${opts.map((opt, oi) => {
+                  let cls = '';
+                  if (submitted) {
+                    if (oi === Number(q.correct_index)) cls = 'correct';
+                    else if (oi === picked) cls = 'wrong';
+                  } else if (oi === picked) {
+                    cls = 'selected';
+                  }
+                  return `<button type="button" class="quiz-opt ${cls}" data-qi="${qi}" data-oi="${oi}" ${submitted ? 'disabled' : ''}>
+                    <b>${String.fromCharCode(65 + oi)}.</b> <span>${MasterPi.esc(opt)}</span>
+                  </button>`;
+                }).join('')}
+                ${submitted && q.explanation ? `<div style="margin-top:8px;font-size:0.78rem;color:#cbd5e1;line-height:1.45">💡 ${MasterPi.esc(q.explanation)}</div>` : ''}
+              </div>
+            `;
+          }).join('')}
+          ${!submitted ? `<div style="display:flex;justify-content:flex-end"><button type="button" class="btn indigo" data-submit-quiz="1">Submit &amp; Grade Quiz</button></div>` : ''}
+        `;
+
+        card.querySelectorAll('.quiz-opt').forEach(btn => {
+          btn.onclick = () => {
+            userAns[Number(btn.dataset.qi)] = Number(btn.dataset.oi);
+            draw();
+          };
+        });
+        const subBtn = card.querySelector('[data-submit-quiz]');
+        if (subBtn) {
+          subBtn.onclick = async () => {
+            subBtn.disabled = true;
+            subBtn.textContent = 'Grading...';
+            const res = await MasterPi.postJson('/api/mread/submit_quiz', {
+              attempt_id: quiz.attempt_id,
+              answers: userAns,
+            });
+            if (res.ok) {
+              quiz.submitted = true;
+              quiz.score = res.score;
+              quiz.total = res.total;
+              quiz.user_answers = res.user_answers || userAns;
+              if (Array.isArray(res.sessions)) { sessionsList = res.sessions; renderSessions(); }
+              MasterPi.toast(`Quiz graded: ${res.score}/${res.total}!`);
+              draw();
+            } else {
+              subBtn.disabled = false;
+              subBtn.textContent = 'Submit & Grade Quiz';
+              MasterPi.toast(res.error || 'Could not submit quiz');
+            }
+          };
+        }
+      }
+      draw();
+      return card;
+    }
+
+    function appendTurn(role, content, citations = [], model = '', images = [], quiz = null) {
       const wrap = document.createElement('div');
       wrap.className = 'chat-msg ' + (role === 'user' ? 'user' : 'bot');
       if (role === 'user') {
@@ -106,13 +196,35 @@
           }
           return `<span class="cite-pill">📄 ${MasterPi.esc(title)}</span>`;
         }).join('');
+
+        const picCards = (images || []).filter(Boolean).slice(0, 3).map(im => {
+          const u = picProxyUrl(im);
+          const cap = im.caption || im.title || im.source_label || 'Study Visual';
+          const badge = im.badge || im.tier_label || 'Vault';
+          return `
+            <div class="mread-pic-card">
+              <a href="${MasterPi.esc(u)}" target="_blank" rel="noopener noreferrer">
+                <img src="${MasterPi.esc(u)}" alt="${MasterPi.esc(cap)}" loading="lazy" />
+              </a>
+              <div class="mread-pic-cap">
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${MasterPi.esc(cap)}</span>
+                <span class="nav-pill emerald">${MasterPi.esc(badge)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
         wrap.innerHTML = `
           <div class="chat-role-lbl"><span>🧠 Cannai's mRead</span>${model ? `<span style="color:var(--text-muted);font-weight:500">• ${MasterPi.esc(model)}</span>` : ''}</div>
           <div class="chat-bubble">
-            <div class="md-body">${MasterPi.renderMd(content)}</div>
+            ${quiz ? '' : `<div class="md-body">${MasterPi.renderMd(content)}</div>`}
+            ${picCards ? `<div class="mread-pics-grid">${picCards}</div>` : ''}
             ${cites ? `<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:4px">${cites}</div>` : ''}
           </div>
         `;
+        if (quiz) {
+          wrap.querySelector('.chat-bubble').prepend(renderQuizWidget(quiz));
+        }
       }
       chatBox.appendChild(wrap);
       scrollBox.scrollTop = scrollBox.scrollHeight;
@@ -128,22 +240,39 @@
       histList.innerHTML = sessionsList.map(s => {
         const dt = (s.updated_at || s.created_at || '').slice(0, 16).replace('T', ' ');
         const cnt = s.message_count != null ? `${s.message_count} msgs` : '';
+        const qBadge = s.last_quiz_score ? ` • ⚡ ${s.last_quiz_score}` : '';
+        const pinned = !!Number(s.pinned || 0);
         return `
           <div class="hist-item ${s.id === activeSessionId ? 'active' : ''}" data-sid="${MasterPi.esc(s.id)}">
             <div style="min-width:0;flex:1">
-              <div class="hist-title">${MasterPi.esc(s.title || 'Study Session')}</div>
-              <div class="hist-meta">${MasterPi.esc(s.course_label || 'All Courses')}${cnt ? ' • ' + cnt : ''}${dt ? ' • ' + dt : ''}</div>
+              <div class="hist-title">${pinned ? '📌 ' : ''}${MasterPi.esc(s.title || 'Study Session')}</div>
+              <div class="hist-meta">${MasterPi.esc(s.course_label || 'All Courses')}${cnt ? ' • ' + cnt : ''}${qBadge}${dt ? ' • ' + dt : ''}</div>
             </div>
-            <button type="button" class="hist-del" data-del="${MasterPi.esc(s.id)}" title="Delete chat">✕</button>
+            <div style="display:flex;gap:2px">
+              <button type="button" class="hist-del" data-pin="${MasterPi.esc(s.id)}" data-pinned="${pinned ? '1' : '0'}" title="${pinned ? 'Unpin' : 'Pin session'}">${pinned ? '📌' : '📍'}</button>
+              <button type="button" class="hist-del" data-del="${MasterPi.esc(s.id)}" title="Delete chat">✕</button>
+            </div>
           </div>
         `;
       }).join('');
 
       histList.querySelectorAll('[data-sid]').forEach(el => {
         el.onclick = e => {
-          if (e.target.dataset.del) return;
+          if (e.target.dataset.del || e.target.dataset.pin) return;
           openSession(el.dataset.sid);
           if (window.innerWidth <= 820) histDrawer.classList.add('hidden');
+        };
+      });
+      histList.querySelectorAll('[data-pin]').forEach(btn => {
+        btn.onclick = async e => {
+          e.stopPropagation();
+          const nextPin = btn.dataset.pinned === '1' ? 0 : 1;
+          const d = await MasterPi.postJson('/api/mread/update_session', { id: btn.dataset.pin, pinned: nextPin });
+          if (d.ok) {
+            sessionsList = d.sessions || sessionsList;
+            renderSessions();
+            MasterPi.toast(nextPin ? 'Session pinned' : 'Session unpinned');
+          }
         };
       });
       histList.querySelectorAll('[data-del]').forEach(btn => {
@@ -172,7 +301,8 @@
     }
 
     async function loadCourses() {
-      if (coursesLoaded) return;
+      if (coursesLoaded || coursesLoading) return;
+      coursesLoading = true;
       try {
         const r = await fetch('/api/mread/courses', { cache: 'no-store' });
         const d = await r.json();
@@ -187,10 +317,14 @@
         if (prevVal && Array.from(scopeEl.options).some(o => o.value === prevVal)) {
           scopeEl.value = prevVal;
         }
-      } catch {}
+      } catch {} finally {
+        coursesLoading = false;
+      }
     }
 
     async function loadSessions(autoOpenLatest = false) {
+      if (sessionsLoading) return;
+      sessionsLoading = true;
       try {
         const r = await fetch('/api/mread/sessions', { cache: 'no-store' });
         const d = await r.json();
@@ -211,6 +345,8 @@
         }
       } catch {
         if (!chatBox.children.length) renderWelcome();
+      } finally {
+        sessionsLoading = false;
       }
     }
 
@@ -238,7 +374,7 @@
         } else {
           msgs.forEach(m => {
             mreadHistory.push({ role: m.role, content: m.content });
-            appendTurn(m.role, m.content, m.citations || [], m.model || '');
+            appendTurn(m.role, m.content, m.citations || [], m.model || '', m.images || [], m.quiz || null);
           });
         }
       } catch {
@@ -263,6 +399,7 @@
       scrollBox.scrollTop = scrollBox.scrollHeight;
 
       btnAsk.disabled = true;
+      btnQuiz.disabled = true;
       btnAsk.textContent = 'Thinking...';
       try {
         const d = await MasterPi.postJson('/api/mread/ask', {
@@ -270,13 +407,14 @@
           course_filter: scopeEl.value,
           session_id: activeSessionId,
           history: mreadHistory.slice(-6),
+          pics_mode: picsMode,
         });
         pending.remove();
         if (d.ok) {
           if (d.session_id) activeSessionId = d.session_id;
           if (Array.isArray(d.sessions)) sessionsList = d.sessions;
           mreadHistory.push({ role: 'user', content: prompt }, { role: 'assistant', content: d.answer });
-          appendTurn('assistant', d.answer, d.citations || [], d.model || '');
+          appendTurn('assistant', d.answer, d.citations || [], d.model || '', d.images || [], null);
           if (d.session) {
             document.getElementById('sessionSub').textContent = `${d.session.title} • ${d.course_label || 'All Courses'}`;
           }
@@ -290,14 +428,58 @@
       } finally {
         isAsking = false;
         btnAsk.disabled = false;
+        btnQuiz.disabled = false;
         btnAsk.textContent = 'Ask Cannai';
         inputEl.focus();
+      }
+    }
+
+    async function generateQuiz() {
+      if (isAsking) return;
+      const topic = prompt('Optional quiz focus topic (leave blank for full course):') || '';
+      isAsking = true;
+      if (!mreadHistory.length && !activeSessionId) chatBox.innerHTML = '';
+      const pending = document.createElement('div');
+      pending.className = 'chat-msg bot';
+      pending.innerHTML = '<div class="chat-role-lbl"><span>⚡ Cannai Quiz Engine</span></div><div class="chat-bubble" style="color:var(--text-secondary)">Generating grounded 5-question quiz from your notes...</div>';
+      chatBox.appendChild(pending);
+      scrollBox.scrollTop = scrollBox.scrollHeight;
+      btnAsk.disabled = true;
+      btnQuiz.disabled = true;
+      try {
+        const d = await MasterPi.postJson('/api/mread/quiz', {
+          course_filter: scopeEl.value,
+          session_id: activeSessionId,
+          topic: topic.trim(),
+        });
+        pending.remove();
+        if (d.ok && d.quiz) {
+          if (d.session_id) activeSessionId = d.session_id;
+          if (Array.isArray(d.sessions)) sessionsList = d.sessions;
+          appendTurn('assistant', d.quiz.quiz_title || '5Q Quiz', d.citations || [], d.model || '', [], d.quiz);
+          renderSessions();
+        } else {
+          appendTurn('assistant', `⚠️ ${d.error || 'Quiz generation unavailable right now.'}`);
+        }
+      } catch {
+        pending.remove();
+        appendTurn('assistant', '⚠️ Could not reach Cannai Quiz Engine.');
+      } finally {
+        isAsking = false;
+        btnAsk.disabled = false;
+        btnQuiz.disabled = false;
       }
     }
 
     btnToggleHist.onclick = () => histDrawer.classList.toggle('hidden');
     document.getElementById('btnNewChat').onclick = startFreshView;
     document.getElementById('btnNewChatTop').onclick = startFreshView;
+    btnQuiz.onclick = generateQuiz;
+    document.getElementById('btnPicsMode').onclick = e => {
+      picsMode = picsMode === 'auto' ? 'off' : 'auto';
+      e.target.textContent = picsMode === 'auto' ? '🖼 Pics: Auto' : '🖼 Pics: Off';
+      e.target.classList.toggle('emerald', picsMode === 'auto');
+    };
     document.getElementById('mreadForm').onsubmit = e => {
       e.preventDefault();
       const v = inputEl.value;

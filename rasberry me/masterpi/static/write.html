@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wakina Write — Pi-First Markdown Studio</title>
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body>
+  <div id="appRoot" data-bleed="1">
+    <div class="ww-shell">
+      <!-- Slim Top Studio Bar -->
+      <div class="mspot-topbar">
+        <div style="display:flex;align-items:center;gap:9px">
+          <button type="button" class="icon-btn" id="btnToggleRail" title="Toggle Notes Sidebar" style="width:30px;height:30px">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/>
+            </svg>
+          </button>
+          <span style="font-size:0.98rem;font-weight:800;letter-spacing:-0.02em;color:#38bdf8">Wakina Write</span>
+          <span class="nav-pill emerald" id="wwSavePill" title="Pi Local Save & iLearn Sync Status">● Ready on Pi</span>
+        </div>
+
+        <div class="ww-view-toggle" role="tablist" aria-label="Editor View">
+          <button type="button" class="active" data-view="write">Write</button>
+          <button type="button" data-view="split">Split</button>
+          <button type="button" data-view="read">Read</button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:7px">
+          <button type="button" class="btn sm" id="btnSyncIlearn" title="Sync Wakina Write notes to PC iLearn now">↻ Sync iLearn</button>
+          <button type="button" class="btn sm primary" id="btnNewNote">+ New Note</button>
+        </div>
+      </div>
+
+      <!-- 2-Column Calm Workspace -->
+      <div class="ww-main" id="wwMain">
+        <!-- LEFT RAIL: Search + Folder Dropdown + Note Cards -->
+        <aside class="ww-rail">
+          <div class="ww-rail-head">
+            <div class="mspot-search-wrap" style="max-width:none;min-width:0">
+              <span class="mspot-search-ico">🔍</span>
+              <input id="wwSearch" autocomplete="off" placeholder="Search Wakina notes..." />
+            </div>
+            <div class="mspot-dd-row">
+              <select id="wwFolderFilter" class="mspot-select" aria-label="Filter Folder">
+                <option value="all">All Folders (0)</option>
+              </select>
+              <select id="wwPinFilter" class="mspot-select" aria-label="Filter Pinned">
+                <option value="0">All Notes</option>
+                <option value="1">📌 Pinned Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="ww-list" id="wwList">
+            <div style="color:var(--text-muted);text-align:center;padding:28px;font-size:0.82rem">Loading Wakina notes...</div>
+          </div>
+
+          <div class="mspot-pager">
+            <span id="wwRailFooter">0 notes on Wakina Pi</span>
+            <span id="wwSyncFooter" style="color:var(--emerald)">● Synced</span>
+          </div>
+        </aside>
+
+        <!-- RIGHT CANVAS: Distraction-Free Markdown Studio -->
+        <section class="ww-stage">
+          <!-- Meta & Formatting Strip -->
+          <div class="ww-editor-bar">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <select id="wwNoteFolder" class="mspot-select" style="width:auto;min-width:118px;height:28px;font-size:0.73rem" title="Note Folder / Course">
+                <option value="Inbox">Inbox</option>
+                <option value="Lecture">Lecture</option>
+                <option value="Ideas">Ideas</option>
+                <option value="Projects">Projects</option>
+                <option value="Meeting">Meeting</option>
+              </select>
+              <button type="button" class="btn xs" id="btnCustomFolder" title="Set custom folder or course (e.g. SCS 2210)">+ Folder</button>
+              <button type="button" class="nav-pill cyan" id="btnCourseHint" style="display:none;cursor:pointer;border:1px solid rgba(56,189,248,0.45)" title="Assign detected iLearn course as folder"></button>
+              <div class="ww-color-dots" id="wwColorDots" title="Note Accent Color">
+                <button type="button" data-color="cyan" class="active" style="background:#38bdf8"></button>
+                <button type="button" data-color="purple" style="background:#a855f7"></button>
+                <button type="button" data-color="emerald" style="background:#10b981"></button>
+                <button type="button" data-color="amber" style="background:#f59e0b"></button>
+                <button type="button" data-color="rose" style="background:#f43f5e"></button>
+                <button type="button" data-color="indigo" style="background:#818cf8"></button>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span id="wwWordCount" style="font-size:0.72rem;color:var(--text-muted);font-family:monospace">0 words</span>
+              <button type="button" class="btn xs" id="btnPinNote" title="Pin note to top">📌 Pin</button>
+              <button type="button" class="btn xs" id="btnExportMd" title="Download Markdown file">⬇ .md</button>
+              <button type="button" class="btn xs danger" id="btnDeleteNote" title="Delete note">🗑</button>
+            </div>
+          </div>
+
+          <!-- Markdown Formatting Ribbon -->
+          <div class="ww-fmt-bar" id="wwFmtBar">
+            <button type="button" data-md="h1">H1</button>
+            <button type="button" data-md="h2">H2</button>
+            <button type="button" data-md="bold"><b>B</b></button>
+            <button type="button" data-md="italic"><i>I</i></button>
+            <button type="button" data-md="check">☑ Task</button>
+            <button type="button" data-md="bullet">• List</button>
+            <button type="button" data-md="code">&lt;/&gt; Code</button>
+            <button type="button" data-md="quote">❝ Quote</button>
+            <input id="wwTagsInput" class="ww-tags-in" placeholder="tags: comma, separated" />
+          </div>
+
+          <!-- Editor + Live Preview Body -->
+          <div class="ww-canvas mode-write" id="wwCanvas">
+            <div class="ww-write-pane">
+              <input id="wwTitle" class="ww-title-in" placeholder="Untitled Note..." autocomplete="off" />
+              <textarea id="wwBody" class="ww-body-in" placeholder="Start writing — saves straight to Wakina Pi in ~10ms, then syncs automatically to iLearn &amp; Gateway..."></textarea>
+            </div>
+            <div class="ww-read-pane" id="wwPreview">
+              <h1 id="wwPrevTitle" style="font-size:1.75rem;font-weight:800;margin-bottom:14px;letter-spacing:-0.02em"></h1>
+              <div class="md-body" id="wwPrevBody"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="/assets/shell.js"></script>
+  <script>
+    const COLORS = {
+      cyan: '#38bdf8', purple: '#a855f7', emerald: '#10b981',
+      amber: '#f59e0b', rose: '#f43f5e', indigo: '#818cf8'
+    };
+
+    let notes = [];
+    let activeNote = null;
+    let activeFolderFilter = 'all';
+    let pinnedOnly = false;
+    let viewMode = 'write'; // write | split | read
+    let activeColor = 'cyan';
+    let saveTimer = null;
+    let dirty = false;
+    let saving = false;
+
+    const wwTitle = document.getElementById('wwTitle');
+    const wwBody = document.getElementById('wwBody');
+    const wwTags = document.getElementById('wwTagsInput');
+    const wwNoteFolder = document.getElementById('wwNoteFolder');
+    const wwSavePill = document.getElementById('wwSavePill');
+    const wwCanvas = document.getElementById('wwCanvas');
+
+    MasterPi.init('write', 'Wakina Write', d => {
+      const ws = d.write || {};
+      const pend = ws.pending_sync || 0;
+      const sf = document.getElementById('wwSyncFooter');
+      if (ws.syncing) {
+        sf.textContent = '↻ Syncing iLearn...';
+        sf.style.color = 'var(--sky)';
+      } else if (pend > 0) {
+        sf.textContent = `● ${pend} queued for iLearn`;
+        sf.style.color = 'var(--amber)';
+      } else {
+        sf.textContent = '● Synced to iLearn';
+        sf.style.color = 'var(--emerald)';
+      }
+    });
+
+    function ensureFolderOption(sel, name) {
+      if (!name) return;
+      const exists = Array.from(sel.options).some(o => o.value.toLowerCase() === name.toLowerCase());
+      if (!exists) {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        sel.appendChild(opt);
+      }
+    }
+
+    function setColorDot(color) {
+      activeColor = COLORS[color] ? color : 'cyan';
+      document.querySelectorAll('#wwColorDots button').forEach(b => {
+        b.classList.toggle('active', b.dataset.color === activeColor);
+      });
+    }
+
+    function renderMarkdownInteractive(md) {
+      let html = MasterPi.renderMd(md || '_Empty note — switch to Write to start typing._');
+      let idx = 0;
+      html = html.replace(/<li>\[ \]\s*/g, () => `<li class="ww-chk-li"><input type="checkbox" data-chk="${idx++}" /> `);
+      html = html.replace(/<li>\[x\]\s*/gi, () => `<li class="ww-chk-li done"><input type="checkbox" data-chk="${idx++}" checked /> `);
+      return html;
+    }
+
+    function updatePreviewAndMeta() {
+      const text = wwBody.value || '';
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      document.getElementById('wwWordCount').textContent = `${words} word${words === 1 ? '' : 's'}`;
+      document.getElementById('wwPrevTitle').textContent = wwTitle.value.trim() || 'Untitled Note';
+      const pb = document.getElementById('wwPrevBody');
+      pb.innerHTML = renderMarkdownInteractive(text);
+
+      // Interactive checkboxes inside Read/Split preview!
+      pb.querySelectorAll('input[data-chk]').forEach(chk => {
+        chk.onchange = () => {
+          const targetIdx = Number(chk.dataset.chk);
+          let seen = 0;
+          wwBody.value = wwBody.value.replace(/^(\s*[-*]\s*)\[([ xX])\]/gm, (m, pre, state) => {
+            if (seen++ === targetIdx) {
+              return `${pre}[${chk.checked ? 'x' : ' '}]`;
+            }
+            return m;
+          });
+          scheduleSave();
+          updatePreviewAndMeta();
+        };
+      });
+
+      // Course code hint (e.g. SCS 2210)
+      const hintMatch = (wwTitle.value + ' ' + text.slice(0, 300)).match(/\b(SCS|SCI|SIA)\s*[-_]?\s*(\d{4})\b/i);
+      const hintBtn = document.getElementById('btnCourseHint');
+      if (hintMatch) {
+        let c = `${hintMatch[1].toUpperCase()} ${hintMatch[2]}`;
+        if ((hintMatch[1].toUpperCase() === 'SCI' || hintMatch[1].toUpperCase() === 'SIA') && hintMatch[2] === '2101') c = 'SCS 2110';
+        if (wwNoteFolder.value.toUpperCase() !== c) {
+          hintBtn.style.display = 'inline-flex';
+          hintBtn.textContent = `🎓 Link ${c}`;
+          hintBtn.dataset.course = c;
+        } else {
+          hintBtn.style.display = 'none';
+        }
+      } else {
+        hintBtn.style.display = 'none';
+      }
+    }
+
+    function renderList() {
+      const list = document.getElementById('wwList');
+      document.getElementById('wwRailFooter').textContent = `${notes.length} note${notes.length === 1 ? '' : 's'} on Wakina Pi`;
+      if (!notes.length) {
+        list.innerHTML = '<div style="color:var(--text-muted);text-align:center;padding:28px;font-size:0.82rem">No notes match yet — click <b>+ New Note</b>.</div>';
+        return;
+      }
+      list.innerHTML = notes.map(n => {
+        const act = activeNote && activeNote.id === n.id;
+        const c = COLORS[n.color] || COLORS.cyan;
+        const when = (n.updated_at || '').slice(5, 16).replace('T', ' ');
+        return `
+          <div class="ww-card ${act ? 'active' : ''}" data-nid="${MasterPi.esc(n.id)}" style="border-left-color:${c}">
+            <div class="ww-card-top">
+              <span class="ww-card-title">${n.pinned ? '📌 ' : ''}${MasterPi.esc(n.title || 'Untitled Note')}</span>
+              <span class="ww-sync-dot ${n.synced ? 'ok' : 'pend'}" title="${n.synced ? 'Synced to iLearn' : 'Saved on Pi (queued for iLearn)'}"></span>
+            </div>
+            <div class="ww-card-prev">${MasterPi.esc(n.preview || 'Empty note...')}</div>
+            <div class="ww-card-meta">
+              <span class="ww-folder-tag">${MasterPi.esc(n.folder || 'Inbox')}</span>
+              <span>${MasterPi.esc(when)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.ww-card').forEach(el => {
+        el.onclick = () => openNote(el.dataset.nid);
+      });
+    }
+
+    function updateFoldersDropdown(folders) {
+      const sel = document.getElementById('wwFolderFilter');
+      const total = (folders || []).reduce((a, f) => a + (f.count || 0), 0);
+      sel.innerHTML = `<option value="all">All Folders (${total})</option>` +
+        (folders || []).map(f => `<option value="${MasterPi.esc(f.name)}">${MasterPi.esc(f.name)} (${f.count})</option>`).join('');
+      sel.value = activeFolderFilter;
+      sel.classList.toggle('is-filtered', activeFolderFilter !== 'all');
+      (folders || []).forEach(f => ensureFolderOption(wwNoteFolder, f.name));
+    }
+
+    async function loadNotes(selectFirstIfNone = false) {
+      const q = document.getElementById('wwSearch').value.trim();
+      const url = `/api/write/notes?q=${encodeURIComponent(q)}&folder=${encodeURIComponent(activeFolderFilter)}&pinned=${pinnedOnly ? '1' : '0'}`;
+      try {
+        const r = await fetch(url, { cache: 'no-store' });
+        const d = await r.json();
+        if (!d.ok) return;
+        notes = d.notes || [];
+        updateFoldersDropdown((d.stats && d.stats.folders) || []);
+        renderList();
+        if (selectFirstIfNone && !activeNote && notes.length) {
+          await openNote(notes[0].id);
+        }
+      } catch {
+        MasterPi.toast('Could not load Wakina notes');
+      }
+    }
+
+    async function openNote(id) {
+      if (dirty && activeNote) await saveActiveNow();
+      try {
+        const r = await fetch(`/api/write/note?id=${encodeURIComponent(id)}`, { cache: 'no-store' });
+        const d = await r.json();
+        if (!d.ok || !d.note) return;
+        activeNote = d.note;
+        dirty = false;
+        wwTitle.value = activeNote.title || '';
+        wwBody.value = activeNote.content || '';
+        wwTags.value = (activeNote.tags || []).join(', ');
+        ensureFolderOption(wwNoteFolder, activeNote.folder || 'Inbox');
+        wwNoteFolder.value = activeNote.folder || 'Inbox';
+        setColorDot(activeNote.color || 'cyan');
+        const pinBtn = document.getElementById('btnPinNote');
+        pinBtn.textContent = activeNote.pinned ? '📌 Pinned' : '📌 Pin';
+        pinBtn.classList.toggle('chip-on', !!activeNote.pinned);
+        wwSavePill.textContent = activeNote.synced ? '● Synced to iLearn' : '● Saved on Pi';
+        wwSavePill.className = 'nav-pill ' + (activeNote.synced ? 'emerald' : 'amber');
+        updatePreviewAndMeta();
+        renderList();
+      } catch {}
+    }
+
+    async function createNewNote(prefillTitle = '') {
+      if (dirty && activeNote) await saveActiveNow();
+      const folder = activeFolderFilter !== 'all' ? activeFolderFilter : 'Inbox';
+      const d = await MasterPi.postJson('/api/write/save', {
+        title: prefillTitle || 'Untitled Note',
+        content: '',
+        folder,
+        color: 'cyan',
+        tags: [],
+        source_device: 'Wakina Web',
+      });
+      if (d.ok && d.note) {
+        activeNote = d.note;
+        await loadNotes(false);
+        await openNote(d.note.id);
+        setViewMode(viewMode === 'read' ? 'write' : viewMode);
+        wwTitle.focus();
+        wwTitle.select();
+        wwSavePill.textContent = `● Saved on Pi (${d.save_ms}ms)`;
+      }
+    }
+
+    function scheduleSave() {
+      dirty = true;
+      wwSavePill.textContent = '● Editing...';
+      wwSavePill.className = 'nav-pill cyan';
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveActiveNow, 450);
+    }
+
+    async function saveActiveNow() {
+      if (saving) return;
+      clearTimeout(saveTimer);
+      if (!activeNote) {
+        if (!wwTitle.value.trim() && !wwBody.value.trim()) return;
+      }
+      saving = true;
+      try {
+        const payload = {
+          id: activeNote ? activeNote.id : '',
+          title: wwTitle.value.trim() || 'Untitled Note',
+          content: wwBody.value,
+          folder: wwNoteFolder.value || 'Inbox',
+          color: activeColor,
+          pinned: activeNote ? !!activeNote.pinned : false,
+          tags: wwTags.value,
+          base_version: activeNote ? activeNote.version : null,
+          source_device: 'Wakina Web',
+        };
+        const d = await MasterPi.postJson('/api/write/save', payload);
+        if (d.ok && d.note) {
+          activeNote = d.note;
+          dirty = false;
+          wwSavePill.textContent = `● Saved on Pi (${d.save_ms}ms)`;
+          wwSavePill.className = 'nav-pill emerald';
+          if (d.conflict_copy_id) {
+            MasterPi.toast('Saved newer version + kept [Conflict Copy]');
+          }
+          await loadNotes(false);
+        }
+      } catch {
+        wwSavePill.textContent = '⚠️ Save error';
+        wwSavePill.className = 'nav-pill rose';
+      } finally {
+        saving = false;
+      }
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      wwCanvas.className = `ww-canvas mode-${mode}`;
+      document.querySelectorAll('.ww-view-toggle button').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === mode);
+      });
+      document.getElementById('wwFmtBar').style.display = mode === 'read' ? 'none' : 'flex';
+      if (mode !== 'write') updatePreviewAndMeta();
+    }
+
+    function applyFormat(kind) {
+      const s = wwBody.selectionStart, e = wwBody.selectionEnd;
+      const val = wwBody.value;
+      const sel = val.slice(s, e) || (kind === 'bold' ? 'bold' : (kind === 'italic' ? 'italic' : 'text'));
+      const map = {
+        h1: `\n# ${sel}`,
+        h2: `\n## ${sel}`,
+        bold: `**${sel}**`,
+        italic: `*${sel}*`,
+        check: `\n- [ ] ${sel}`,
+        bullet: `\n- ${sel}`,
+        code: sel.includes('\n') ? `\n\`\`\`\n${sel}\n\`\`\`\n` : `\`${sel}\``,
+        quote: `\n> ${sel}`,
+      };
+      const rep = map[kind] || sel;
+      wwBody.value = val.slice(0, s) + rep + val.slice(e);
+      wwBody.focus();
+      wwBody.setSelectionRange(s + rep.length, s + rep.length);
+      updatePreviewAndMeta();
+      scheduleSave();
+    }
+
+    wwTitle.oninput = () => { updatePreviewAndMeta(); scheduleSave(); };
+    wwBody.oninput = () => { updatePreviewAndMeta(); scheduleSave(); };
+    wwTags.oninput = scheduleSave;
+    wwNoteFolder.onchange = () => { updatePreviewAndMeta(); scheduleSave(); };
+
+    document.querySelectorAll('#wwColorDots button').forEach(b => {
+      b.onclick = () => { setColorDot(b.dataset.color); scheduleSave(); };
+    });
+    document.querySelectorAll('.ww-view-toggle button').forEach(b => {
+      b.onclick = () => setViewMode(b.dataset.view);
+    });
+    document.querySelectorAll('#wwFmtBar button[data-md]').forEach(b => {
+      b.onclick = () => applyFormat(b.dataset.md);
+    });
+    document.getElementById('btnCourseHint').onclick = e => {
+      const c = e.currentTarget.dataset.course;
+      if (!c) return;
+      ensureFolderOption(wwNoteFolder, c);
+      wwNoteFolder.value = c;
+      updatePreviewAndMeta();
+      scheduleSave();
+      MasterPi.toast(`Linked note to iLearn course ${c}`);
+    };
+    document.getElementById('btnCustomFolder').onclick = () => {
+      const name = prompt('Folder or iLearn course name (e.g. SCS 2210, Research):');
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      ensureFolderOption(wwNoteFolder, clean);
+      wwNoteFolder.value = clean;
+      scheduleSave();
+    };
+    document.getElementById('btnPinNote').onclick = async () => {
+      if (!activeNote) return;
+      if (dirty) await saveActiveNow();
+      const d = await MasterPi.postJson('/api/write/pin', { id: activeNote.id });
+      if (d.ok && d.note) {
+        activeNote = d.note;
+        const pinBtn = document.getElementById('btnPinNote');
+        pinBtn.textContent = activeNote.pinned ? '📌 Pinned' : '📌 Pin';
+        pinBtn.classList.toggle('chip-on', !!activeNote.pinned);
+        MasterPi.toast(activeNote.pinned ? '📌 Pinned to top' : 'Unpinned');
+        loadNotes(false);
+      }
+    };
+    document.getElementById('btnExportMd').onclick = () => {
+      if (!activeNote) return;
+      const blob = new Blob([`# ${wwTitle.value || 'Untitled'}\n\n${wwBody.value || ''}`], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (wwTitle.value || 'wakina-note').replace(/[^a-zA-Z0-9._ -]/g, '_').slice(0, 60) + '.md';
+      a.click();
+    };
+    document.getElementById('btnDeleteNote').onclick = async () => {
+      if (!activeNote) return;
+      if (!confirm(`Delete "${activeNote.title}" from Wakina Pi & iLearn?`)) return;
+      const d = await MasterPi.postJson('/api/write/delete', { id: activeNote.id });
+      if (d.ok) {
+        activeNote = null;
+        dirty = false;
+        wwTitle.value = '';
+        wwBody.value = '';
+        wwTags.value = '';
+        MasterPi.toast('Note deleted');
+        await loadNotes(true);
+      }
+    };
+    document.getElementById('btnSyncIlearn').onclick = async () => {
+      if (dirty) await saveActiveNow();
+      MasterPi.toast('Syncing Wakina Write → iLearn...');
+      const d = await MasterPi.postJson('/api/write/sync', { force_all: true });
+      if (d.ok) {
+        MasterPi.toast(`✓ Synced ${d.synced_count || 0} note(s) to iLearn!`);
+        wwSavePill.textContent = '● Synced to iLearn';
+        wwSavePill.className = 'nav-pill emerald';
+        loadNotes(false);
+      } else {
+        MasterPi.toast(d.error || 'Gateway PC offline — safely saved on Wakina Pi');
+      }
+    };
+    document.getElementById('btnNewNote').onclick = () => createNewNote();
+    document.getElementById('btnToggleRail').onclick = () => document.getElementById('wwMain').classList.toggle('rail-collapsed');
+
+    let srchTmr = null;
+    document.getElementById('wwSearch').oninput = () => {
+      clearTimeout(srchTmr);
+      srchTmr = setTimeout(() => loadNotes(false), 120);
+    };
+    document.getElementById('wwFolderFilter').onchange = e => {
+      activeFolderFilter = e.target.value;
+      loadNotes(false);
+    };
+    document.getElementById('wwPinFilter').onchange = e => {
+      pinnedOnly = e.target.value === '1';
+      loadNotes(false);
+    };
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveActiveNow();
+      }
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const qInit = params.get('q') || '';
+    const idInit = params.get('id') || '';
+    if (params.get('new') === '1') {
+      loadNotes(false).then(() => createNewNote(qInit));
+    } else if (idInit) {
+      loadNotes(false).then(() => openNote(idInit));
+    } else {
+      if (qInit) document.getElementById('wwSearch').value = qInit;
+      loadNotes(true);
+    }
+  </script>
+</body>
+</html>
