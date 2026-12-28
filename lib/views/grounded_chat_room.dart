@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-import 'package:uuid/uuid.dart';
+import 'package:flutter/services.dart';
 import '../core/app_icons.dart';
 import '../core/theme.dart';
 import '../models/workspace_project.dart';
@@ -10,19 +9,24 @@ import '../services/database_service.dart';
 import '../services/grounded_chat_service.dart';
 import '../services/rag_index_service.dart';
 import '../services/workspace_mirror_service.dart';
-import '../widgets/glass_container.dart';
-import '../widgets/icon_first_button.dart';
+import '../services/workspace_telemetry_service.dart';
+import '../widgets/lab_brand_mark.dart';
+import '../widgets/rich_markdown_view.dart';
 
-/// mRead-Inspired Grounded Cross-Project AI Architect.
-/// Streams live answers grounded strictly in .gnresearch.json manifests + workspace markdown docs.
+/// Grounded AI Engineering Studio v3.0:
+/// - True Rich Markdown + Syntax-Tinted Code Cards with 1-click Copy
+/// - Searchable Context Scope Pinboard (pin up to 4 projects)
+/// - Interactive Right-Side Citation Peek Drawer (inspect matched source chunks & files)
 class GroundedChatRoom extends StatefulWidget {
   final String? initialPinnedFolder;
-  final Function(String folderName) onOpenProjectFolder;
+  final ValueChanged<String> onOpenProjectFolder;
+  final ValueChanged<String>? onToast;
 
   const GroundedChatRoom({
     super.key,
     this.initialPinnedFolder,
     required this.onOpenProjectFolder,
+    this.onToast,
   });
 
   @override
@@ -30,8 +34,9 @@ class GroundedChatRoom extends StatefulWidget {
 }
 
 class _GroundedChatRoomState extends State<GroundedChatRoom> {
-  final TextEditingController _inputCtrl = TextEditingController();
-  final ScrollController _scrollCtrl = ScrollController();
+  final _promptCtrl = TextEditingController();
+  final _scopeSearchCtrl = TextEditingController();
+  final _scrollCtrl = ScrollController();
 
   List<GroundedSession> _sessions = [];
   GroundedSession? _activeSession;
@@ -39,9 +44,16 @@ class _GroundedChatRoomState extends State<GroundedChatRoom> {
   List<String> _pinnedFolders = [];
   String _selectedModel = ConfigService.instance.groqModel;
 
-  bool _isStreaming = false;
-  StreamSubscription<GroundedStreamEvent>? _streamSub;
-  String _streamError = '';
+  bool _streaming = false;
+  String _streamingText = '';
+  List<GroundedCitation> _streamingCitations = [];
+  String _streamingModel = '';
+  int? _lastLatencyMs;
+  StreamSubscription<GroundedStreamEvent>? _sub;
+
+  // Interactive right-side Source Peek Drawer
+  GroundedCitation? _peekCitation;
+  String _peekFullPreview = '';
 
   @override
   void initState() {
@@ -54,76 +66,71 @@ class _GroundedChatRoomState extends State<GroundedChatRoom> {
     super.didUpdateWidget(oldWidget);
     if (widget.initialPinnedFolder != null &&
         widget.initialPinnedFolder != oldWidget.initialPinnedFolder) {
-      _startNewThread(pinned: [widget.initialPinnedFolder!]);
+      _pinOnlyFolder(widget.initialPinnedFolder!);
     }
   }
 
   @override
   void dispose() {
-    _streamSub?.cancel();
-    _inputCtrl.dispose();
+    _sub?.cancel();
+    _promptCtrl.dispose();
+    _scopeSearchCtrl.dispose();
     _scrollCtrl.dispose();
     super.dispose();
   }
 
-  void _loadSessions({String? pinFolder}) {
-    final sessions = DatabaseService.instance.listGroundedSessions();
-    setState(() {
-      _sessions = sessions;
-    });
-
-    if (pinFolder != null && pinFolder.isNotEmpty) {
-      _startNewThread(pinned: [pinFolder]);
-    } else if (sessions.isNotEmpty) {
-      _selectSession(sessions.first);
-    } else {
-      _startNewThread();
+  void _toast(String msg) {
+    if (widget.onToast != null) {
+      widget.onToast!(msg);
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
   }
 
-  void _startNewThread({List<String> pinned = const []}) {
-    _streamSub?.cancel();
-    final title = pinned.isNotEmpty
-        ? 'Focus: ${pinned.join(", ")}'
-        : 'R&D Planning Thread';
-    final sess = DatabaseService.instance.createGroundedSession(
-      title: title,
-      pinnedFolders: pinned,
-      model: _selectedModel,
-    );
-    setState(() {
-      _activeSession = sess;
-      _pinnedFolders = List.from(pinned);
-      _messages = [];
-      _isStreaming = false;
-      _streamError = '';
-      _sessions = DatabaseService.instance.listGroundedSessions();
-    });
+  void _loadSessions({String? pinFolder}) {
+    final list = DatabaseService.instance.listGroundedSessions();
+    if (list.isEmpty) {
+      final created = DatabaseService.instance.createGroundedSession(
+        title: pinFolder != null ? 'Focus: $pinFolder' : 'R&D Architect Thread',
+        pinnedFolders: pinFolder != null ? [pinFolder] : const [],
+        model: _selectedModel,
+      );
+      _sessions = [created];
+      _selectSession(created);
+    } else {
+      _sessions = list;
+      _selectSession(list.first);
+      if (pinFolder != null && !_pinnedFolders.contains(pinFolder)) {
+        _pinOnlyFolder(pinFolder);
+      }
+    }
   }
 
-  void _selectSession(GroundedSession sess) {
-    _streamSub?.cancel();
-    final msgs = DatabaseService.instance.getGroundedMessages(sess.id);
+  void _selectSession(GroundedSession s) {
     setState(() {
-      _activeSession = sess;
-      _pinnedFolders = List.from(sess.pinnedFolders);
-      _selectedModel = sess.model;
-      _messages = msgs;
-      _isStreaming = false;
-      _streamError = '';
+      _activeSession = s;
+      _pinnedFolders = List<String>.from(s.pinnedFolders);
+      _selectedModel = ConfigService.availableModels.any((m) => m.id == s.model)
+          ? s.model
+          : ConfigService.availableModels.first.id;
+      _messages = DatabaseService.instance.getGroundedMessages(s.id);
+      _peekCitation = null;
     });
     _scrollToBottom();
   }
 
-  void _togglePin(String folderName) {
-    setState(() {
-      if (_pinnedFolders.contains(folderName)) {
-        _pinnedFolders.remove(folderName);
-      } else {
-        if (_pinnedFolders.length >= 4) _pinnedFolders.removeAt(0);
-        _pinnedFolders.add(folderName);
-      }
-    });
+  void _createNewSession() {
+    final created = DatabaseService.instance.createGroundedSession(
+      title: 'New R&D Thread',
+      pinnedFolders: _pinnedFolders,
+      model: _selectedModel,
+    );
+    _sessions = DatabaseService.instance.listGroundedSessions();
+    _selectSession(created);
+  }
+
+  void _pinOnlyFolder(String folder) {
+    setState(() => _pinnedFolders = [folder]);
     if (_activeSession != null) {
       DatabaseService.instance.updateGroundedSession(
         sessionId: _activeSession!.id,
@@ -132,57 +139,85 @@ class _GroundedChatRoomState extends State<GroundedChatRoom> {
     }
   }
 
-  void _sendPrompt(String raw) {
-    final prompt = raw.trim();
-    if (prompt.isEmpty || _isStreaming) return;
-    _inputCtrl.clear();
-
-    if (_activeSession == null) {
-      _startNewThread(pinned: _pinnedFolders);
+  void _togglePin(String folder) {
+    final next = List<String>.from(_pinnedFolders);
+    if (next.contains(folder)) {
+      next.remove(folder);
+    } else {
+      if (next.length >= 4) next.removeAt(0);
+      next.add(folder);
     }
-    final sess = _activeSession!;
-
-    // Auto-title fresh thread on first prompt
-    if (_messages.isEmpty) {
-      final cleanTitle =
-          prompt.length > 44 ? '${prompt.substring(0, 44)}...' : prompt;
+    setState(() => _pinnedFolders = next);
+    if (_activeSession != null) {
       DatabaseService.instance.updateGroundedSession(
-        sessionId: sess.id,
-        title: cleanTitle,
+        sessionId: _activeSession!.id,
+        pinnedFolders: next,
       );
+    }
+  }
+
+  void _openCitationPeek(GroundedCitation cite) {
+    setState(() {
+      _peekCitation = cite;
+      _peekFullPreview = cite.fullPath.isNotEmpty
+          ? WorkspaceTelemetryService.instance.readSafePreview(cite.fullPath)
+          : cite.excerpt;
+    });
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollCtrl.hasClients) {
+        _scrollCtrl.animateTo(
+          _scrollCtrl.position.maxScrollExtent + 120,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  Future<void> _sendPrompt([String? overrideText]) async {
+    if (_streaming || _activeSession == null) return;
+    final text = (overrideText ?? _promptCtrl.text).trim();
+    if (text.isEmpty) return;
+    _promptCtrl.clear();
+
+    // Auto-title fresh thread from first prompt
+    if (_messages.isEmpty) {
+      final shortTitle = text.length > 34 ? '${text.substring(0, 34)}...' : text;
+      DatabaseService.instance.updateGroundedSession(
+        sessionId: _activeSession!.id,
+        title: shortTitle,
+      );
+      _sessions = DatabaseService.instance.listGroundedSessions();
     }
 
     final prior = List<GroundedMessage>.from(_messages);
-    final userMsg = GroundedMessage(
-      id: const Uuid().v4(),
-      sessionId: sess.id,
+    final optimisticUser = GroundedMessage(
+      id: 'tmp_${DateTime.now().millisecondsSinceEpoch}',
+      sessionId: _activeSession!.id,
       role: 'user',
-      content: prompt,
-      model: _selectedModel,
-      createdAt: DateTime.now(),
-    );
-    final assistantPlaceholder = GroundedMessage(
-      id: 'streaming_${const Uuid().v4()}',
-      sessionId: sess.id,
-      role: 'assistant',
-      content: '',
+      content: text,
       model: _selectedModel,
       createdAt: DateTime.now(),
     );
 
+    final sw = Stopwatch()..start();
     setState(() {
-      _messages.add(userMsg);
-      _messages.add(assistantPlaceholder);
-      _isStreaming = true;
-      _streamError = '';
+      _messages = [..._messages, optimisticUser];
+      _streaming = true;
+      _streamingText = '';
+      _streamingCitations = [];
+      _streamingModel = _selectedModel;
     });
     _scrollToBottom();
 
-    _streamSub?.cancel();
-    _streamSub = GroundedChatService.instance
+    _sub?.cancel();
+    _sub = GroundedChatService.instance
         .streamGroundedReply(
-          sessionId: sess.id,
-          prompt: prompt,
+          sessionId: _activeSession!.id,
+          prompt: text,
           pinnedFolders: _pinnedFolders,
           preferredModel: _selectedModel,
           priorMessages: prior,
@@ -191,188 +226,161 @@ class _GroundedChatRoomState extends State<GroundedChatRoom> {
       (ev) {
         if (!mounted) return;
         if (ev.type == 'citations') {
-          setState(() {
-            _messages[_messages.length - 1] =
-                _messages.last.copyWith(citations: ev.citations);
-          });
+          setState(() => _streamingCitations = ev.citations);
         } else if (ev.type == 'delta') {
           setState(() {
-            _messages[_messages.length - 1] = _messages.last.copyWith(
-              content: _messages.last.content + ev.text,
-              model: ev.modelUsed,
-            );
+            _streamingText += ev.text;
+            if (ev.modelUsed.isNotEmpty) _streamingModel = ev.modelUsed;
           });
           _scrollToBottom();
         } else if (ev.type == 'done') {
+          sw.stop();
           setState(() {
-            _messages[_messages.length - 1] = _messages.last.copyWith(
-              content: ev.text,
-              citations: ev.citations,
-              model: ev.modelUsed,
-            );
-            _isStreaming = false;
+            _streaming = false;
+            _lastLatencyMs = sw.elapsedMilliseconds;
+            _messages = DatabaseService.instance.getGroundedMessages(_activeSession!.id);
             _sessions = DatabaseService.instance.listGroundedSessions();
           });
           _scrollToBottom();
         } else if (ev.type == 'error') {
+          sw.stop();
           setState(() {
-            if (_messages.isNotEmpty && _messages.last.content.isEmpty) {
-              _messages.removeLast();
-            }
-            _isStreaming = false;
-            _streamError = ev.text;
+            _streaming = false;
+            _messages = DatabaseService.instance.getGroundedMessages(_activeSession!.id);
           });
+          _toast(ev.text);
         }
       },
       onError: (e) {
         if (!mounted) return;
-        setState(() {
-          _isStreaming = false;
-          _streamError = e.toString();
-        });
+        setState(() => _streaming = false);
+        _toast('Stream error: $e');
       },
     );
   }
 
-  void _scrollToBottom() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollCtrl.hasClients) {
-        _scrollCtrl.animateTo(
-          _scrollCtrl.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 140),
-          curve: Curves.easeOut,
-        );
-      }
-    });
-  }
-
-  void _showApiKeyDialog() {
-    final keyCtrl = TextEditingController();
-    showDialog(
+  Future<void> _openApiKeyDialog() async {
+    final p = AppTheme.palette;
+    final ctrl = TextEditingController();
+    final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => Dialog(
-        backgroundColor: Colors.transparent,
-        child: GlassContainer(
-          width: 440,
-          padding: const EdgeInsets.all(20),
-          backgroundColor: Colors.white.withValues(alpha: 0.97),
-          borderRadius: AppTheme.radiusCard,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: p.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(15),
+          side: BorderSide(color: p.borderStrong),
+        ),
+        title: Text('Groq API Key Settings',
+            style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.w800, fontSize: 16)),
+        content: SizedBox(
+          width: 400,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Groq API Key Configuration',
-                style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
-              ),
-              const SizedBox(height: 6),
               Text(
-                ConfigService.instance.hasGroqKey
-                    ? 'Active key detected from: ${ConfigService.instance.keySource}'
-                    : 'No key detected. Set GROQ_API_KEY in ~/.env or paste a key below (saved locally in gnresearch_vault/config.json).',
-                style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                'Active source: ${ConfigService.instance.keySource}',
+                style: TextStyle(fontSize: 12, color: p.emerald, fontFamily: 'monospace'),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 10),
               TextField(
-                controller: keyCtrl,
+                controller: ctrl,
                 obscureText: true,
-                style: const TextStyle(fontSize: 13),
+                style: TextStyle(color: p.textPrimary, fontSize: 12.5),
                 decoration: InputDecoration(
-                  labelText: 'Optional Override GROQ_API_KEY (gsk_...)',
+                  hintText: 'Optional override GROQ_API_KEY (gsk_...)',
+                  hintStyle: TextStyle(color: p.textMuted, fontSize: 12),
                   filled: true,
-                  fillColor: AppTheme.ceramicBackground,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: AppTheme.ceramicBorder),
-                  ),
+                  fillColor: p.bg,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(9)),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () => Navigator.of(ctx).pop(),
-                    child: const Text('Close'),
-                  ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    onPressed: () async {
-                      if (keyCtrl.text.trim().isNotEmpty) {
-                        await ConfigService.instance.setCustomApiKey(keyCtrl.text.trim());
-                      }
-                      if (ctx.mounted) Navigator.of(ctx).pop();
-                      if (mounted) setState(() {});
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.accentSlate,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                    ),
-                    child: const Text('Save'),
-                  ),
-                ],
               ),
             ],
           ),
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text('Close', style: TextStyle(color: p.textSecondary)),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(backgroundColor: p.sky, foregroundColor: Colors.white),
+            child: const Text('Save Key'),
+          ),
+        ],
       ),
     );
+    if (ok == true && ctrl.text.trim().isNotEmpty) {
+      await ConfigService.instance.setCustomApiKey(ctrl.text.trim());
+      _toast('Saved Groq API key to vault/config.json');
+      setState(() {});
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final allProjects = WorkspaceMirrorService.instance.projects.value;
-    final chunks = RagIndexService.instance.chunkCount.value;
-    final docs = RagIndexService.instance.indexedDocCount.value;
+    final p = AppTheme.palette;
+    final projects = WorkspaceMirrorService.instance.projects.value;
+    final scopeQ = _scopeSearchCtrl.text.trim().toLowerCase();
+    final filteredScope = scopeQ.isEmpty
+        ? projects
+        : projects
+            .where((pr) =>
+                pr.displayName.toLowerCase().contains(scopeQ) ||
+                pr.folderName.toLowerCase().contains(scopeQ))
+            .toList();
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
       child: Row(
         children: [
-          // --- LEFT RAIL: THREADS & PINNED PROJECT CONTEXT ---
+          // LEFT SIDEBAR: THREADS + SEARCHABLE CONTEXT SCOPE PINBOARD
           SizedBox(
-            width: 245,
+            width: 264,
             child: Column(
               children: [
-                // Threads Card
+                // THREADS
                 Expanded(
-                  flex: 5,
-                  child: GlassContainer(
+                  flex: 4,
+                  child: Container(
                     padding: const EdgeInsets.all(12),
-                    borderRadius: AppTheme.radiusCard,
-                    backgroundColor: Colors.white.withValues(alpha: 0.85),
+                    decoration: BoxDecoration(
+                      color: p.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: p.border),
+                    ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
+                            Text(
                               'THREADS',
                               style: TextStyle(
                                 fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.8,
-                                color: AppTheme.textMuted,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.0,
+                                color: p.textMuted,
                               ),
                             ),
                             InkWell(
-                              onTap: () => _startNewThread(),
-                              borderRadius: BorderRadius.circular(6),
+                              onTap: _createNewSession,
+                              borderRadius: BorderRadius.circular(7),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.accentSlate,
-                                  borderRadius: BorderRadius.circular(6),
+                                  color: p.accentPrimary.withValues(alpha: 0.16),
+                                  borderRadius: BorderRadius.circular(7),
+                                  border: Border.all(color: p.accentPrimary.withValues(alpha: 0.45)),
                                 ),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(AppIcons.add, size: 12, color: Colors.white),
-                                    SizedBox(width: 3),
-                                    Text('New', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Colors.white)),
-                                  ],
+                                child: Text(
+                                  '+ New',
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: p.accentPrimary,
+                                  ),
                                 ),
                               ),
                             ),
@@ -382,53 +390,60 @@ class _GroundedChatRoomState extends State<GroundedChatRoom> {
                         Expanded(
                           child: ListView.builder(
                             itemCount: _sessions.length,
-                            itemBuilder: (context, idx) {
-                              final s = _sessions[idx];
-                              final isSel = _activeSession?.id == s.id;
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 4),
-                                child: InkWell(
-                                  onTap: () => _selectSession(s),
-                                  borderRadius: BorderRadius.circular(8),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
-                                    decoration: BoxDecoration(
-                                      color: isSel ? AppTheme.ceramicBackground : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: isSel ? Border.all(color: AppTheme.ceramicBorder) : null,
+                            itemBuilder: (_, i) {
+                              final s = _sessions[i];
+                              final active = _activeSession?.id == s.id;
+                              return InkWell(
+                                onTap: () => _selectSession(s),
+                                borderRadius: BorderRadius.circular(9),
+                                child: Container(
+                                  margin: const EdgeInsets.only(bottom: 4),
+                                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: active
+                                        ? p.accentPrimary.withValues(alpha: 0.14)
+                                        : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(9),
+                                    border: Border.all(
+                                      color: active
+                                          ? p.accentPrimary.withValues(alpha: 0.45)
+                                          : Colors.transparent,
                                     ),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                s.title,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  fontSize: 11.5,
-                                                  fontWeight: isSel ? FontWeight.w600 : FontWeight.w500,
-                                                  color: AppTheme.textPrimary,
-                                                ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              s.title,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight:
+                                                    active ? FontWeight.w700 : FontWeight.w500,
+                                                color: p.textPrimary,
                                               ),
-                                              Text(
-                                                '${s.messageCount} msgs • ${DateFormat('MMM d').format(s.updatedAt)}',
-                                                style: const TextStyle(fontSize: 9.5, color: AppTheme.textMuted),
-                                              ),
-                                            ],
-                                          ),
+                                            ),
+                                            Text(
+                                              '${s.messageCount} msgs · ${WorkspaceTelemetryService.formatRelativeTime(s.updatedAt)}',
+                                              style: TextStyle(fontSize: 10, color: p.textMuted),
+                                            ),
+                                          ],
                                         ),
-                                        InkWell(
-                                          onTap: () {
+                                      ),
+                                      if (_sessions.length > 1)
+                                        IconButton(
+                                          onPressed: () {
                                             DatabaseService.instance.deleteGroundedSession(s.id);
                                             _loadSessions();
                                           },
-                                          child: const Icon(AppIcons.trash, size: 13, color: AppTheme.textMuted),
+                                          icon: Icon(AppIcons.trash, size: 13.5, color: p.textMuted),
+                                          visualDensity: VisualDensity.compact,
                                         ),
-                                      ],
-                                    ),
+                                    ],
                                   ),
                                 ),
                               );
@@ -440,34 +455,37 @@ class _GroundedChatRoomState extends State<GroundedChatRoom> {
                   ),
                 ),
 
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
 
-                // Pinned Projects Context Scope (mRead pinnedDocIds pattern)
+                // SEARCHABLE CONTEXT SCOPE PINBOARD
                 Expanded(
                   flex: 6,
-                  child: GlassContainer(
+                  child: Container(
                     padding: const EdgeInsets.all(12),
-                    borderRadius: AppTheme.radiusCard,
-                    backgroundColor: Colors.white.withValues(alpha: 0.85),
+                    decoration: BoxDecoration(
+                      color: p.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: p.border),
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text(
+                            Text(
                               'CONTEXT SCOPE',
                               style: TextStyle(
                                 fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.8,
-                                color: AppTheme.textMuted,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.0,
+                                color: p.textMuted,
                               ),
                             ),
                             if (_pinnedFolders.isNotEmpty)
                               InkWell(
                                 onTap: () {
-                                  setState(() => _pinnedFolders.clear());
+                                  setState(() => _pinnedFolders = []);
                                   if (_activeSession != null) {
                                     DatabaseService.instance.updateGroundedSession(
                                       sessionId: _activeSession!.id,
@@ -475,62 +493,95 @@ class _GroundedChatRoomState extends State<GroundedChatRoom> {
                                     );
                                   }
                                 },
-                                child: const Text(
-                                  'All',
-                                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppTheme.accentSlate),
+                                child: Text(
+                                  'Clear (${_pinnedFolders.length})',
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: p.rose,
+                                  ),
                                 ),
                               ),
                           ],
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 4),
                         Text(
                           _pinnedFolders.isEmpty
-                              ? 'Searching all ${allProjects.length} folders (tap to pin up to 4)'
+                              ? 'All ${projects.length} folders (pin up to 4)'
                               : 'Focused on ${_pinnedFolders.length} pinned project(s)',
-                          style: const TextStyle(fontSize: 10, color: AppTheme.textMuted),
+                          style: TextStyle(fontSize: 10.5, color: p.textMuted),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 7),
+                        SizedBox(
+                          height: 32,
+                          child: TextField(
+                            controller: _scopeSearchCtrl,
+                            onChanged: (_) => setState(() {}),
+                            style: TextStyle(fontSize: 11.5, color: p.textPrimary),
+                            decoration: InputDecoration(
+                              isDense: true,
+                              prefixIcon: Icon(AppIcons.search, size: 13.5, color: p.textMuted),
+                              hintText: 'Filter projects to pin...',
+                              hintStyle: TextStyle(fontSize: 11, color: p.textMuted),
+                              filled: true,
+                              fillColor: p.bg,
+                              contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: BorderSide(color: p.border),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(8),
+                                borderSide: BorderSide(color: p.border),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 7),
                         Expanded(
                           child: ListView.builder(
-                            itemCount: allProjects.length,
-                            itemBuilder: (context, idx) {
-                              final pr = allProjects[idx];
+                            itemCount: filteredScope.length,
+                            itemBuilder: (_, idx) {
+                              final pr = filteredScope[idx];
                               final pinned = _pinnedFolders.contains(pr.folderName);
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 3),
-                                child: InkWell(
-                                  onTap: () => _togglePin(pr.folderName),
-                                  borderRadius: BorderRadius.circular(6),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                                    decoration: BoxDecoration(
-                                      color: pinned
-                                          ? AppTheme.accentSlate.withValues(alpha: 0.1)
-                                          : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(6),
+                              final col = p.categoryColor(pr.category);
+                              return InkWell(
+                                onTap: () => _togglePin(pr.folderName),
+                                borderRadius: BorderRadius.circular(7),
+                                child: Container(
+                                  margin: const EdgeInsets.only(bottom: 3),
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    color: pinned
+                                        ? col.withValues(alpha: p.isDark ? 0.16 : 0.10)
+                                        : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(7),
+                                    border: Border.all(
+                                      color: pinned ? col.withValues(alpha: 0.5) : Colors.transparent,
                                     ),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          pinned ? AppIcons.pinFilled : AppIcons.pin,
-                                          size: 12,
-                                          color: pinned ? AppTheme.accentSlate : AppTheme.textMuted,
-                                        ),
-                                        const SizedBox(width: 6),
-                                        Expanded(
-                                          child: Text(
-                                            pr.displayName,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: pinned ? FontWeight.w700 : FontWeight.w500,
-                                              color: pinned ? AppTheme.textPrimary : AppTheme.textSecondary,
-                                            ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        pinned ? AppIcons.pinFilled : AppIcons.pin,
+                                        size: 13,
+                                        color: pinned ? col : p.textMuted,
+                                      ),
+                                      const SizedBox(width: 7),
+                                      Expanded(
+                                        child: Text(
+                                          pr.displayName,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight:
+                                                pinned ? FontWeight.w700 : FontWeight.w500,
+                                            color: pinned ? p.textPrimary : p.textSecondary,
                                           ),
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               );
@@ -547,165 +598,187 @@ class _GroundedChatRoomState extends State<GroundedChatRoom> {
 
           const SizedBox(width: 14),
 
-          // --- MAIN GROUNDED CHAT CANVAS ---
+          // CENTER: GROUNDED ENGINEERING CHAT STUDIO
           Expanded(
             child: Column(
               children: [
-                // Top Control Strip
-                Row(
-                  children: [
-                    const Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Grounded R&D Architect',
-                          style: TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.3,
-                            color: AppTheme.textPrimary,
+                // STUDIO HEADER
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: p.surface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: p.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(AppIcons.chat, size: 18, color: p.sky),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Grounded R&D Architect',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: p.textPrimary,
+                              ),
+                            ),
+                            Text(
+                              _pinnedFolders.isEmpty
+                                  ? 'BM25 retrieval over all ${projects.length} mirrored folders'
+                                  : 'Pinned scope: ${_pinnedFolders.join(", ")}',
+                              style: TextStyle(fontSize: 11, color: p.textMuted),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      LabBadge(
+                        label:
+                            'BM25: ${RagIndexService.instance.chunkCount.value} chunks / ${RagIndexService.instance.indexedDocCount.value} docs',
+                        color: p.emerald,
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 9),
+                        decoration: BoxDecoration(
+                          color: p.bg,
+                          borderRadius: BorderRadius.circular(9),
+                          border: Border.all(color: p.border),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: _selectedModel,
+                            dropdownColor: p.surfaceElevated,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: p.textPrimary,
+                            ),
+                            items: ConfigService.availableModels
+                                .map((m) => DropdownMenuItem(
+                                      value: m.id,
+                                      child: Text('${m.badge} · ${m.id.split("/").last}'),
+                                    ))
+                                .toList(),
+                            onChanged: (v) {
+                              if (v == null) return;
+                              setState(() => _selectedModel = v);
+                              ConfigService.instance.setGroqModel(v);
+                              if (_activeSession != null) {
+                                DatabaseService.instance.updateGroundedSession(
+                                  sessionId: _activeSession!.id,
+                                  model: v,
+                                );
+                              }
+                            },
                           ),
                         ),
-                        Text(
-                          'BM25 retrieval over .gnresearch.json manifests + workspace markdown docs',
-                          style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
-                        ),
-                      ],
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: AppTheme.accentPillBg,
-                        borderRadius: BorderRadius.circular(7),
                       ),
-                      child: Text(
-                        'BM25: $chunks chunks / $docs docs',
-                        style: const TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.textSecondary,
-                        ),
+                      const SizedBox(width: 6),
+                      IconButton(
+                        tooltip: 'Groq API Key Settings',
+                        onPressed: _openApiKeyDialog,
+                        icon: Icon(AppIcons.key, size: 16, color: p.textSecondary),
+                        visualDensity: VisualDensity.compact,
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      height: 32,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppTheme.ceramicBorder),
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          value: ConfigService.availableModels.any((m) => m.id == _selectedModel)
-                              ? _selectedModel
-                              : ConfigService.availableModels.first.id,
-                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
-                          items: ConfigService.availableModels
-                              .map((m) => DropdownMenuItem(value: m.id, child: Text('${m.badge} • ${m.id.split("/").last}')))
-                              .toList(),
-                          onChanged: (v) {
-                            if (v == null) return;
-                            setState(() => _selectedModel = v);
-                            ConfigService.instance.setGroqModel(v);
-                            if (_activeSession != null) {
-                              DatabaseService.instance.updateGroundedSession(
-                                sessionId: _activeSession!.id,
-                                model: v,
-                              );
-                            }
-                          },
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    IconFirstButton(
-                      icon: AppIcons.key,
-                      tooltip: ConfigService.instance.hasGroqKey
-                          ? 'Groq Key Active (${ConfigService.instance.keySource})'
-                          : 'Configure Groq API Key',
-                      isActive: ConfigService.instance.hasGroqKey,
-                      size: 32,
-                      iconSize: 15,
-                      onTap: _showApiKeyDialog,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
 
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
 
-                // Chat Feed
+                // MESSAGES CANVAS
                 Expanded(
-                  child: GlassContainer(
-                    padding: const EdgeInsets.all(16),
-                    borderRadius: AppTheme.radiusCard,
-                    backgroundColor: Colors.white.withValues(alpha: 0.86),
-                    child: _messages.isEmpty
-                        ? _buildEmptyStarter()
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: p.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: p.border),
+                    ),
+                    child: (_messages.isEmpty && !_streaming)
+                        ? _buildWelcomeState(p)
                         : ListView.builder(
                             controller: _scrollCtrl,
-                            itemCount: _messages.length,
-                            itemBuilder: (context, idx) => _buildChatMessage(_messages[idx]),
+                            padding: const EdgeInsets.all(18),
+                            itemCount: _messages.length + (_streaming ? 1 : 0),
+                            itemBuilder: (_, idx) {
+                              if (_streaming && idx == _messages.length) {
+                                return _buildAssistantCard(
+                                  content: _streamingText.isEmpty
+                                      ? '_Searching BM25 index & streaming grounded reply..._'
+                                      : _streamingText,
+                                  citations: _streamingCitations,
+                                  model: _streamingModel,
+                                  isLive: true,
+                                  isLatest: true,
+                                  p: p,
+                                );
+                              }
+                              final msg = _messages[idx];
+                              if (msg.role == 'user') {
+                                return _buildUserBubble(msg.content, p);
+                              }
+                              return _buildAssistantCard(
+                                content: msg.content,
+                                citations: msg.citations,
+                                model: msg.model,
+                                timestamp: msg.createdAt,
+                                isLive: false,
+                                isLatest: idx == _messages.length - 1,
+                                p: p,
+                              );
+                            },
                           ),
                   ),
                 ),
 
-                if (_streamError.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFEE2E2),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      _streamError,
-                      style: const TextStyle(fontSize: 11.5, color: Color(0xFF991B1B)),
-                    ),
-                  ),
-                ],
-
                 const SizedBox(height: 10),
 
-                // Prompt Composer
-                GlassContainer(
+                // COMPOSER BAR
+                Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  borderRadius: 12,
-                  backgroundColor: Colors.white.withValues(alpha: 0.96),
+                  decoration: BoxDecoration(
+                    color: p.surface,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: p.borderStrong.withValues(alpha: 0.75)),
+                  ),
                   child: Row(
                     children: [
                       Expanded(
                         child: TextField(
-                          controller: _inputCtrl,
-                          enabled: !_isStreaming,
-                          onSubmitted: _sendPrompt,
-                          style: const TextStyle(fontSize: 13.5, color: AppTheme.textPrimary),
+                          controller: _promptCtrl,
+                          enabled: !_streaming,
+                          minLines: 1,
+                          maxLines: 4,
+                          onSubmitted: (_) => _sendPrompt(),
+                          style: TextStyle(fontSize: 13.5, color: p.textPrimary),
                           decoration: InputDecoration(
-                            hintText: _pinnedFolders.isEmpty
-                                ? 'Ask about any gnresearch project or plan your next big build...'
-                                : 'Ask grounded questions scoped to ${_pinnedFolders.join(", ")}...',
-                            hintStyle: const TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
                             border: InputBorder.none,
-                            isDense: true,
+                            hintText: _pinnedFolders.isEmpty
+                                ? 'Ask Grounded AI across all 49 gnresearch projects or plan your next architecture...'
+                                : 'Ask strictly about ${_pinnedFolders.join(", ")}...',
+                            hintStyle: TextStyle(fontSize: 13, color: p.textMuted),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 10),
                       ElevatedButton.icon(
-                        onPressed: _isStreaming ? null : () => _sendPrompt(_inputCtrl.text),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppTheme.accentSlate,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        onPressed: _streaming ? null : () => _sendPrompt(),
+                        icon: Icon(_streaming ? AppIcons.loader : AppIcons.send, size: 15),
+                        label: Text(
+                          _streaming ? 'Streaming...' : 'Send',
+                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
                         ),
-                        icon: Icon(_isStreaming ? AppIcons.loader : AppIcons.send, size: 14),
-                        label: Text(_isStreaming ? 'Streaming...' : 'Send',
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: p.sky,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        ),
                       ),
                     ],
                   ),
@@ -713,153 +786,413 @@ class _GroundedChatRoomState extends State<GroundedChatRoom> {
               ],
             ),
           ),
+
+          // RIGHT COLLAPSIBLE CITATION SOURCE PEEK DRAWER
+          if (_peekCitation != null) ...[
+            const SizedBox(width: 14),
+            SizedBox(
+              width: 340,
+              child: _buildSourcePeekDrawer(_peekCitation!, p),
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildEmptyStarter() {
-    final starters = _pinnedFolders.isNotEmpty
-        ? [
-            'Summarize ${_pinnedFolders.first}: architecture, solved problems, and next steps.',
-            'What key files and technical decisions define ${_pinnedFolders.first}?',
-            'How could I extend ${_pinnedFolders.first} into a bigger v2 milestone?',
-          ]
-        : [
-            'Summarize TV Casty — what problem did it solve and what stack does it run?',
-            'Audit what is active, paused, or unfinished across all gnresearch folders.',
-            'Plan my next big project by combining reusable pieces I already built in gnresearch.',
-          ];
-
+  Widget _buildWelcomeState(LabPalette p) {
+    const prompts = [
+      'Summarize my top active Flagship & AI builds and their next steps',
+      'Compare MCR Core and Wakina architectures across my workspace',
+      'Which projects still need manifests or completion sprints?',
+      'Design a new Flutter companion reusing patterns from my existing apps',
+    ];
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(AppIcons.atrey, size: 32, color: AppTheme.accentSlate),
-            const SizedBox(height: 12),
-            const Text(
-              'Ask Anything Grounded in Your Real Work',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Every answer retrieves BM25-ranked chunks from your .gnresearch.json manifests and project docs with inline citations.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12.5, color: AppTheme.textSecondary),
-            ),
-            const SizedBox(height: 18),
-            for (final s in starters)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: InkWell(
-                  onTap: () => _sendPrompt(s),
-                  borderRadius: BorderRadius.circular(10),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                    decoration: BoxDecoration(
-                      color: AppTheme.ceramicBackground,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppTheme.ceramicBorder),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(s, style: const TextStyle(fontSize: 12.5, color: AppTheme.textPrimary)),
-                        ),
-                        const Icon(AppIcons.arrowRight, size: 14, color: AppTheme.textMuted),
-                      ],
-                    ),
-                  ),
+        constraints: const BoxConstraints(maxWidth: 620),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const LabBrandMark(size: 48),
+              const SizedBox(height: 14),
+              Text(
+                'Grounded R&D Engineering Studio',
+                style: TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                  color: p.textPrimary,
                 ),
               ),
-          ],
+              const SizedBox(height: 6),
+              Text(
+                'Every answer is strictly grounded in your live .gnresearch.json manifests and local Markdown docs via BM25 — click any citation pill to inspect the exact source chunk.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12.8, color: p.textSecondary, height: 1.5),
+              ),
+              const SizedBox(height: 18),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: prompts
+                    .map((q) => InkWell(
+                          onTap: () => _sendPrompt(q),
+                          borderRadius: BorderRadius.circular(10),
+                          child: Container(
+                            width: 280,
+                            padding: const EdgeInsets.all(11),
+                            decoration: BoxDecoration(
+                              color: p.surfaceElevated,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: p.border),
+                            ),
+                            child: Text(
+                              q,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: p.textPrimary,
+                                height: 1.35,
+                              ),
+                            ),
+                          ),
+                        ))
+                    .toList(),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildChatMessage(GroundedMessage msg) {
-    final isUser = msg.role == 'user';
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+  Widget _buildUserBubble(String content, LabPalette p) {
+    return Align(
+      alignment: Alignment.centerRight,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 14, left: 80),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 11),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              p.accentPrimary.withValues(alpha: p.isDark ? 0.28 : 0.90),
+              p.accentSecondary.withValues(alpha: p.isDark ? 0.24 : 0.85),
+            ],
+          ),
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(14),
+            topRight: Radius.circular(14),
+            bottomLeft: Radius.circular(14),
+            bottomRight: Radius.circular(4),
+          ),
+          border: Border.all(color: p.accentPrimary.withValues(alpha: 0.45)),
+        ),
+        child: SelectableText(
+          content,
+          style: TextStyle(
+            fontSize: 13.2,
+            fontWeight: FontWeight.w500,
+            color: p.isDark ? Colors.white : Colors.white,
+            height: 1.45,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAssistantCard({
+    required String content,
+    required List<GroundedCitation> citations,
+    required String model,
+    DateTime? timestamp,
+    required bool isLive,
+    required bool isLatest,
+    required LabPalette p,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16, right: 24),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: p.surfaceElevated,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isLive ? p.sky.withValues(alpha: 0.55) : p.border,
+        ),
+      ),
       child: Column(
-        crossAxisAlignment: isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          RichMarkdownView(markdown: content, onCopyCode: _toast),
+
+          // INTERACTIVE GROUNDED CITATIONS
+          if (citations.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Divider(color: p.border, height: 1),
+            const SizedBox(height: 10),
+            Text(
+              'GROUNDED SOURCES (CLICK TO PEEK)',
+              style: TextStyle(
+                fontSize: 9.5,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.9,
+                color: p.textMuted,
+              ),
+            ),
+            const SizedBox(height: 7),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: citations.map((c) {
+                final active = _peekCitation?.fullPath == c.fullPath &&
+                    _peekCitation?.sourceFile == c.sourceFile;
+                return InkWell(
+                  onTap: () => _openCitationPeek(c),
+                  borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: active
+                          ? p.sky.withValues(alpha: 0.20)
+                          : p.bg,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: active ? p.sky : p.borderStrong.withValues(alpha: 0.7),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(AppIcons.document, size: 12, color: p.sky),
+                        const SizedBox(width: 5),
+                        Text(
+                          '${c.projectFolder}/${c.sourceFile}',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontFamily: 'monospace',
+                            fontWeight: FontWeight.w600,
+                            color: p.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+
+          // TELEMETRY FOOTER + COPY + SMART FOLLOW-UPS
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Text(
+                'Model: ${model.isEmpty ? _selectedModel : model}'
+                '${isLatest && _lastLatencyMs != null && !isLive ? " · ${(_lastLatencyMs! / 1000).toStringAsFixed(1)}s" : ""}'
+                '${citations.isNotEmpty ? " · ${citations.length} sources" : ""}',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontFamily: 'monospace',
+                  color: p.textMuted,
+                ),
+              ),
+              const Spacer(),
+              if (!isLive)
+                InkWell(
+                  onTap: () {
+                    Clipboard.setData(ClipboardData(text: content));
+                    _toast('Copied full reply');
+                  },
+                  borderRadius: BorderRadius.circular(6),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(AppIcons.copy, size: 12, color: p.textMuted),
+                        const SizedBox(width: 4),
+                        Text('Copy', style: TextStyle(fontSize: 10.5, color: p.textMuted)),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+
+          if (isLatest && !isLive) ...[
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                _followUpChip('Break into concrete build steps', p),
+                _followUpChip('Which existing files can I reuse?', p),
+                _followUpChip('Identify risks or missing pieces', p),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _followUpChip(String prompt, LabPalette p) {
+    return InkWell(
+      onTap: () => _sendPrompt(prompt),
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: p.bg,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: p.borderStrong.withValues(alpha: 0.7)),
+        ),
+        child: Text(
+          '→ $prompt',
+          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: p.sky),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSourcePeekDrawer(GroundedCitation cite, LabPalette p) {
+    return Container(
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: p.sky.withValues(alpha: 0.55)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            constraints: const BoxConstraints(maxWidth: 760),
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
             decoration: BoxDecoration(
-              color: isUser ? AppTheme.accentSlate : AppTheme.ceramicBackground,
-              borderRadius: BorderRadius.circular(12),
-              border: isUser ? null : Border.all(color: AppTheme.ceramicBorder),
+              color: p.surfaceElevated,
+              border: Border(bottom: BorderSide(color: p.border)),
             ),
+            child: Row(
+              children: [
+                Icon(AppIcons.document, size: 15, color: p.sky),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Source Peek',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: p.textPrimary,
+                        ),
+                      ),
+                      Text(
+                        '${cite.projectFolder}/${cite.sourceFile}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontFamily: 'monospace',
+                          color: p.sky,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => setState(() => _peekCitation = null),
+                  icon: Icon(AppIcons.close, size: 16, color: p.textMuted),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ],
+            ),
+          ),
+
+          // Matched Excerpt
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            color: p.sky.withValues(alpha: p.isDark ? 0.10 : 0.06),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SelectableText(
-                  msg.content.isEmpty ? 'Retrieving grounded context...' : msg.content,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'BM25 MATCHED EXCERPT',
+                      style: TextStyle(
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.9,
+                        color: p.sky,
+                      ),
+                    ),
+                    LabBadge(label: 'SCORE ${cite.score.toStringAsFixed(1)}', color: p.emerald),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  cite.excerpt,
+                  style: TextStyle(fontSize: 11.8, color: p.textPrimary, height: 1.45),
+                ),
+              ],
+            ),
+          ),
+
+          Divider(color: p.border, height: 1),
+
+          // Full File Preview
+          Expanded(
+            child: Container(
+              width: double.infinity,
+              color: p.codeBg,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(12),
+                child: SelectableText(
+                  _peekFullPreview,
                   style: TextStyle(
-                    fontSize: 13,
-                    color: isUser ? Colors.white : AppTheme.textPrimary,
+                    fontSize: 11.2,
+                    fontFamily: 'monospace',
                     height: 1.5,
+                    color: p.codeText,
                   ),
                 ),
-                if (!isUser && msg.citations.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  const Text(
-                    'GROUNDED SOURCES',
-                    style: TextStyle(
-                      fontSize: 9,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.7,
-                      color: AppTheme.textMuted,
+              ),
+            ),
+          ),
+
+          // Drawer Footer Actions
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: p.surfaceElevated,
+              border: Border(top: BorderSide(color: p.border)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () => widget.onOpenProjectFolder(cite.projectFolder),
+                    icon: const Icon(AppIcons.mirror, size: 13.5),
+                    label: const Text('Open in Mirror', style: TextStyle(fontSize: 11.5)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: p.sky,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 9),
                     ),
                   ),
-                  const SizedBox(height: 5),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 5,
-                    children: msg.citations.take(6).map((c) {
-                      return InkWell(
-                        onTap: () => widget.onOpenProjectFolder(c.projectFolder),
-                        borderRadius: BorderRadius.circular(6),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: AppTheme.ceramicBorder),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(AppIcons.document, size: 11, color: AppTheme.accentSlate),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${c.projectFolder}/${c.sourceFile}',
-                                style: const TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppTheme.accentSlate,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ],
-                if (!isUser && msg.model.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    'Model: ${msg.model} • ${DateFormat('HH:mm').format(msg.createdAt)}',
-                    style: const TextStyle(fontSize: 9.5, color: AppTheme.textMuted),
-                  ),
-                ],
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
+                  onPressed: () => WorkspaceMirrorService.instance.openFile(cite.fullPath),
+                  icon: Icon(AppIcons.external, size: 13.5, color: p.textPrimary),
+                  label: Text('File', style: TextStyle(fontSize: 11.5, color: p.textPrimary)),
+                  style: OutlinedButton.styleFrom(side: BorderSide(color: p.borderStrong)),
+                ),
               ],
             ),
           ),
@@ -868,4 +1201,3 @@ class _GroundedChatRoomState extends State<GroundedChatRoom> {
     );
   }
 }
-
