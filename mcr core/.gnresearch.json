@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "name": "MCR Core (Governed 5-Agent Gateway Control Plane)",
+  "category": "Flagship & AI Systems",
+  "subcategory": "Multi-Agent Operating Kernel",
+  "status": "active",
+  "completion_pct": 85,
+  "summary": "Live local-first, authority-gated 5-agent operating kernel on the Main Linux Gateway (127.0.0.1:8787 & /mcrcore/) with Patient Drip scheduling, Green/Yellow/Red Update Flag Notes, Before/After diffs, immutable traces, and 1-click rollback.",
+  "problem": "Financial/debt/event records sit fragmented across freeform Okum/Zwanane notes and tasks, MSpot tracks lack cover art and genre curation, MSpot/MFlix wishlists go unresolved, Cannai's mRead StudyVault bucket needs diagrams, and ongoing agent calibration needs structured field notes before maintenance updates.",
+  "solution": "Built an isolated Sleeping Specialist runtime (Reserve, Chronos, Sleeve, Hunter, Atlas) reading external SQLite DBs strictly ?mode=ro, staging verified proposals via Groq (qwen/qwen3.8-27b + openai/gpt-oss-20b with 429 fallback), Deezer/iTunes, Kiri engines, and Wikipedia REST diagrams, behind a TelOne-aware 3-tier network gate, dual-plane Daily Driver + Operator/Traces UI, and a Green/Yellow/Red Flag Notes & Metrics loop that archives resolved flags on each maintenance update.",
+  "stack": ["Python", "SQLite", "Groq API", "REST API", "HTML/CSS/JS", "PHP", "systemd", "Apache Gateway"],
+  "impact": "Live systemd service (mcrcore.service) wired into Gateway (/mcrcore/); applied 26+ user-authorized changes (12 mRead StudyVault diagrams, MSpot covers/tags, Zwanane debtors/debts/dates, Kiri track harvest), hardened Reserve's offline regex against bash $1 false positives, and shipped the Green/Yellow/Red Update Flag Notes system with visual fleet quality metrics, alert pulse, Markdown brief export, and clear-on-update archival (0px Firefox UI overflow).",
+  "key_files": [
+    "MCR_CORE_BLUEPRINT.md",
+    "mcrcore_server.py",
+    "mcr_agents.py",
+    "mcr_db.py",
+    "mcr_llm.py",
+    "mcr_network.py",
+    "static/index.html",
+    "run_mcrcore.sh"
+  ],
+  "launch_cmd": "./run_mcrcore.sh",
+  "next_steps": [
+    "Accumulate Green/Yellow/Red field notes during daily use and review them in Operator & Traces before the next tuning sprint",
+    "Build Stage 2 native Flutter Mobile App connected to the /mcrcore/api.php Gateway REST API",
+    "Test Hunter's Kiri Anime Tri-Agent handoff during an off-peak Fast network window (>= 4 Mbps)"
+  ],
+  "tags": ["mcr-core", "ai-agents", "gateway", "flag-notes", "quality-metrics", "federal-reserve", "calendar", "mspot", "mflix", "mread", "studyvault", "zwanane", "okum", "kiri", "groq"],
+  "updated_at": "2026-12-28T22:02:00+02:00"
+}

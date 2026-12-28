@@ -1,0 +1,9 @@
+# Runtime SQLite ledger, cached artwork/diagram previews & rollback backups
+data/
+__pycache__/
+*.pyc
+*.pyo
+*.db
+*.db-wal
+*.db-shm
+*.log

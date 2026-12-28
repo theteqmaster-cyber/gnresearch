@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "name": "Worksstation Linux (Linux Mint LAN SSH Workstation)",
+  "category": "Systems & Linux Ops",
+  "subcategory": "Linux Networking & Remote Compute",
+  "status": "active",
+  "completion_pct": 15,
+  "summary": "Remote SSH setup and build/compute orchestration workspace for a secondary Linux Mint PC on the local LAN.",
+  "problem": "Enable passwordless SSH access to a secondary Linux Mint workstation on the home network to inspect its hardware and offload builds, services, and experiments.",
+  "solution": "Documented one-time OpenSSH + Avahi + UFW setup for the Linux Mint node and passwordless Ed25519 key pairing from the main laptop via SSH config alias.",
+  "stack": ["Linux Mint", "OpenSSH", "Avahi", "UFW", "tmux", "Bash"],
+  "impact": "Workspace initialized with copy-paste SSH onboarding and hardware probe commands ready to run on the Linux Mint machine.",
+  "key_files": ["SSH_SETUP.md"],
+  "launch_cmd": "",
+  "next_steps": [
+    "Run Step 1 commands on the Linux Mint PC to enable sshd and print IP/user/hardware specs",
+    "Pair laptop ~/.ssh/id_ed25519.pub with ssh-copy-id and verify passwordless 'ssh mint' access",
+    "Pick workloads to deploy on the workstation based on CPU, RAM, disk, and GPU specs"
+  ],
+  "tags": ["linux-mint", "ssh", "workstation", "homelab", "remote-compute", "lan"],
+  "updated_at": "2026-12-26T11:55:31+02:00"
+}
