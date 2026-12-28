@@ -1,0 +1,18 @@
+# Exclude heavy 3D binaries, archives & render textures; keep all procedural scripts, studio viewer & docs tracked
+blender/
+exports/
+reference/
+textures/
+textures_v2/
+the technovation centre/
+*.blend
+*.blend1
+*.glb
+*.gltf
+*.zip
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.mp4
+*.mkv

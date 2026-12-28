@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "name": "Technovation I See NUST 5D",
+  "category": "Academic & Research",
+  "subcategory": "3D Architectural Modeling & WebXR VR",
+  "status": "active",
+  "completion_pct": 85,
+  "summary": "1:1 Google Earth calibrated modular Blender 4.2.9 LTS architectural greybox twin of the NUST Technovation Centre, Pedestrian Boulevard, and Unfinished NUST Library, paired with a 100% offline Architectural Studio and restricted WebXR walkthrough.",
+  "problem": "Need an architecturally accurate, 1:1 metric 3D/VR twin of the NUST Technovation Centre and campus boulevard that runs smoothly offline on standard student laptops (Intel i5-8265U, Intel UHD 620) and lets the club verify dimensions before final texturing.",
+  "solution": "Calibrated the true curved quadrant-wedge Technovation Centre (9,728 m²), 84m Pedestrian Boulevard, Roundabout/White-Sphere Garden, and visual-only Unfinished NUST Library (11,449 m²) from measured Google Earth imagery into 10 modular greybox GLBs (~12k tris, ~1.04 MB total), paired with a 100% offline Architectural Studio (1:1 satellite underlay, 8 real photo-match pins, 1.72m scale dummies, live per-module fine-tuning) and a restricted-access WebXR walkthrough with smooth collision and zero caution tape.",
+  "stack": ["Blender 4.2.9 LTS", "Python (bpy)", "glTF/GLB (10 Modules)", "Offline Three.js r160", "WebXR / Stereo VR", "Architectural Studio API"],
+  "impact": "v2 Reality & Dimensions Rebuild verified: 10 modular 1:1 GLBs (11,960 tris, 1.04 MB combined), master editable technovation_v2_master.blend, 100% offline Architectural Studio with live satellite overlay & override sync, and 100% offline restricted WebXR walkthrough.",
+  "key_files": [
+    "README.md",
+    "reference/master_blueprint_v2.json",
+    "reference/site_satellite_plan.jpg",
+    "scripts/build_v2_modular_greybox.py",
+    "blender/technovation_v2_master.blend",
+    "studio/index.html",
+    "viewer/index.html",
+    "viewer/serve_studio.py",
+    "viewer/serve.sh"
+  ],
+  "launch_cmd": "./viewer/serve.sh",
+  "next_steps": [
+    "Review all 10 modules inside the Architectural Studio against the 1:1 satellite underlay and photo-match pins, saving any dimension tweaks",
+    "Once every wing is marked Verified, promote clean architectural materials and interior VR Lab rooms in Phase 3"
+  ],
+  "tags": ["technovation", "tehcnovation", "nust", "5d", "blender", "vr", "webxr", "3d", "studio", "greybox"],
+  "updated_at": "2026-12-28T15:05:00+02:00"
+}
