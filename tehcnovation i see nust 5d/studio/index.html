@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NUST 5D — Architectural Dimension & Layout Studio</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #111824;
+      --panel2: #161f2e;
+      --border: rgba(148, 163, 184, 0.18);
+      --teal: #14b8a6;
+      --amber: #f59e0b;
+      --green: #22c55e;
+      --red: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif;
+      font-size: 13px;
+    }
+
+    /* Top Command Bar */
+    .topbar {
+      height: 52px; padding: 0 16px;
+      background: #0d131f; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot { width: 11px; height: 11px; border-radius: 3px; background: var(--teal); transform: rotate(45deg); }
+    .brand h1 { font-size: 14px; font-weight: 700; letter-spacing: 0.03em; }
+    .brand span { font-size: 11px; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+
+    .pills { display: flex; gap: 6px; align-items: center; }
+    .pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.03); color: var(--muted);
+    }
+    .pill strong { color: var(--text); }
+    .pill.ok strong { color: var(--green); }
+    .pill.warn strong { color: var(--amber); }
+
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel2); color: var(--text); font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: 0.15s ease; text-decoration: none;
+    }
+    .btn:hover { border-color: var(--teal); color: var(--teal); }
+    .btn.primary { background: var(--teal); border-color: var(--teal); color: #041314; }
+    .btn.primary:hover { background: #2dd4bf; color: #041314; }
+    .btn.warn { background: rgba(245,158,11,0.16); border-color: rgba(245,158,11,0.5); color: #fcd34d; }
+    .btn.danger { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+    .btn.active { background: var(--teal); border-color: var(--teal); color: #041314; }
+
+    /* Main 3-Pane Workspace */
+    .workspace {
+      display: grid; grid-template-columns: 295px 1fr 315px;
+      height: calc(100vh - 52px);
+    }
+
+    /* Left Panel: Modules & Photo-Match Pins */
+    .sidebar {
+      background: var(--panel); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .section-head {
+      padding: 10px 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .mod-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .mod-card {
+      padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.02); cursor: pointer; transition: 0.14s ease;
+    }
+    .mod-card:hover { border-color: rgba(20,184,166,0.55); background: rgba(20,184,166,0.06); }
+    .mod-card.selected { border-color: var(--teal); background: rgba(20,184,166,0.12); }
+    .mod-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .mod-title { font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.25; }
+    .mod-meta { font-size: 11px; color: var(--muted); margin-top: 4px; display: flex; justify-content: space-between; }
+    .badge {
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 5px; text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .badge.verified { background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid rgba(34,197,94,0.4); }
+    .badge.needs_tweak { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); }
+    .badge.draft { background: rgba(148,163,184,0.15); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.3); }
+    .vis-btn {
+      font-size: 11px; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border);
+      background: var(--panel2); color: var(--muted); cursor: pointer;
+    }
+    .vis-btn.off { opacity: 0.45; text-decoration: line-through; }
+
+    .pins-box {
+      border-top: 1px solid var(--border); max-height: 240px; overflow-y: auto; padding: 8px;
+      display: flex; flex-direction: column; gap: 4px; background: #0e1420;
+    }
+    .pin-btn {
+      text-align: left; padding: 6px 9px; border-radius: 7px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.02); color: var(--text); font-size: 11.5px; cursor: pointer;
+    }
+    .pin-btn:hover, .pin-btn.active { border-color: var(--amber); color: #fde68a; background: rgba(245,158,11,0.1); }
+
+    /* Center 3D Viewport */
+    .viewport { position: relative; background: #0a101a; overflow: hidden; }
+    #studio-canvas { display: block; width: 100%; height: 100%; }
+
+    .vp-hud-tl {
+      position: absolute; top: 12px; left: 12px; z-index: 10;
+      background: rgba(11,15,23,0.84); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 9px; padding: 8px 12px;
+      font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; color: var(--muted);
+      pointer-events: none; line-height: 1.5;
+    }
+    .vp-hud-tl strong { color: var(--teal); }
+
+    /* Side-by-Side Real Photo Reference Card */
+    .photo-ref-card {
+      position: absolute; top: 12px; right: 12px; z-index: 12; width: 310px;
+      background: rgba(11,15,23,0.92); border: 1px solid rgba(245,158,11,0.45);
+      border-radius: 10px; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+      display: none;
+    }
+    .photo-ref-card.show { display: block; }
+    .photo-ref-head {
+      padding: 6px 10px; background: rgba(245,158,11,0.14);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; font-weight: 700; color: #fde68a;
+    }
+    .photo-ref-card img { display: block; width: 100%; height: 175px; object-fit: cover; cursor: zoom-in; }
+    .photo-ref-note { padding: 7px 10px; font-size: 11px; color: var(--muted); line-height: 1.35; }
+
+    /* Bottom Viewport Toolbar */
+    .vp-bar {
+      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 10;
+      background: rgba(11,15,23,0.88); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 12px; padding: 7px 10px;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 96%;
+    }
+    .sat-slider { display: flex; align-items: center; gap: 6px; padding: 0 6px; font-size: 11px; color: var(--muted); }
+    .sat-slider input { width: 88px; accent-color: var(--teal); }
+
+    /* Right Inspector Panel */
+    .inspector {
+      background: var(--panel); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow-y: auto; padding: 12px; gap: 12px;
+    }
+    .card {
+      background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 11px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .card h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal); }
+    .kv { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+    .kv strong { color: var(--text); font-family: ui-monospace, monospace; }
+
+    .ctrl-row { display: flex; flex-direction: column; gap: 3px; }
+    .ctrl-lbl { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); }
+    .ctrl-lbl strong { color: var(--text); font-family: ui-monospace, monospace; }
+    input[type="range"] { width: 100%; accent-color: var(--teal); }
+    select, textarea {
+      width: 100%; background: #0c121d; color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 7px 8px; font-family: inherit; font-size: 12px;
+    }
+    textarea { resize: vertical; min-height: 60px; }
+
+    .btn-row { display: flex; gap: 6px; }
+    .btn-row .btn { flex: 1; text-align: center; }
+    .toast {
+      position: fixed; bottom: 68px; right: 332px; z-index: 30;
+      background: #0f172a; border: 1px solid var(--teal); color: #99f6e4;
+      padding: 8px 13px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>NUST 5D Architectural Studio</h1>
+        <span>1:1 Metric Greybox • Satellite Overlay &amp; Live Module Fine-Tune</span>
+      </div>
+    </div>
+    <div class="pills" id="summaryPills">
+      <span class="pill">Modules: <strong id="cTotal">--</strong></span>
+      <span class="pill ok">Verified: <strong id="cVerified">0</strong></span>
+      <span class="pill warn">Tweaked: <strong id="cOverrides">0</strong></span>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="btnRescan">Rescan GLBs</button>
+      <a class="btn primary" href="/viewer/" target="_blank">Open Live Walkthrough ↗</a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Sidebar: 10 Architectural Modules + Real Photo-Match Pins -->
+    <aside class="sidebar">
+      <div class="section-head">
+        <span>10 Site Modules (1:1 m)</span>
+        <button class="vis-btn" id="btnShowAll">Show All</button>
+      </div>
+      <div class="mod-list" id="modList"></div>
+
+      <div class="section-head">
+        <span>Photo-Match Camera Pins</span>
+        <span style="font-size:10px;color:#fcd34d;">Reality Check</span>
+      </div>
+      <div class="pins-box" id="pinList"></div>
+    </aside>
+
+    <!-- Center 3D Architectural Viewport -->
+    <section class="viewport">
+      <canvas id="studio-canvas"></canvas>
+
+      <div class="vp-hud-tl" id="vpHud">
+        Loading calibrated 1:1 site modules...
+      </div>
+
+      <div class="photo-ref-card" id="photoRefCard">
+        <div class="photo-ref-head">
+          <span id="photoRefTitle">Real Reference Photo</span>
+          <button class="vis-btn" id="btnClosePhoto">×</button>
+        </div>
+        <img id="photoRefImg" alt="Reference Photo" title="Click to open full image in new tab" />
+        <div class="photo-ref-note" id="photoRefNote"></div>
+      </div>
+
+      <div class="vp-bar">
+        <button class="btn active" id="btnTopDown">Top-Down Plan</button>
+        <button class="btn" id="btnIso">3D Isometric</button>
+        <button class="btn active" id="btnSatToggle">Satellite Underlay</button>
+        <div class="sat-slider">
+          <span>Opacity</span>
+          <input type="range" id="satOpacity" min="0" max="100" value="72" />
+        </div>
+        <button class="btn active" id="btnGridToggle">10m Grid</button>
+        <button class="btn active" id="btnHumanToggle">1.72m Scale Dummy</button>
+        <button class="btn active" id="btnBoundsToggle">Walkable Zone</button>
+        <button class="btn active" id="btnPbrToggle" title="Flip between Real PBR Textures & Pure Clay Greybox">PBR Textures</button>
+        <button class="btn" id="btnWireToggle">Wireframe</button>
+      </div>
+    </section>
+
+    <!-- Right Inspector: Live Dimension Readout & Module Fine-Tuning -->
+    <aside class="inspector">
+      <div class="card">
+        <h3>Selected Module</h3>
+        <div style="font-size:13px;font-weight:700;" id="insTitle">Select a module</div>
+        <div style="font-size:11.5px;color:var(--muted);line-height:1.4;" id="insDesc"></div>
+        <div class="kv"><span>GLB File</span><strong id="insFile">--</strong></div>
+        <div class="kv"><span>Dimensions (W × H × D)</span><strong id="insDims">--</strong></div>
+        <div class="kv"><span>Geometry / Disk</span><strong id="insGeo">--</strong></div>
+        <div class="btn-row" style="margin-top:4px;">
+          <button class="btn" id="btnFocusMod">Frame Module</button>
+          <button class="btn" id="btnSoloMod">Solo Toggle</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Live Studio Fine-Tune (Syncs to Viewer)</h3>
+        <div class="ctrl-row">
+          <div class="ctrl-lbl"><span>East / West Offset (X)</span><strong id="valDx">+0.00 m</strong></div>
+          <input type="range" id="slDx" min="-20" max="20" step="0.1" value="0" />
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-lbl"><span>Elevation Offset (Y up)</span><strong id="valDy">+0.00 m</strong></div>
+          <input type="range" id="slDy" min="-5" max="10" step="0.05" value="0" />
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-lbl"><span>North / South Offset (Z)</span><strong id="valDz">+0.00 m</strong></div>
+          <input type="range" id="slDz" min="-20" max="20" step="0.1" value="0" />
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-lbl"><span>Rotation Yaw</span><strong id="valYaw">0.0°</strong></div>
+          <input type="range" id="slYaw" min="-45" max="45" step="0.5" value="0" />
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-lbl"><span>Uniform Scale</span><strong id="valScale">1.00×</strong></div>
+          <input type="range" id="slScale" min="0.7" max="1.3" step="0.01" value="1" />
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-lbl"><span>Vertical Height Scale</span><strong id="valScaleY">1.00×</strong></div>
+          <input type="range" id="slScaleY" min="0.6" max="1.5" step="0.01" value="1" />
+        </div>
+        <div class="btn-row" style="margin-top:4px;">
+          <button class="btn primary" id="btnSaveOv">Save to Live Viewer</button>
+          <button class="btn danger" id="btnResetOv">Reset</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Reality Verification Status</h3>
+        <select id="selStatus">
+          <option value="draft">Draft (Greybox)</option>
+          <option value="needs_tweak">Needs Dimension Tweak</option>
+          <option value="verified">Verified — Matches Reality</option>
+        </select>
+        <textarea id="txtNote" placeholder="e.g. East steps match 7.21m; raise Library west wing +1.2m..."></textarea>
+        <button class="btn warn" id="btnSaveReview">Save Verification Note</button>
+      </div>
+
+      <div class="card">
+        <h3>Controls</h3>
+        <div style="font-size:11px;color:var(--muted);line-height:1.5;">
+          • <strong>Left-Drag:</strong> Orbit around target<br>
+          • <strong>Right-Drag / Shift+Drag:</strong> Pan across campus<br>
+          • <strong>Scroll Wheel:</strong> Zoom smoothly (2m → 320m)<br>
+          • <strong>Idle 0-FPS Mode:</strong> Renders on demand only (0% GPU when resting!)
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "../viewer/vendor/three.module.js"
+    }
+  }
+  </script>
+  <script type="module">
+    import * as THREE from '../viewer/vendor/three.module.js';
+    import { GLTFLoader } from '../viewer/vendor/GLTFLoader.js';
+
+    // ── Renderer & On-Demand 0-FPS Idle Protection (Intel UHD 620 Friendly!) ──
+    const canvas = document.getElementById('studio-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'default' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) {
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+    }
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0d1522);
+
+    const camera = new THREE.PerspectiveCamera(48, 1, 0.2, 950);
+
+    // Architectural Studio Daylight Rig
+    scene.add(new THREE.HemisphereLight(0xdceeff, 0x5c5348, 1.05));
+    const sun = new THREE.DirectionalLight(0xfff6e8, 1.85);
+    sun.position.set(70, 115, 55);
+    scene.add(sun);
+    const fill = new THREE.DirectionalLight(0x9ec8f0, 0.55);
+    fill.position.set(-80, 50, -70);
+    scene.add(fill);
+
+    // ── Calibrated 1:1 Google Earth Satellite Plan Underlay (260m x 220m @ Y=0.04m) ──
+    const texLoader = new THREE.TextureLoader();
+    const satTex = texLoader.load('../reference/site_satellite_plan.jpg', () => requestRender());
+    if ('colorSpace' in satTex && THREE.SRGBColorSpace) satTex.colorSpace = THREE.SRGBColorSpace;
+    const satMat = new THREE.MeshBasicMaterial({
+      map: satTex, transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide
+    });
+    const satPlane = new THREE.Mesh(new THREE.PlaneGeometry(260, 220), satMat);
+    satPlane.rotation.x = -Math.PI * 0.5;
+    satPlane.position.set(0, 0.04, 0); // Exact calibrated origin X[-130..+130], Z[-110..+110]!
+    scene.add(satPlane);
+
+    // 10m Architectural Metric Grid (260m span, 26 divisions -> 10m squares!)
+    const grid10 = new THREE.GridHelper(260, 26, 0x14b8a6, 0x334155);
+    grid10.position.y = 0.06;
+    grid10.material.opacity = 0.48;
+    grid10.material.transparent = true;
+    scene.add(grid10);
+
+    // 1.72m Human Scale Reference Dummies placed at key landmarks (Steps, Breezeway, Short Wall Overlook, Boulevard)
+    const humanGroup = new THREE.Group();
+    function makeScaleDummy(x, y, z, labelColor = 0xf59e0b) {
+      const g = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: labelColor, roughness: 0.45 });
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, 1.38, 10), mat);
+      body.position.y = 0.69;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), mat);
+      head.position.y = 1.56; // Top of head = 1.70..1.72m!
+      g.add(body, head);
+      g.position.set(x, y, z);
+      return g;
+    }
+    humanGroup.add(
+      makeScaleDummy( 0.5, 0.0,  1.0, 0xf59e0b),  // On Pedestrian Boulevard
+      makeScaleDummy(-9.2, 0.6,  1.0, 0x22d3ee),  // Halfway up Front Steps
+      makeScaleDummy(-25.0, 1.2, 1.0, 0x22c55e),  // Inside Main Breezeway by Monument Wall
+      makeScaleDummy(-41.5, 1.2, 1.0, 0xf43f5e),  // Standing at 0.95m Short Brick Overlook Wall!
+    );
+    scene.add(humanGroup);
+
+    // Walkable Zone Overlay Lines (Shows exact restricted Boulevard -> Steps -> Breezeway -> Short Wall boundary!)
+    const walkBoundsGroup = new THREE.Group();
+    scene.add(walkBoundsGroup);
+
+    function drawWalkableZones(zones) {
+      while (walkBoundsGroup.children.length) walkBoundsGroup.remove(walkBoundsGroup.children[0]);
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x22c55e });
+      for (const z of (zones || [])) {
+        const x1 = z.x[0], x2 = z.x[1];
+        const z1 = -z.y[0], z2 = -z.y[1]; // Blender Y -> Three.js -Z!
+        const h = z.z_mode === 'plaza_0' ? 0.14 : 1.32;
+        const pts = [
+          new THREE.Vector3(x1, h, z1), new THREE.Vector3(x2, h, z1),
+          new THREE.Vector3(x2, h, z2), new THREE.Vector3(x1, h, z2),
+          new THREE.Vector3(x1, h, z1),
+        ];
+        walkBoundsGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat));
+      }
+    }
+
+    // ── Orbit / Pan / Zoom Camera Controller (Zero External Dependency!) ──
+    const camState = {
+      target: new THREE.Vector3(-12, 2, 2),
+      radius: 175,
+      theta: 0.42,
+      phi: 0.62,
+      needsRender: true,
+    };
+
+    function updateCameraFromOrbit() {
+      const sinP = Math.sin(camState.phi);
+      camera.position.set(
+        camState.target.x + camState.radius * sinP * Math.sin(camState.theta),
+        camState.target.y + camState.radius * Math.cos(camState.phi),
+        camState.target.z + camState.radius * sinP * Math.cos(camState.theta)
+      );
+      camera.lookAt(camState.target);
+    }
+
+    function setCameraLook(posArr, lookArr) {
+      const p = new THREE.Vector3(...posArr);
+      const l = new THREE.Vector3(...lookArr);
+      const diff = p.clone().sub(l);
+      camState.target.copy(l);
+      camState.radius = Math.max(2.5, diff.length());
+      camState.phi = Math.max(0.03, Math.min(Math.PI * 0.495, Math.acos(Math.max(-1, Math.min(1, diff.y / camState.radius)))));
+      camState.theta = Math.atan2(diff.x, diff.z);
+      requestRender();
+    }
+
+    let rafPending = false;
+    function requestRender() {
+      camState.needsRender = true;
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(() => {
+        rafPending = false;
+        if (!camState.needsRender) return;
+        camState.needsRender = false;
+        updateCameraFromOrbit();
+        renderer.render(scene, camera);
+        updateHud();
+      });
+    }
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      renderer.setSize(rect.width, rect.height, false);
+      camera.aspect = rect.width / Math.max(1, rect.height);
+      camera.updateProjectionMatrix();
+      requestRender();
+    }
+    window.addEventListener('resize', resize);
+
+    // Mouse Orbit & Pan
+    let dragMode = null, lastX = 0, lastY = 0;
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    canvas.addEventListener('mousedown', (e) => {
+      dragMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'orbit';
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('mouseup', () => { dragMode = null; });
+    window.addEventListener('mousemove', (e) => {
+      if (!dragMode) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      if (dragMode === 'orbit') {
+        camState.theta -= dx * 0.0065;
+        camState.phi = Math.max(0.02, Math.min(Math.PI * 0.49, camState.phi - dy * 0.0065));
+      } else {
+        const panScale = camState.radius * 0.0014;
+        const right = new THREE.Vector3(Math.cos(camState.theta), 0, -Math.sin(camState.theta));
+        const fwd = new THREE.Vector3(-Math.sin(camState.theta), 0, -Math.cos(camState.theta));
+        camState.target.addScaledVector(right, -dx * panScale);
+        camState.target.addScaledVector(fwd, dy * panScale);
+      }
+      requestRender();
+    });
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      camState.radius = Math.max(2.5, Math.min(380, camState.radius * (1 + Math.sign(e.deltaY) * 0.12)));
+      requestRender();
+    }, { passive: false });
+
+    // ── Module Loader, Live Overrides & Studio UI State ──
+    const gltfLoader = new GLTFLoader();
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    let catalog = null;
+    const loadedModules = new Map(); // file -> { meta, wrapper, inner, box, dims }
+    let selectedFile = null;
+    let soloFile = null;
+    let wireframeOn = false;
+    let pbrModeOn = true;
+    const clayMat = new THREE.MeshStandardMaterial({ color: 0xb8bec8, roughness: 0.78, metalness: 0.0 });
+    const maxAniso = Math.min(16, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 8);
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function applyModuleOverride(entry, ov) {
+      if (!entry) return;
+      const o = ov || { dx: 0, dy: 0, dz: 0, yawDeg: 0, scale: 1, scaleY: 1, visible: true };
+      entry.wrapper.position.set(o.dx || 0, o.dy || 0, o.dz || 0);
+      entry.wrapper.rotation.y = ((o.yawDeg || 0) * Math.PI) / 180;
+      const sc = o.scale || 1;
+      const sy = o.scaleY || 1;
+      entry.wrapper.scale.set(sc, sc * sy, sc);
+      entry.wrapper.visible = (soloFile ? soloFile === entry.meta.file : (o.visible !== false));
+      requestRender();
+    }
+
+    function updateHud() {
+      let totalTris = 0;
+      loadedModules.forEach((m) => { if (m.wrapper.visible) totalTris += (m.meta.tris || 0); });
+      const sel = selectedFile ? loadedModules.get(selectedFile) : null;
+      document.getElementById('vpHud').innerHTML =
+        `NUST 5D v2 • <strong>1:1 Metric Greybox</strong> • Visible Tris: <strong>${totalTris.toLocaleString()}</strong> • Idle 0 FPS<br>` +
+        `Camera Dist: <strong>${camState.radius.toFixed(1)}m</strong> • Target: (${camState.target.x.toFixed(1)}, ${camState.target.y.toFixed(1)}, ${camState.target.z.toFixed(1)})` +
+        (sel ? `<br>Active: <strong>${sel.meta.file}</strong> (${sel.dims.x.toFixed(1)}m × ${sel.dims.y.toFixed(1)}m × ${sel.dims.z.toFixed(1)}m)` : '');
+    }
+
+    function renderModuleList() {
+      const list = document.getElementById('modList');
+      list.innerHTML = '';
+      if (!catalog) return;
+      document.getElementById('cTotal').textContent = catalog.counts.total;
+      document.getElementById('cVerified').textContent = catalog.counts.verified;
+      document.getElementById('cOverrides').textContent = catalog.counts.with_overrides;
+
+      for (const m of catalog.modules) {
+        const entry = loadedModules.get(m.file);
+        const vis = entry ? entry.wrapper.visible : true;
+        const card = document.createElement('div');
+        card.className = 'mod-card' + (selectedFile === m.file ? ' selected' : '');
+        card.innerHTML = `
+          <div class="mod-row">
+            <div class="mod-title">${m.label}</div>
+            <span class="badge ${m.status}">${m.status.replace('_', ' ')}</span>
+          </div>
+          <div class="mod-meta">
+            <span>${m.tris.toLocaleString()} tris • ${m.size_kb} KB${m.has_override ? ' • ✦' : ''}</span>
+            <button class="vis-btn ${vis ? '' : 'off'}" data-vis="${m.file}">${vis ? 'Hide' : 'Show'}</button>
+          </div>`;
+        card.onclick = (e) => {
+          if (e.target.dataset.vis) {
+            e.stopPropagation();
+            if (entry) {
+              soloFile = null;
+              entry.wrapper.visible = !entry.wrapper.visible;
+              renderModuleList();
+              requestRender();
+            }
+            return;
+          }
+          selectModule(m.file);
+        };
+        list.appendChild(card);
+      }
+    }
+
+    function renderPins() {
+      const box = document.getElementById('pinList');
+      box.innerHTML = '';
+      for (const pin of (catalog.photo_pins || [])) {
+        const b = document.createElement('button');
+        b.className = 'pin-btn';
+        b.textContent = pin.label;
+        b.onclick = () => {
+          document.querySelectorAll('.pin-btn').forEach((x) => x.classList.remove('active'));
+          b.classList.add('active');
+          setCameraLook(pin.pos, pin.look);
+          const card = document.getElementById('photoRefCard');
+          document.getElementById('photoRefTitle').textContent = pin.label;
+          document.getElementById('photoRefNote').textContent = pin.note || '';
+          const img = document.getElementById('photoRefImg');
+          img.src = pin.anchor_img;
+          img.onclick = () => window.open(pin.anchor_img, '_blank');
+          card.classList.add('show');
+        };
+        box.appendChild(b);
+      }
+    }
+
+    function selectModule(fname) {
+      selectedFile = fname;
+      const entry = loadedModules.get(fname);
+      renderModuleList();
+      if (!entry) return;
+      const m = entry.meta;
+      document.getElementById('insTitle').textContent = m.label;
+      document.getElementById('insDesc').textContent = m.description || '';
+      document.getElementById('insFile').textContent = m.file;
+      document.getElementById('insDims').textContent = `${entry.dims.x.toFixed(1)}m × ${entry.dims.y.toFixed(1)}m × ${entry.dims.z.toFixed(1)}m`;
+      document.getElementById('insGeo').textContent = `${m.tris.toLocaleString()} tris • ${m.size_kb} KB`;
+
+      const ov = m.override || { dx: 0, dy: 0, dz: 0, yawDeg: 0, scale: 1, scaleY: 1, visible: true };
+      document.getElementById('slDx').value = ov.dx || 0;
+      document.getElementById('slDy').value = ov.dy || 0;
+      document.getElementById('slDz').value = ov.dz || 0;
+      document.getElementById('slYaw').value = ov.yawDeg || 0;
+      document.getElementById('slScale').value = ov.scale || 1;
+      document.getElementById('slScaleY').value = ov.scaleY || 1;
+      syncSliderLabels();
+
+      document.getElementById('selStatus').value = m.status || 'draft';
+      document.getElementById('txtNote').value = m.note || '';
+      updateHud();
+    }
+
+    function getSliderOverride() {
+      const entry = selectedFile ? loadedModules.get(selectedFile) : null;
+      return {
+        dx: parseFloat(document.getElementById('slDx').value),
+        dy: parseFloat(document.getElementById('slDy').value),
+        dz: parseFloat(document.getElementById('slDz').value),
+        yawDeg: parseFloat(document.getElementById('slYaw').value),
+        scale: parseFloat(document.getElementById('slScale').value),
+        scaleY: parseFloat(document.getElementById('slScaleY').value),
+        visible: entry ? entry.wrapper.visible : true,
+      };
+    }
+
+    function syncSliderLabels() {
+      const o = getSliderOverride();
+      document.getElementById('valDx').textContent = `${o.dx >= 0 ? '+' : ''}${o.dx.toFixed(2)} m`;
+      document.getElementById('valDy').textContent = `${o.dy >= 0 ? '+' : ''}${o.dy.toFixed(2)} m`;
+      document.getElementById('valDz').textContent = `${o.dz >= 0 ? '+' : ''}${o.dz.toFixed(2)} m`;
+      document.getElementById('valYaw').textContent = `${o.yawDeg.toFixed(1)}°`;
+      document.getElementById('valScale').textContent = `${o.scale.toFixed(2)}×`;
+      document.getElementById('valScaleY').textContent = `${o.scaleY.toFixed(2)}×`;
+    }
+
+    for (const id of ['slDx', 'slDy', 'slDz', 'slYaw', 'slScale', 'slScaleY']) {
+      document.getElementById(id).addEventListener('input', () => {
+        syncSliderLabels();
+        if (selectedFile) applyModuleOverride(loadedModules.get(selectedFile), getSliderOverride());
+      });
+    }
+
+    async function loadCatalogAndModels() {
+      const res = await fetch('/api/catalog', { cache: 'no-store' });
+      catalog = await res.json();
+      drawWalkableZones(catalog.walkable_zones);
+
+      // Clear previous meshes cleanly
+      while (worldGroup.children.length) worldGroup.remove(worldGroup.children[0]);
+      loadedModules.clear();
+
+      await Promise.all(catalog.modules.map((m) => new Promise((resolve) => {
+        const url = `../exports/modules/${m.file}?v=${m.hash || Date.now()}`;
+        gltfLoader.load(url, (gltf) => {
+          const wrapper = new THREE.Group();
+          wrapper.name = m.file;
+          wrapper.add(gltf.scene);
+          gltf.scene.traverse((n) => {
+            if (n.isMesh && n.material) {
+              n.userData.origMat = n.material;
+              const mats = Array.isArray(n.material) ? n.material : [n.material];
+              for (const mt of mats) {
+                for (const tk of ['map', 'normalMap', 'roughnessMap']) {
+                  if (mt[tk]) { mt[tk].anisotropy = maxAniso; mt[tk].needsUpdate = true; }
+                }
+                mt.wireframe = wireframeOn;
+              }
+              if (!pbrModeOn) n.material = clayMat;
+            }
+          });
+          worldGroup.add(wrapper);
+          const box = new THREE.Box3().setFromObject(gltf.scene);
+          const dims = new THREE.Vector3();
+          box.getSize(dims);
+          const entry = { meta: m, wrapper, inner: gltf.scene, box, dims };
+          loadedModules.set(m.file, entry);
+          applyModuleOverride(entry, m.override);
+          resolve();
+        }, undefined, () => resolve());
+      })));
+
+      renderModuleList();
+      renderPins();
+      if (!selectedFile && catalog.modules.length) selectModule(catalog.modules[1]?.file || catalog.modules[0].file);
+      else if (selectedFile) selectModule(selectedFile);
+      requestRender();
+    }
+
+    // ── Button Wiring ──
+    document.getElementById('btnRescan').onclick = () => loadCatalogAndModels().then(() => showToast('Rescanned all 10 GLB modules'));
+    document.getElementById('btnClosePhoto').onclick = () => document.getElementById('photoRefCard').classList.remove('show');
+    document.getElementById('btnShowAll').onclick = () => {
+      soloFile = null;
+      loadedModules.forEach((e) => { e.wrapper.visible = true; });
+      renderModuleList(); requestRender();
+    };
+    document.getElementById('btnTopDown').onclick = () => {
+      setCameraLook([-5, 225, 4], [-5, 0, 3.9]);
+      document.getElementById('btnTopDown').classList.add('active');
+      document.getElementById('btnIso').classList.remove('active');
+    };
+    document.getElementById('btnIso').onclick = () => {
+      setCameraLook([75, 92, 118], [-16, 4, 0]);
+      document.getElementById('btnIso').classList.add('active');
+      document.getElementById('btnTopDown').classList.remove('active');
+    };
+    document.getElementById('btnSatToggle').onclick = (e) => {
+      satPlane.visible = !satPlane.visible;
+      e.target.classList.toggle('active', satPlane.visible);
+      requestRender();
+    };
+    document.getElementById('satOpacity').addEventListener('input', (e) => {
+      satMat.opacity = parseInt(e.target.value, 10) / 100;
+      requestRender();
+    });
+    document.getElementById('btnGridToggle').onclick = (e) => {
+      grid10.visible = !grid10.visible;
+      e.target.classList.toggle('active', grid10.visible);
+      requestRender();
+    };
+    document.getElementById('btnHumanToggle').onclick = (e) => {
+      humanGroup.visible = !humanGroup.visible;
+      e.target.classList.toggle('active', humanGroup.visible);
+      requestRender();
+    };
+    document.getElementById('btnBoundsToggle').onclick = (e) => {
+      walkBoundsGroup.visible = !walkBoundsGroup.visible;
+      e.target.classList.toggle('active', walkBoundsGroup.visible);
+      requestRender();
+    };
+    document.getElementById('btnPbrToggle').onclick = (e) => {
+      pbrModeOn = !pbrModeOn;
+      e.target.classList.toggle('active', pbrModeOn);
+      e.target.textContent = pbrModeOn ? 'PBR Textures' : 'Clay Greybox';
+      loadedModules.forEach((m) => m.inner.traverse((n) => {
+        if (n.isMesh && n.userData.origMat) {
+          n.material = pbrModeOn ? n.userData.origMat : clayMat;
+          if (n.material) n.material.wireframe = wireframeOn;
+        }
+      }));
+      requestRender();
+    };
+    document.getElementById('btnWireToggle').onclick = (e) => {
+      wireframeOn = !wireframeOn;
+      e.target.classList.toggle('active', wireframeOn);
+      loadedModules.forEach((m) => m.inner.traverse((n) => { if (n.isMesh && n.material) n.material.wireframe = wireframeOn; }));
+      requestRender();
+    };
+    document.getElementById('btnFocusMod').onclick = () => {
+      const entry = selectedFile ? loadedModules.get(selectedFile) : null;
+      if (!entry) return;
+      const box = new THREE.Box3().setFromObject(entry.wrapper);
+      const ctr = new THREE.Vector3(), sz = new THREE.Vector3();
+      box.getCenter(ctr); box.getSize(sz);
+      const dist = Math.max(16, sz.length() * 1.15);
+      setCameraLook([ctr.x + dist * 0.55, ctr.y + dist * 0.62, ctr.z + dist * 0.65], [ctr.x, ctr.y, ctr.z]);
+    };
+    document.getElementById('btnSoloMod').onclick = () => {
+      if (!selectedFile) return;
+      soloFile = (soloFile === selectedFile) ? null : selectedFile;
+      loadedModules.forEach((e) => { e.wrapper.visible = soloFile ? (e.meta.file === soloFile) : true; });
+      renderModuleList(); requestRender();
+    };
+    document.getElementById('btnSaveOv').onclick = async () => {
+      if (!selectedFile) return;
+      const body = { file: selectedFile, ...getSliderOverride() };
+      const r = await fetch('/api/save_override', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      }).then((x) => x.json());
+      if (r.ok && r.catalog) {
+        catalog = r.catalog;
+        for (const m of catalog.modules) { const e = loadedModules.get(m.file); if (e) e.meta = m; }
+        renderModuleList();
+        showToast(`Saved live override -> ${selectedFile}`);
+      }
+    };
+    document.getElementById('btnResetOv').onclick = async () => {
+      if (!selectedFile) return;
+      const r = await fetch('/api/reset_override', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ file: selectedFile })
+      }).then((x) => x.json());
+      if (r.ok && r.catalog) {
+        catalog = r.catalog;
+        for (const m of catalog.modules) { const e = loadedModules.get(m.file); if (e) { e.meta = m; applyModuleOverride(e, m.override); } }
+        selectModule(selectedFile);
+        showToast(`Reset ${selectedFile} to Blender origin`);
+      }
+    };
+    document.getElementById('btnSaveReview').onclick = async () => {
+      if (!selectedFile) return;
+      const body = {
+        file: selectedFile,
+        status: document.getElementById('selStatus').value,
+        note: document.getElementById('txtNote').value,
+      };
+      const r = await fetch('/api/save_review', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      }).then((x) => x.json());
+      if (r.ok && r.catalog) {
+        catalog = r.catalog;
+        for (const m of catalog.modules) { const e = loadedModules.get(m.file); if (e) e.meta = m; }
+        renderModuleList();
+        showToast(`Marked ${selectedFile}: ${body.status.toUpperCase()}`);
+      }
+    };
+
+    resize();
+    setCameraLook([-5, 225, 4], [-5, 0, 3.9]); // Boot straight into Top-Down Satellite Plan Verification!
+    loadCatalogAndModels();
+  </script>
+</body>
+</html>
