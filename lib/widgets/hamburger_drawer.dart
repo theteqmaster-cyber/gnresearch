@@ -5,7 +5,9 @@ import '../services/workspace_mirror_service.dart';
 import 'icon_first_button.dart';
 
 enum ActiveRoom {
+  mission,
   mirror,
+  constellation,
   qlinker,
   chat,
   home,

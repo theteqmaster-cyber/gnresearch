@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// Semantic, minimalist icon catalog for gnresearch.
-/// Clean geometric line icons, zero emojis.
+/// Semantic geometric icon catalog for gnresearch v3.0. Zero emojis.
 class AppIcons {
   static const IconData menu = Icons.menu_rounded;
   static const IconData close = Icons.close_rounded;
   static const IconData home = Icons.home_outlined;
-  static const IconData mirror = Icons.grid_view_outlined;
+  static const IconData dashboard = Icons.space_dashboard_rounded;
+  static const IconData mirror = Icons.grid_view_rounded;
+  static const IconData constellation = Icons.hub_rounded;
   static const IconData qlinker = Icons.bolt_rounded;
-  static const IconData chat = Icons.forum_outlined;
+  static const IconData chat = Icons.auto_awesome_rounded;
   static const IconData focus = Icons.explore_outlined;
   static const IconData library = Icons.layers_outlined;
   static const IconData gallery = Icons.folder_outlined;
@@ -22,6 +23,7 @@ class AppIcons {
   static const IconData play = Icons.play_arrow_rounded;
   static const IconData search = Icons.search_rounded;
   static const IconData document = Icons.description_outlined;
+  static const IconData code = Icons.code_rounded;
   static const IconData history = Icons.history_rounded;
   static const IconData paperclip = Icons.attach_file_rounded;
   static const IconData zap = Icons.bolt_rounded;
@@ -38,13 +40,22 @@ class AppIcons {
   static const IconData chevronRight = Icons.chevron_right_rounded;
   static const IconData chevronDown = Icons.keyboard_arrow_down_rounded;
   static const IconData chevronUp = Icons.keyboard_arrow_up_rounded;
-  static const IconData columns = Icons.view_column_outlined;
+  static const IconData columns = Icons.view_column_rounded;
+  static const IconData table = Icons.table_rows_rounded;
+  static const IconData bento = Icons.dashboard_customize_rounded;
   static const IconData image = Icons.image_outlined;
   static const IconData loader = Icons.sync_rounded;
   static const IconData rotateCcw = Icons.restart_alt_rounded;
   static const IconData send = Icons.arrow_upward_rounded;
   static const IconData trash = Icons.delete_outline_rounded;
   static const IconData key = Icons.vpn_key_outlined;
-  static const IconData check = Icons.check_circle_outline_rounded;
+  static const IconData check = Icons.check_circle_rounded;
+  static const IconData checkOutline = Icons.radio_button_unchecked_rounded;
   static const IconData download = Icons.file_download_outlined;
+  static const IconData edit = Icons.tune_rounded;
+  static const IconData sun = Icons.light_mode_rounded;
+  static const IconData moon = Icons.dark_mode_rounded;
+  static const IconData git = Icons.commit_rounded;
+  static const IconData drop = Icons.upload_file_rounded;
+  static const IconData warning = Icons.error_outline_rounded;
 }
