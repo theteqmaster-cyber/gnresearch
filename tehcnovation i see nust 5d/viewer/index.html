@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>NUST Technovation Centre — 1:1 Offline 3D &amp; WebXR Walkthrough (v2)</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: rgba(10, 16, 28, 0.86);
+      --border: rgba(255, 255, 255, 0.14);
+      --teal: #14b8a6;
+      --yellow: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif;
+    }
+    #canvas-wrap { position: fixed; inset: 0; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .hud-top {
+      position: fixed; top: 14px; left: 14px; right: 14px; z-index: 20;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      pointer-events: none;
+    }
+    .brand-card {
+      pointer-events: auto;
+      background: var(--panel); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 13px;
+      padding: 11px 15px; max-width: 410px;
+    }
+    .eyebrow {
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.11em;
+      text-transform: uppercase; color: var(--teal); margin-bottom: 3px;
+    }
+    .brand-title { font-size: 16px; font-weight: 700; line-height: 1.2; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+
+    .hud-actions {
+      pointer-events: auto; display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end;
+    }
+    .btn {
+      border: 1px solid var(--border); background: var(--panel); color: var(--text);
+      backdrop-filter: blur(10px); padding: 8px 13px; border-radius: 9px;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none;
+      transition: 0.16s ease;
+    }
+    .btn:hover { border-color: var(--teal); color: var(--teal); }
+    .btn.primary { background: var(--teal); border-color: var(--teal); color: #041314; }
+    .btn.primary:hover { background: #2dd4bf; color: #041314; }
+    .btn.active { background: var(--yellow); border-color: var(--yellow); color: #121418; }
+
+    .stats-pill {
+      position: fixed; top: 68px; right: 14px; z-index: 20;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 9px;
+      padding: 6px 10px; font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 11px; color: var(--muted); pointer-events: none;
+    }
+    .stats-pill strong { color: var(--teal); }
+
+    .zone-pill {
+      position: fixed; top: 100px; right: 14px; z-index: 20;
+      background: rgba(20, 184, 166, 0.14); border: 1px solid rgba(20, 184, 166, 0.4);
+      border-radius: 9px; padding: 5px 10px; font-size: 11px; font-weight: 600;
+      color: #99f6e4; pointer-events: none;
+    }
+
+    .tour-dock {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 20; width: min(95vw, 980px);
+      background: var(--panel); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 15px;
+      padding: 10px 14px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .tour-stops { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .stop-btn {
+      flex-shrink: 0; border: 1px solid var(--border); background: rgba(255,255,255,0.03);
+      color: var(--text); border-radius: 999px; padding: 6px 12px;
+      font-size: 12px; font-weight: 500; cursor: pointer; transition: 0.14s ease;
+    }
+    .stop-btn:hover { border-color: var(--teal); }
+    .stop-btn.active { background: var(--teal); border-color: var(--teal); color: #041314; font-weight: 700; }
+
+    .tour-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      font-size: 12px; color: var(--muted);
+    }
+    .kbd {
+      display: inline-block; padding: 1px 5px; border-radius: 4px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.06);
+      font-family: ui-monospace, monospace; font-size: 11px; color: var(--text);
+    }
+
+    #loader {
+      position: fixed; inset: 0; z-index: 50;
+      background: radial-gradient(circle at center, #0e172a 0%, #060a14 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; text-align: center; padding: 24px;
+      transition: opacity 0.4s ease, visibility 0.4s;
+    }
+    #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .spinner {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 3px solid rgba(20,184,166,0.22); border-top-color: var(--teal);
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loader-msg { font-size: 13.5px; color: var(--muted); max-width: 440px; }
+
+    #crosshair {
+      position: fixed; left: 50%; top: 50%; width: 6px; height: 6px;
+      margin: -3px 0 0 -3px; border-radius: 50%;
+      background: rgba(255,255,255,0.78); box-shadow: 0 0 6px rgba(0,0,0,0.85);
+      pointer-events: none; opacity: 0; transition: opacity 0.2s;
+    }
+    #crosshair.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="spinner"></div>
+    <div style="font-size:19px;font-weight:700;letter-spacing:0.06em;">NUST TECHNOVATION CENTRE • v2</div>
+    <div id="loader-msg">Loading 10 modular 1:1 metric site zones (100% Offline)...</div>
+  </div>
+
+  <div id="canvas-wrap"></div>
+  <div id="crosshair"></div>
+
+  <div class="hud-top">
+    <div class="brand-card">
+      <div class="eyebrow">NUST 3D &amp; VR CLUB • 100% OFFLINE 1:1 METRIC TWIN</div>
+      <div class="brand-title">Technovation Centre &amp; Pedestrian Boulevard</div>
+      <div class="brand-sub">Google Earth Calibrated • Restricted Real-Life Walkable Bounds • Unfinished Library Vista</div>
+    </div>
+    <div class="hud-actions">
+      <button id="walkBtn" class="btn primary">Walk Mode (WASD)</button>
+      <button id="autoTourBtn" class="btn">▶ Auto-Tour</button>
+      <button id="ecoBtn" class="btn" title="Cap at 30 FPS to keep laptop cool">Eco 30 FPS</button>
+      <button id="stereoBtn" class="btn" title="Split-screen phone Cardboard VR">Cardboard VR</button>
+      <button id="vrBtn" class="btn" style="display:none;">Enter VR</button>
+      <a class="btn" href="/studio/">Open Studio ↗</a>
+    </div>
+  </div>
+
+  <div class="stats-pill" id="statsPill">FPS: <strong>--</strong> &nbsp;|&nbsp; Scale: <strong>1:1m</strong></div>
+  <div class="zone-pill" id="zonePill">Zone: Pedestrian Boulevard</div>
+
+  <div class="tour-dock">
+    <div class="tour-stops" id="tourStops"></div>
+    <div class="tour-meta">
+      <span id="stopCaption">Walk Pedestrian Boulevard, climb the 7.21m steps, and stand at the short brick wall overlooking the courtyard.</span>
+      <span class="controls-hint">
+        <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> Walk &nbsp;•&nbsp;
+        <span class="kbd">Drag / Mouse</span> Look &nbsp;•&nbsp;
+        <span class="kbd">Shift</span> Fast &nbsp;•&nbsp;
+        <span class="kbd">Esc</span> Release Mouse
+      </span>
+    </div>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.js"
+    }
+  }
+  </script>
+  <script type="module">
+    import * as THREE from './vendor/three.module.js';
+    import { GLTFLoader } from './vendor/GLTFLoader.js';
+
+    const DESKTOP_EYE_H = 1.65;
+
+    // ── True Restricted Walkable Zone (Exact Match to Real Life Today — ZERO Caution Tape!) ──
+    // Blender (X, Y) -> Three.js (x = X, z = -Y). Main entrance Y_ENTRY = -1.0 -> z = +1.0!
+    const WALK_RECTS = [
+      { name: 'Pedestrian Boulevard',          x0: -8.6,  x1:  6.8,  z0: -64.0, z1: 55.0, mode: 'plaza' },
+      { name: 'Main Front Steps (7.21m)',      x0: -11.4, x1: -7.0,  z0:  -2.4, z1:  4.4, mode: 'steps' },
+      { name: 'East Front Colonnade (South)',  x0: -14.0, x1: -10.8, z0:  -2.5, z1: 24.0, mode: 'ground' },
+      { name: 'Double-Height Main Breezeway',  x0: -39.6, x1: -13.6, z0:  -1.4, z1:  3.4, mode: 'ground' },
+      { name: 'East Courtyard Short-Wall View',x0: -42.5, x1: -39.2, z0:  -9.6, z1:  9.6, mode: 'ground' },
+    ];
+
+    function findWalkZone(x, z) {
+      for (const r of WALK_RECTS) {
+        if (x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1) return r;
+      }
+      return null;
+    }
+
+    function floorHeightAt(x, z) {
+      // Smooth 7.21m front terrazzo staircase ramp (x: -7.2 -> -11.0 => y: 0.0 -> 1.20m)
+      if (x <= -7.2 && x >= -11.0 && z >= -2.6 && z <= 4.6) {
+        const u = Math.max(0, Math.min(1, (-7.2 - x) / (11.0 - 7.2)));
+        return u * 1.20;
+      }
+      if (x < -10.8) return 1.20;
+      return 0.0;
+    }
+
+    // 6 Guided Stops strictly inside the accessible walkable spine (Boulevard -> Steps -> Breezeway -> Short Wall!)
+    const TOUR_STOPS = [
+      {
+        label: '1. South Boulevard & Roundabout',
+        pos: [1.5, 0.0, 44.0], look: [-10.0, 4.5, 8.0],
+        desc: 'Pedestrian Boulevard rising North from the NUST Roundabout — Technovation Centre on your left, colossal Unfinished Library on your right.'
+      },
+      {
+        label: '2. Front Steps & 3-Storey Facade',
+        pos: [3.5, 0.0, 14.0], look: [-15.0, 5.8, -1.0],
+        desc: 'Approaching the 3-storey East frontage: flush 7.21m terrazzo steps, opening plaque, paired 3rd-floor windows, sunken North veranda & arched roof.'
+      },
+      {
+        label: '3. North Gable & Library Sail-Fin',
+        pos: [2.2, 0.0, -58.0], look: [-3.5, 6.8, -32.0],
+        desc: 'North Pedestrian Boulevard vista (135803): open 3-storey yellow-crowned Technovation gable, cream breeze-block screen wall, trees & Library NW concrete sail-fin!'
+      },
+      {
+        label: '4. Unfinished NUST Library View',
+        pos: [-3.5, 0.0, 22.0], look: [28.0, 6.2, 6.0],
+        desc: 'Looking East across Pedestrian Boulevard at the stepped concrete & red-brick Unfinished NUST Library (visual backdrop only).'
+      },
+      {
+        label: '5. Main Breezeway & 3D Monument',
+        pos: [-34.0, 1.20, 1.6], look: [-18.0, 3.3, -1.6],
+        desc: 'Inside the 5.2m double-height breezeway: real 3D stepped-rib TECHNOVATION CENTRE Monument Wall, VR Lab window & Unfinished Library framed through the portal.'
+      },
+      {
+        label: '6. Short Wall — Full Courtyard',
+        pos: [-41.4, 1.20, 1.6], look: [-56.0, 2.0, -3.5],
+        desc: 'Standing at the 0.95m short brick blocking wall (134617/134640 view): Giant Chessboard left, Raised Stage & Turf Drum right, soaring Glass Atrium North!'
+      },
+      {
+        label: '7. Short Wall — Chessboard & Benches',
+        pos: [-41.6, 1.20, -4.5], look: [-53.5, 1.5, 6.5],
+        desc: 'North end of the overlook veranda looking SW over the 8x8 outdoor chessboard, triangular turf wedges & 7 benches along the South colonnade.'
+      },
+    ];
+
+    // ── Renderer + Offline Procedural Daylight Sky Dome ──
+    const wrap = document.getElementById('canvas-wrap');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'default' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    if ('outputColorSpace' in renderer && THREE.SRGBColorSpace) {
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+    }
+    renderer.xr.enabled = true;
+    wrap.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xa8cde8);
+    scene.fog = new THREE.FogExp2(0xc4dced, 0.0042);
+
+    // Lightweight Bulawayo Daylight Sky Dome Gradient (0 textures, blazing fast on UHD 620!)
+    const skyGeo = new THREE.SphereGeometry(420, 20, 12);
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: {
+        topCol: { value: new THREE.Color(0x3a7ec2) },
+        horCol: { value: new THREE.Color(0xd5e8f6) },
+        botCol: { value: new THREE.Color(0xbdb4a6) },
+      },
+      vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `uniform vec3 topCol,horCol,botCol; varying vec3 vP;
+        void main(){
+          float h = vP.y;
+          vec3 col = h >= 0.0 ? mix(horCol, topCol, pow(clamp(h,0.0,1.0), 0.55)) : mix(horCol, botCol, clamp(-h*3.0,0.0,1.0));
+          gl_FragColor = vec4(col, 1.0);
+        }`
+    });
+    scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+    const rig = new THREE.Group();
+    scene.add(rig);
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 600);
+    camera.position.y = DESKTOP_EYE_H;
+    rig.add(camera);
+
+    const stereoCam = new THREE.StereoCamera();
+    stereoCam.eyeSep = 0.064;
+    let stereoMode = false;
+
+    // Bulawayo Daylight Rig (Zero heavy shadow maps -> 60 FPS on Intel UHD 620!)
+    scene.add(new THREE.HemisphereLight(0xdff1ff, 0x776d61, 1.12));
+    const sun = new THREE.DirectionalLight(0xfff5e4, 1.78);
+    sun.position.set(60, 110, 48);
+    scene.add(sun);
+    const fill = new THREE.DirectionalLight(0xb2d8fa, 0.52);
+    fill.position.set(-65, 45, -60);
+    scene.add(fill);
+    // Soft warm bounce light inside the breezeway so the 3D Monument Wall always reads crisp!
+    const bzLight = new THREE.PointLight(0xfff4e0, 2.2, 26, 1.3);
+    bzLight.position.set(-24.0, 5.2, 1.0);
+    scene.add(bzLight);
+
+    // Native Zero-CDN WebXR Button (auto-appears on Meta Quest / Pico / WebXR browsers!)
+    if ('xr' in navigator) {
+      navigator.xr.isSessionSupported('immersive-vr').then((ok) => {
+        if (!ok) return;
+        const vrBtn = document.getElementById('vrBtn');
+        vrBtn.style.display = 'inline-block';
+        let activeSession = null;
+        vrBtn.onclick = async () => {
+          if (activeSession) { await activeSession.end(); return; }
+          activeSession = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] });
+          activeSession.addEventListener('end', () => { activeSession = null; camera.position.y = DESKTOP_EYE_H; vrBtn.textContent = 'Enter VR'; });
+          camera.position.y = 0;
+          await renderer.xr.setSession(activeSession);
+          vrBtn.textContent = 'Exit VR';
+        };
+      }).catch(() => {});
+    }
+
+    // ── Load All 10 Modular GLBs + Live Studio Overrides via /api/catalog ──
+    const gltfLoader = new GLTFLoader();
+    const siteRoot = new THREE.Group();
+    scene.add(siteRoot);
+    let totalTris = 0;
+    const maxAniso = Math.min(16, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 8);
+
+    async function loadAllModules() {
+      let modules = [];
+      try {
+        const cat = await fetch('/api/catalog', { cache: 'no-store' }).then((r) => r.json());
+        if (cat && cat.ok) modules = cat.modules || [];
+      } catch (_) {
+        // Fallback if opened as plain static files without Python API
+        const bp = await fetch('../reference/master_blueprint_v2.json').then((r) => r.json());
+        modules = (bp.modules || []).map((m) => ({ ...m, override: null, hash: Date.now() }));
+      }
+      let done = 0;
+      await Promise.all(modules.map((m) => new Promise((resolve) => {
+        const url = `../exports/modules/${m.file}?v=${m.hash || 1}`;
+        gltfLoader.load(url, (gltf) => {
+          const wrapG = new THREE.Group();
+          wrapG.name = m.file;
+          wrapG.add(gltf.scene);
+          const ov = m.override;
+          if (ov) {
+            wrapG.position.set(ov.dx || 0, ov.dy || 0, ov.dz || 0);
+            wrapG.rotation.y = ((ov.yawDeg || 0) * Math.PI) / 180;
+            const sc = ov.scale || 1, sy = ov.scaleY || 1;
+            wrapG.scale.set(sc, sc * sy, sc);
+            wrapG.visible = ov.visible !== false;
+          }
+          gltf.scene.traverse((o) => {
+            if (o.isMesh && o.geometry) {
+              const g = o.geometry;
+              totalTris += g.index ? g.index.count / 3 : g.attributes.position.count / 3;
+              if (o.material) {
+                const mats = Array.isArray(o.material) ? o.material : [o.material];
+                for (const mt of mats) {
+                  for (const tk of ['map', 'normalMap', 'roughnessMap']) {
+                    if (mt[tk]) { mt[tk].anisotropy = maxAniso; mt[tk].needsUpdate = true; }
+                  }
+                }
+              }
+            }
+          });
+          siteRoot.add(wrapG);
+          done++;
+          document.getElementById('loader-msg').textContent = `Loaded ${done} / ${modules.length} 1:1 site modules...`;
+          resolve();
+        }, undefined, () => resolve());
+      })));
+      document.getElementById('loader').classList.add('hidden');
+    }
+
+    // ── Camera Navigation, Guided Stops & Smooth Wall-Slide Collision ──
+    let yaw = 0, pitch = 0;
+    let pointerLocked = false, dragging = false, lastX = 0, lastY = 0;
+    let autoTour = false, autoIndex = 0, autoTimer = 0;
+    let lerpTarget = null;
+    const keys = new Set();
+
+    let ecoMode = false;
+    try { ecoMode = localStorage.getItem('nust5d_eco') === '1'; } catch (_) {}
+    const ecoBtn = document.getElementById('ecoBtn');
+    ecoBtn.classList.toggle('active', ecoMode);
+    ecoBtn.onclick = () => {
+      ecoMode = !ecoMode;
+      ecoBtn.classList.toggle('active', ecoMode);
+      try { localStorage.setItem('nust5d_eco', ecoMode ? '1' : '0'); } catch (_) {}
+    };
+
+    function setPose(pos, look) {
+      rig.position.set(pos[0], pos[1], pos[2]);
+      const eyeY = pos[1] + DESKTOP_EYE_H;
+      const dir = new THREE.Vector3(look[0] - pos[0], look[1] - eyeY, look[2] - pos[2]).normalize();
+      yaw = Math.atan2(-dir.x, -dir.z);
+      pitch = Math.asin(Math.max(-0.92, Math.min(0.92, dir.y)));
+      camera.rotation.order = 'YXZ';
+      camera.rotation.y = yaw;
+      camera.rotation.x = pitch;
+    }
+
+    function goToStop(idx, smooth = true) {
+      const s = TOUR_STOPS[idx];
+      if (!s) return;
+      document.querySelectorAll('.stop-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      document.getElementById('stopCaption').textContent = s.desc;
+      if (!smooth) { lerpTarget = null; setPose(s.pos, s.look); return; }
+      const eyeY = s.pos[1] + DESKTOP_EYE_H;
+      const dir = new THREE.Vector3(s.look[0] - s.pos[0], s.look[1] - eyeY, s.look[2] - s.pos[2]).normalize();
+      lerpTarget = {
+        pos: new THREE.Vector3(...s.pos),
+        yaw: Math.atan2(-dir.x, -dir.z),
+        pitch: Math.asin(Math.max(-0.92, Math.min(0.92, dir.y))),
+      };
+    }
+
+    const stopsEl = document.getElementById('tourStops');
+    TOUR_STOPS.forEach((s, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'stop-btn' + (i === 1 ? ' active' : '');
+      btn.textContent = s.label;
+      btn.onclick = () => {
+        autoTour = false;
+        document.getElementById('autoTourBtn').classList.remove('active');
+        goToStop(i, true);
+      };
+      stopsEl.appendChild(btn);
+    });
+    goToStop(1, false);
+
+    document.getElementById('walkBtn').onclick = () => {
+      autoTour = false; document.getElementById('autoTourBtn').classList.remove('active');
+      lerpTarget = null;
+      renderer.domElement.requestPointerLock?.();
+    };
+    document.getElementById('autoTourBtn').onclick = (e) => {
+      autoTour = !autoTour;
+      e.target.classList.toggle('active', autoTour);
+      if (autoTour) { autoIndex = 0; autoTimer = 0; goToStop(0, true); }
+    };
+    document.getElementById('stereoBtn').onclick = (e) => {
+      stereoMode = !stereoMode;
+      e.target.classList.toggle('active', stereoMode);
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
+    };
+
+    document.addEventListener('pointerlockchange', () => {
+      pointerLocked = document.pointerLockElement === renderer.domElement;
+      document.getElementById('crosshair').classList.toggle('show', pointerLocked);
+    });
+    window.addEventListener('keydown', (e) => {
+      keys.add(e.code);
+      if (['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) {
+        lerpTarget = null; autoTour = false;
+        document.getElementById('autoTourBtn').classList.remove('active');
+      }
+    });
+    window.addEventListener('keyup', (e) => keys.delete(e.code));
+
+    renderer.domElement.addEventListener('mousedown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; lerpTarget = null; });
+    window.addEventListener('mouseup', () => { dragging = false; });
+    window.addEventListener('mousemove', (e) => {
+      if (pointerLocked) {
+        yaw -= e.movementX * 0.0022;
+        pitch = Math.max(-1.15, Math.min(1.15, pitch - e.movementY * 0.0022));
+      } else if (dragging) {
+        yaw -= (e.clientX - lastX) * 0.004;
+        pitch = Math.max(-1.15, Math.min(1.15, pitch - (e.clientY - lastY) * 0.004));
+        lastX = e.clientX; lastY = e.clientY;
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ── Main Loop with Eco 30 FPS Cap & Automatic 0-FPS Tab-Hide Protection! ──
+    let lastTs = 0, lastRenderTs = 0;
+    let fpsFrames = 0, fpsAcc = 0;
+    const fwd = new THREE.Vector3(), right = new THREE.Vector3();
+
+    renderer.setAnimationLoop((ts) => {
+      if (document.hidden && !renderer.xr.isPresenting) return; // 0 FPS when tab hidden!
+      if (ecoMode && !renderer.xr.isPresenting && lastRenderTs > 0 && (ts - lastRenderTs) < 32.5) return;
+
+      const dt = lastTs > 0 ? Math.min(0.08, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      lastRenderTs = ts;
+
+      fpsFrames++; fpsAcc += dt;
+      if (fpsAcc >= 0.6) {
+        const fps = Math.round(fpsFrames / fpsAcc);
+        document.getElementById('statsPill').innerHTML =
+          `FPS: <strong>${fps}</strong>${ecoMode ? ' [ECO]' : ''} &nbsp;|&nbsp; Tris: <strong>${Math.round(totalTris).toLocaleString()}</strong> &nbsp;|&nbsp; <strong>1:1m Offline</strong>`;
+        fpsFrames = 0; fpsAcc = 0;
+      }
+
+      if (!renderer.xr.isPresenting) {
+        if (autoTour) {
+          autoTimer += dt;
+          if (autoTimer > 5.8) {
+            autoTimer = 0;
+            autoIndex = (autoIndex + 1) % TOUR_STOPS.length;
+            goToStop(autoIndex, true);
+          }
+        }
+
+        if (lerpTarget) {
+          const alpha = 1 - Math.exp(-3.4 * dt);
+          rig.position.lerp(lerpTarget.pos, alpha);
+          let dy = lerpTarget.yaw - yaw;
+          while (dy > Math.PI) dy -= Math.PI * 2;
+          while (dy < -Math.PI) dy += Math.PI * 2;
+          yaw += dy * alpha;
+          pitch += (lerpTarget.pitch - pitch) * alpha;
+          if (rig.position.distanceTo(lerpTarget.pos) < 0.04 && Math.abs(dy) < 0.01) lerpTarget = null;
+        } else {
+          const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight')) ? 7.5 : 3.8;
+          fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw));
+          right.set(Math.cos(yaw), 0, -Math.sin(yaw));
+          let dx = 0, dz = 0;
+          if (keys.has('KeyW') || keys.has('ArrowUp'))    { dx += fwd.x * speed * dt; dz += fwd.z * speed * dt; }
+          if (keys.has('KeyS') || keys.has('ArrowDown'))  { dx -= fwd.x * speed * dt; dz -= fwd.z * speed * dt; }
+          if (keys.has('KeyD') || keys.has('ArrowRight')) { dx += right.x * speed * dt; dz += right.z * speed * dt; }
+          if (keys.has('KeyA') || keys.has('ArrowLeft'))  { dx -= right.x * speed * dt; dz -= right.z * speed * dt; }
+
+          // Axis-separated smooth slide collision strictly inside allowed public zones!
+          const curX = rig.position.x, curZ = rig.position.z;
+          let nextX = curX, nextZ = curZ;
+          if (dx !== 0 && findWalkZone(curX + dx, curZ)) nextX = curX + dx;
+          if (dz !== 0 && findWalkZone(nextX, curZ + dz)) nextZ = curZ + dz;
+          rig.position.x = nextX;
+          rig.position.z = nextZ;
+
+          const targetY = floorHeightAt(nextX, nextZ);
+          rig.position.y += (targetY - rig.position.y) * Math.min(1, 10 * dt);
+        }
+
+        const activeZ = findWalkZone(rig.position.x, rig.position.z);
+        if (activeZ) {
+          document.getElementById('zonePill').textContent = `Zone: ${activeZ.name}`;
+        }
+
+        camera.rotation.order = 'YXZ';
+        camera.rotation.y = yaw;
+        camera.rotation.x = pitch;
+      }
+
+      if (stereoMode && !renderer.xr.isPresenting) {
+        const W = window.innerWidth, H = window.innerHeight;
+        stereoCam.update(camera);
+        renderer.setScissorTest(true);
+        renderer.setScissor(0, 0, W * 0.5, H);
+        renderer.setViewport(0, 0, W * 0.5, H);
+        renderer.render(scene, stereoCam.cameraL);
+        renderer.setScissor(W * 0.5, 0, W * 0.5, H);
+        renderer.setViewport(W * 0.5, 0, W * 0.5, H);
+        renderer.render(scene, stereoCam.cameraR);
+        renderer.setScissorTest(false);
+      } else {
+        renderer.render(scene, camera);
+      }
+    });
+
+    loadAllModules();
+  </script>
+</body>
+</html>
