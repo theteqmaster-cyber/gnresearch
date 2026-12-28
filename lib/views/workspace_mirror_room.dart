@@ -1,26 +1,32 @@
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import '../core/app_icons.dart';
 import '../core/theme.dart';
 import '../models/workspace_project.dart';
 import '../services/rag_index_service.dart';
 import '../services/workspace_mirror_service.dart';
-import '../widgets/glass_container.dart';
-import '../widgets/icon_first_button.dart';
+import '../services/workspace_telemetry_service.dart';
+import '../widgets/lab_brand_mark.dart';
+import '../widgets/project_dossier_pane.dart';
 
-/// Live Real-Time Workspace Mirror (Ulwazi Zero-Copy Local Library pattern).
-/// Mirrors categories, subcategories, projects, and subfolders directly from ~/Desktop/gnresearch.
+enum MirrorViewMode { bento, table, kanban }
+
+/// gnresearch v3.0 Workspace Mirror — 3-Mode View Switcher (Bento · Table · Kanban) + Tabbed Dossier.
 class WorkspaceMirrorRoom extends StatefulWidget {
   final String? initialSelectedFolder;
-  final Function(WorkspaceProject) onAskAiAboutProject;
+  final String? initialCategoryFilter;
+  final ValueChanged<WorkspaceProject> onAskAiAboutProject;
   final VoidCallback onOpenQLinker;
+  final ValueChanged<String>? onToast;
 
   const WorkspaceMirrorRoom({
     super.key,
     this.initialSelectedFolder,
+    this.initialCategoryFilter,
     required this.onAskAiAboutProject,
     required this.onOpenQLinker,
+    this.onToast,
   });
 
   @override
@@ -28,18 +34,23 @@ class WorkspaceMirrorRoom extends StatefulWidget {
 }
 
 class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
-  final TextEditingController _searchCtrl = TextEditingController();
+  final _searchCtrl = TextEditingController();
+  MirrorViewMode _mode = MirrorViewMode.bento;
   String _selectedCategory = 'All';
-  String _selectedSubcategory = 'All';
   String _selectedStatus = 'all';
+  String _tableSort = 'updated'; // updated | name | pct | files
   String? _selectedFolder;
-  bool _isRescanning = false;
+  String? _dropHoverFolder;
 
   @override
   void initState() {
     super.initState();
     _selectedFolder = widget.initialSelectedFolder;
-    WorkspaceMirrorService.instance.projects.addListener(_onProjectsChanged);
+    if (widget.initialCategoryFilter != null && widget.initialCategoryFilter!.isNotEmpty) {
+      _selectedCategory = widget.initialCategoryFilter!;
+    }
+    WorkspaceMirrorService.instance.projects.addListener(_onUpdate);
+    WorkspaceTelemetryService.instance.telemetryByFolder.addListener(_onUpdate);
   }
 
   @override
@@ -49,113 +60,103 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
         widget.initialSelectedFolder != oldWidget.initialSelectedFolder) {
       setState(() => _selectedFolder = widget.initialSelectedFolder);
     }
+    if (widget.initialCategoryFilter != null &&
+        widget.initialCategoryFilter != oldWidget.initialCategoryFilter) {
+      setState(() => _selectedCategory = widget.initialCategoryFilter!);
+    }
   }
 
   @override
   void dispose() {
-    WorkspaceMirrorService.instance.projects.removeListener(_onProjectsChanged);
+    WorkspaceMirrorService.instance.projects.removeListener(_onUpdate);
+    WorkspaceTelemetryService.instance.telemetryByFolder.removeListener(_onUpdate);
     _searchCtrl.dispose();
     super.dispose();
   }
 
-  void _onProjectsChanged() {
-    if (!mounted) return;
-    RagIndexService.instance
-        .rebuildFromProjects(WorkspaceMirrorService.instance.projects.value);
-    setState(() {});
+  void _onUpdate() {
+    if (mounted) setState(() {});
   }
 
-  Future<void> _handleRescan() async {
-    setState(() => _isRescanning = true);
-    final list = await WorkspaceMirrorService.instance.rescan();
-    RagIndexService.instance.rebuildFromProjects(list);
-    if (mounted) setState(() => _isRescanning = false);
+  void _toast(String msg) {
+    if (widget.onToast != null) {
+      widget.onToast!(msg);
+    } else if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    }
   }
 
   List<WorkspaceProject> _filteredProjects(List<WorkspaceProject> all) {
     final q = _searchCtrl.text.trim().toLowerCase();
-    final tokens = q.split(RegExp(r'[\s_\-/]+')).where((e) => e.isNotEmpty).toList();
-
-    return all.where((pr) {
-      if (_selectedCategory != 'All' && pr.category != _selectedCategory) {
-        return false;
-      }
-      if (_selectedSubcategory != 'All' && pr.subcategory != _selectedSubcategory) {
-        return false;
-      }
-      if (_selectedStatus != 'all' && pr.status != _selectedStatus) {
-        return false;
-      }
-      if (tokens.isNotEmpty) {
-        final hay = pr.searchableHaystack;
-        for (final t in tokens) {
-          if (!hay.contains(t)) return false;
-        }
-      }
+    final out = all.where((pr) {
+      if (_selectedCategory != 'All' && pr.category != _selectedCategory) return false;
+      if (_selectedStatus != 'all' && pr.status != _selectedStatus) return false;
+      if (q.isNotEmpty && !pr.searchableHaystack.contains(q)) return false;
       return true;
     }).toList();
+
+    if (_mode == MirrorViewMode.table) {
+      out.sort((a, b) {
+        switch (_tableSort) {
+          case 'name':
+            return a.displayName.toLowerCase().compareTo(b.displayName.toLowerCase());
+          case 'pct':
+            return b.completionPct.compareTo(a.completionPct);
+          case 'files':
+            return b.fileCount.compareTo(a.fileCount);
+          default:
+            return b.lastModified.compareTo(a.lastModified);
+        }
+      });
+    }
+    return out;
   }
 
-  void _showNewProjectDialog() {
+  Future<void> _showNewProjectDialog() async {
+    final p = AppTheme.palette;
     final nameCtrl = TextEditingController();
-    final subCtrl = TextEditingController(text: 'New Prototype');
     final sumCtrl = TextEditingController();
-    String category = 'Flagship & AI Systems';
+    var category = 'Flagship & AI Systems';
 
-    showDialog(
+    final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDlg) => Dialog(
-          backgroundColor: Colors.transparent,
-          child: GlassContainer(
-            width: 470,
-            padding: const EdgeInsets.all(22),
-            backgroundColor: Colors.white.withValues(alpha: 0.97),
-            borderRadius: AppTheme.radiusCard,
+        builder: (ctx, setS) => AlertDialog(
+          backgroundColor: p.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: p.borderStrong),
+          ),
+          title: Text('Scaffold New Project',
+              style: TextStyle(color: p.textPrimary, fontWeight: FontWeight.w800, fontSize: 17)),
+          content: SizedBox(
+            width: 420,
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Scaffold New Project Folder',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
-                      ),
-                    ),
-                    IconFirstButton(
-                      icon: AppIcons.close,
-                      tooltip: 'Close',
-                      size: 28,
-                      iconSize: 15,
-                      onTap: () => Navigator.of(ctx).pop(),
-                    ),
-                  ],
+                TextField(
+                  controller: nameCtrl,
+                  autofocus: true,
+                  style: TextStyle(color: p.textPrimary, fontSize: 13),
+                  decoration: InputDecoration(
+                    labelText: 'Folder Name (inside ~/Desktop/gnresearch/)',
+                    labelStyle: TextStyle(color: p.textSecondary, fontSize: 12),
+                    filled: true,
+                    fillColor: p.bg,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(9)),
+                  ),
                 ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Creates a real directory in ~/Desktop/gnresearch/ with a starter .gnresearch.json ready for Antigravity.',
-                  style: TextStyle(fontSize: 11.5, color: AppTheme.textMuted),
-                ),
-                const SizedBox(height: 16),
-                _dialogField(nameCtrl, 'Folder Name', 'e.g. edge voice lab'),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
                   initialValue: category,
+                  dropdownColor: p.surfaceElevated,
+                  style: TextStyle(color: p.textPrimary, fontSize: 12.5),
                   decoration: InputDecoration(
                     labelText: 'Category',
-                    labelStyle: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                    labelStyle: TextStyle(color: p.textSecondary, fontSize: 12),
                     filled: true,
-                    fillColor: AppTheme.ceramicBackground,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: AppTheme.ceramicBorder),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    fillColor: p.bg,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(9)),
                   ),
                   items: const [
                     'Flagship & AI Systems',
@@ -163,424 +164,684 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
                     'Academic & Research',
                     'Career & Client',
                     'Inbox & Planned',
-                  ]
-                      .map((c) => DropdownMenuItem(value: c, child: Text(c, style: const TextStyle(fontSize: 13))))
-                      .toList(),
+                  ].map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
                   onChanged: (v) {
-                    if (v != null) setDlg(() => category = v);
+                    if (v != null) setS(() => category = v);
                   },
                 ),
-                const SizedBox(height: 10),
-                _dialogField(subCtrl, 'Subcategory', 'e.g. Wireless Display, ML Pipeline'),
-                const SizedBox(height: 10),
-                _dialogField(sumCtrl, 'Goal Summary (optional)', 'One sentence describing what you want to build...', maxLines: 2),
-                const SizedBox(height: 18),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      child: const Text('Cancel', style: TextStyle(color: AppTheme.textSecondary)),
-                    ),
-                    const SizedBox(width: 8),
-                    ElevatedButton(
-                      onPressed: () async {
-                        if (nameCtrl.text.trim().isEmpty) return;
-                        final created = await WorkspaceMirrorService.instance.scaffoldNewProject(
-                          folderName: nameCtrl.text.trim(),
-                          category: category,
-                          subcategory: subCtrl.text.trim().isEmpty ? 'General' : subCtrl.text.trim(),
-                          summary: sumCtrl.text.trim(),
-                        );
-                        if (ctx.mounted) Navigator.of(ctx).pop();
-                        if (mounted) {
-                          setState(() => _selectedFolder = created.folderName);
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.accentSlate,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      ),
-                      child: const Text('Create Folder'),
-                    ),
-                  ],
+                const SizedBox(height: 12),
+                TextField(
+                  controller: sumCtrl,
+                  maxLines: 2,
+                  style: TextStyle(color: p.textPrimary, fontSize: 12.5),
+                  decoration: InputDecoration(
+                    labelText: '1-Sentence Goal Summary',
+                    labelStyle: TextStyle(color: p.textSecondary, fontSize: 12),
+                    filled: true,
+                    fillColor: p.bg,
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(9)),
+                  ),
                 ),
               ],
             ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text('Cancel', style: TextStyle(color: p.textSecondary)),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: p.emerald,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Create Folder'),
+            ),
+          ],
         ),
       ),
     );
-  }
 
-  Widget _dialogField(TextEditingController ctrl, String label, String hint, {int maxLines = 1}) {
-    return TextField(
-      controller: ctrl,
-      maxLines: maxLines,
-      style: const TextStyle(fontSize: 13, color: AppTheme.textPrimary),
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        labelStyle: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-        hintStyle: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
-        filled: true,
-        fillColor: AppTheme.ceramicBackground,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppTheme.ceramicBorder),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: AppTheme.accentSlate),
-        ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      ),
-    );
-  }
-
-  void _copyPortfolioSnapshot() {
-    final md = WorkspaceMirrorService.instance.buildLivePortfolioMarkdown();
-    Clipboard.setData(ClipboardData(text: md));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Copied live Markdown portfolio snapshot to clipboard.'),
-        duration: Duration(seconds: 2),
-      ),
-    );
-  }
-
-  Color _statusColor(String status) {
-    switch (status) {
-      case 'active':
-        return AppTheme.accentStatusActive;
-      case 'completed':
-        return AppTheme.accentSlate;
-      case 'paused':
-        return AppTheme.accentStatusPaused;
-      default:
-        return AppTheme.accentStatusBacklog;
+    if (ok == true && nameCtrl.text.trim().isNotEmpty) {
+      try {
+        final created = await WorkspaceMirrorService.instance.scaffoldNewProject(
+          folderName: nameCtrl.text.trim(),
+          category: category,
+          summary: sumCtrl.text.trim(),
+        );
+        RagIndexService.instance
+            .rebuildFromProjects(WorkspaceMirrorService.instance.projects.value);
+        setState(() => _selectedFolder = created.folderName);
+        _toast('Created ${created.folderName}/ with .gnresearch.json');
+      } catch (e) {
+        _toast('Error: $e');
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final p = AppTheme.palette;
     final all = WorkspaceMirrorService.instance.projects.value;
     final filtered = _filteredProjects(all);
     final categories = ['All', ...WorkspaceMirrorService.instance.getCategories()];
-    final subcategories = [
-      'All',
-      ...WorkspaceMirrorService.instance
-          .getSubcategories(_selectedCategory == 'All' ? null : _selectedCategory),
-    ];
 
-    if (!subcategories.contains(_selectedSubcategory)) {
-      _selectedSubcategory = 'All';
-    }
-
-    WorkspaceProject? selectedProject;
+    WorkspaceProject? selected;
     if (_selectedFolder != null) {
       for (final pr in all) {
         if (pr.folderName == _selectedFolder) {
-          selectedProject = pr;
+          selected = pr;
           break;
         }
       }
     }
-    selectedProject ??= filtered.isNotEmpty ? filtered.first : null;
+    selected ??= filtered.isNotEmpty ? filtered.first : (all.isNotEmpty ? all.first : null);
 
-    final manifestCount = all.where((p) => p.hasManifest).length;
-    final activeCount = all.where((p) => p.status == 'active').length;
+    final manifestCnt = all.where((x) => x.hasManifest).length;
+    final activeCnt = all.where((x) => x.status == 'active').length;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+      padding: const EdgeInsets.fromLTRB(22, 16, 22, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // --- HEADER BAR ---
+          // HEADER ROW
           Row(
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Wrap(
+                  spacing: 10,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Row(
-                      children: [
-                        const Text(
-                          'Workspace Mirror',
-                          style: TextStyle(
-                            fontSize: 21,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.4,
-                            color: AppTheme.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: AppTheme.accentStatusActive.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: AppTheme.accentStatusActive.withValues(alpha: 0.3),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 6,
-                                height: 6,
-                                decoration: const BoxDecoration(
-                                  color: AppTheme.accentStatusActive,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'LIVE • ${all.length} FOLDERS • $manifestCount MANIFESTS • $activeCount ACTIVE',
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.5,
-                                  color: AppTheme.accentStatusActive,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 3),
                     Text(
-                      'Real-time zero-copy mirror of ${WorkspaceMirrorService.instance.workspaceRoot}',
-                      style: const TextStyle(fontSize: 11.5, color: AppTheme.textMuted),
+                      'Workspace Mirror',
+                      style: TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                        color: p.textPrimary,
+                      ),
+                    ),
+                    LabBadge(
+                      label: '${all.length} FOLDERS · $manifestCnt MANIFESTS · $activeCnt ACTIVE',
+                      color: p.emerald,
+                      pulsingDot: true,
                     ),
                   ],
                 ),
               ),
-              IconFirstButton(
-                icon: AppIcons.copy,
-                tooltip: 'Copy Live Portfolio Snapshot (Markdown)',
-                size: 34,
-                iconSize: 16,
-                onTap: _copyPortfolioSnapshot,
-              ),
-              const SizedBox(width: 6),
-              IconFirstButton(
-                icon: AppIcons.refresh,
-                tooltip: 'Rescan Filesystem Now',
-                size: 34,
-                iconSize: 16,
-                onTap: _isRescanning ? () {} : _handleRescan,
+
+              // 3-MODE VIEW SWITCHER
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  color: p.surface,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: p.border),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _modeBtn(MirrorViewMode.bento, AppIcons.bento, 'Bento'),
+                    _modeBtn(MirrorViewMode.table, AppIcons.table, 'Table'),
+                    _modeBtn(MirrorViewMode.kanban, AppIcons.columns, 'Kanban'),
+                  ],
+                ),
               ),
               const SizedBox(width: 8),
-              OutlinedButton.icon(
-                onPressed: widget.onOpenQLinker,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.accentSlate,
-                  side: const BorderSide(color: AppTheme.ceramicBorder),
-                  backgroundColor: Colors.white.withValues(alpha: 0.8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                ),
-                icon: const Icon(AppIcons.qlinker, size: 15),
-                label: const Text('QLinker (Ctrl+K)', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-              ),
+
+              _toolbarIconBtn(AppIcons.copy, 'Copy Live Portfolio Markdown', () {
+                final md = WorkspaceMirrorService.instance.buildLivePortfolioMarkdown();
+                Clipboard.setData(ClipboardData(text: md));
+                _toast('Copied portfolio Markdown (${all.length} projects)');
+              }),
+              const SizedBox(width: 6),
+              _toolbarIconBtn(AppIcons.refresh, 'Rescan Filesystem & Telemetry', () async {
+                final list = await WorkspaceMirrorService.instance.rescan();
+                RagIndexService.instance.rebuildFromProjects(list);
+                await WorkspaceTelemetryService.instance.refresh();
+                _toast('Rescanned ${list.length} folders');
+              }),
               const SizedBox(width: 8),
               ElevatedButton.icon(
                 onPressed: _showNewProjectDialog,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppTheme.accentSlate,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
-                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-                ),
                 icon: const Icon(AppIcons.add, size: 15),
-                label: const Text('New Project', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                label: const Text('New Project', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: p.emerald,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
               ),
             ],
           ),
 
           const SizedBox(height: 12),
 
-          // --- SEARCH + STATUS ROW ---
+          // SEARCH + STATUS BAR
           Row(
             children: [
               Expanded(
-                child: GlassContainer(
+                child: SizedBox(
                   height: 38,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  borderRadius: 10,
-                  backgroundColor: Colors.white.withValues(alpha: 0.92),
-                  child: Row(
-                    children: [
-                      const Icon(AppIcons.search, size: 15, color: AppTheme.textMuted),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: TextField(
-                          controller: _searchCtrl,
-                          onChanged: (_) => setState(() {}),
-                          style: const TextStyle(fontSize: 12.5, color: AppTheme.textPrimary),
-                          decoration: const InputDecoration(
-                            hintText: 'Instant filter across folders, stacks, tags, subfolders, and summaries...',
-                            hintStyle: TextStyle(fontSize: 12, color: AppTheme.textMuted),
-                            border: InputBorder.none,
-                            isDense: true,
-                          ),
-                        ),
+                  child: TextField(
+                    controller: _searchCtrl,
+                    onChanged: (_) => setState(() {}),
+                    style: TextStyle(fontSize: 12.5, color: p.textPrimary),
+                    decoration: InputDecoration(
+                      prefixIcon: Icon(AppIcons.search, size: 16, color: p.textMuted),
+                      suffixIcon: _searchCtrl.text.isNotEmpty
+                          ? IconButton(
+                              icon: Icon(AppIcons.close, size: 14, color: p.textMuted),
+                              onPressed: () {
+                                _searchCtrl.clear();
+                                setState(() {});
+                              },
+                            )
+                          : null,
+                      hintText: 'Filter across folders, stacks, tags, subfolders, or summaries...',
+                      hintStyle: TextStyle(fontSize: 12.5, color: p.textMuted),
+                      filled: true,
+                      fillColor: p.surface,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide(color: p.border),
                       ),
-                      if (_searchCtrl.text.isNotEmpty)
-                        InkWell(
-                          onTap: () {
-                            _searchCtrl.clear();
-                            setState(() {});
-                          },
-                          child: const Icon(AppIcons.close, size: 14, color: AppTheme.textMuted),
-                        ),
-                    ],
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide(color: p.border),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide(color: p.accentPrimary),
+                      ),
+                    ),
                   ),
                 ),
               ),
               const SizedBox(width: 10),
-              for (final (key, lbl) in [
-                ('all', 'All'),
-                ('active', 'Active'),
-                ('completed', 'Completed'),
-                ('planned', 'Planned'),
-              ])
-                Padding(
+              ...['all', 'active', 'completed', 'paused', 'planned'].map((st) {
+                final active = _selectedStatus == st;
+                final col = st == 'all' ? p.accentPrimary : p.statusColor(st);
+                return Padding(
                   padding: const EdgeInsets.only(left: 5),
-                  child: _filterPill(
-                    label: lbl,
-                    selected: _selectedStatus == key,
-                    onTap: () => setState(() => _selectedStatus = key),
+                  child: InkWell(
+                    onTap: () => setState(() => _selectedStatus = st),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: active ? col.withValues(alpha: 0.18) : p.surface,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: active ? col : p.border),
+                      ),
+                      child: Text(
+                        st[0].toUpperCase() + st.substring(1),
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                          color: active ? col : p.textSecondary,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                );
+              }),
             ],
           ),
 
           const SizedBox(height: 10),
 
-          // --- REAL-TIME CATEGORIES & SUBCATEGORIES STRIP ---
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final cat in categories)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: _categoryChip(
-                      label: cat,
-                      count: cat == 'All'
-                          ? all.length
-                          : all.where((p) => p.category == cat).length,
-                      selected: _selectedCategory == cat,
-                      onTap: () => setState(() {
-                        _selectedCategory = cat;
-                        _selectedSubcategory = 'All';
-                      }),
+          // CATEGORY PILLS
+          SizedBox(
+            height: 32,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: categories.length,
+              separatorBuilder: (_, _) => const SizedBox(width: 6),
+              itemBuilder: (_, idx) {
+                final cat = categories[idx];
+                final active = _selectedCategory == cat;
+                final count = cat == 'All'
+                    ? all.length
+                    : all.where((pr) => pr.category == cat).length;
+                final col = cat == 'All' ? p.accentPrimary : p.categoryColor(cat);
+                return InkWell(
+                  onTap: () => setState(() => _selectedCategory = cat),
+                  borderRadius: BorderRadius.circular(999),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: active ? col.withValues(alpha: 0.18) : p.surface,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: active ? col : p.border),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (cat != 'All') ...[
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(color: col, shape: BoxShape.circle),
+                          ),
+                          const SizedBox(width: 6),
+                        ],
+                        Text(
+                          cat,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                            color: active ? p.textPrimary : p.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          '$count',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontFamily: 'monospace',
+                            fontWeight: FontWeight.w700,
+                            color: active ? col : p.textMuted,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-              ],
+                );
+              },
             ),
           ),
 
-          if (_selectedCategory != 'All' && subcategories.length > 2) ...[
-            const SizedBox(height: 6),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  const Text(
-                    'SUBCATEGORY:',
-                    style: TextStyle(
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.7,
-                      color: AppTheme.textMuted,
+          const SizedBox(height: 14),
+
+          // MAIN CONTENT AREA
+          Expanded(
+            child: _mode == MirrorViewMode.kanban
+                ? _buildKanbanView(filtered, p)
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 6,
+                        child: _mode == MirrorViewMode.bento
+                            ? _buildBentoGrid(filtered, selected, p)
+                            : _buildEngineerTable(filtered, selected, p),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        flex: 5,
+                        child: selected != null
+                            ? ProjectDossierPane(
+                                project: selected,
+                                onAskAi: widget.onAskAiAboutProject,
+                                onToast: _toast,
+                              )
+                            : Center(
+                                child: Text('Select a project to inspect.',
+                                    style: TextStyle(color: p.textMuted)),
+                              ),
+                      ),
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBentoGrid(
+    List<WorkspaceProject> items,
+    WorkspaceProject? selected,
+    LabPalette p,
+  ) {
+    if (items.isEmpty) {
+      return Center(
+        child: Text('No projects match current filters.',
+            style: TextStyle(color: p.textMuted, fontSize: 13)),
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, c) {
+        final cols = c.maxWidth >= 620 ? 2 : 1;
+        return GridView.builder(
+          itemCount: items.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: cols,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: cols == 2 ? 1.48 : 2.35,
+          ),
+          itemBuilder: (_, idx) {
+            final pr = items[idx];
+            final isSel = selected?.folderName == pr.folderName;
+            final accent = p.categoryColor(pr.category);
+            final tel = WorkspaceTelemetryService.instance.forProject(pr.folderName);
+            final isDropHover = _dropHoverFolder == pr.folderName;
+
+            return DropTarget(
+              onDragEntered: (_) => setState(() => _dropHoverFolder = pr.folderName),
+              onDragExited: (_) {
+                if (_dropHoverFolder == pr.folderName) {
+                  setState(() => _dropHoverFolder = null);
+                }
+              },
+              onDragDone: (details) async {
+                setState(() => _dropHoverFolder = null);
+                final paths = details.files.map((f) => f.path).toList();
+                final n = await WorkspaceMirrorService.instance
+                    .dropFilesIntoProject(pr, paths);
+                if (n > 0) {
+                  RagIndexService.instance
+                      .rebuildFromProjects(WorkspaceMirrorService.instance.projects.value);
+                  _toast('Dropped $n file(s) into ${pr.folderName}/ & re-indexed');
+                }
+              },
+              child: InkWell(
+                onTap: () => setState(() => _selectedFolder = pr.folderName),
+                borderRadius: BorderRadius.circular(14),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 140),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: isDropHover
+                        ? p.emerald.withValues(alpha: 0.16)
+                        : (isSel ? p.surfaceElevated : p.surface),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: isDropHover
+                          ? p.emerald
+                          : (isSel ? accent : p.border),
+                      width: (isSel || isDropHover) ? 1.5 : 1.0,
+                    ),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        accent.withValues(alpha: isSel ? 0.14 : (p.isDark ? 0.06 : 0.03)),
+                        isSel ? p.surfaceElevated : p.surface,
+                      ],
+                      stops: const [0.0, 0.45],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  for (final sub in subcategories)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 5),
-                      child: _filterPill(
-                        label: sub,
-                        selected: _selectedSubcategory == sub,
-                        compact: true,
-                        onTap: () => setState(() => _selectedSubcategory = sub),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  pr.displayName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 13.2,
+                                    fontWeight: FontWeight.w800,
+                                    color: p.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${pr.folderName}/ · ${pr.subcategory}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 10.5,
+                                    fontFamily: 'monospace',
+                                    color: p.textMuted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          CompletionArc(
+                            percent: pr.completionPct,
+                            color: accent,
+                            size: 36,
+                            strokeWidth: 3.1,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: Text(
+                          isDropHover
+                              ? 'Release to drop files directly into ${pr.folderName}/'
+                              : pr.summary,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.6,
+                            color: isDropHover ? p.emerald : p.textSecondary,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          if (tel.hasLiveService) ...[
+                            LabBadge(
+                              label: ':${tel.livePort}',
+                              color: p.emerald,
+                              pulsingDot: true,
+                            ),
+                            const SizedBox(width: 5),
+                          ] else if (tel.gitDirty) ...[
+                            LabBadge(
+                              label: 'GIT',
+                              color: p.amber,
+                              icon: AppIcons.git,
+                            ),
+                            const SizedBox(width: 5),
+                          ],
+                          Expanded(
+                            child: Wrap(
+                              spacing: 4,
+                              runSpacing: 4,
+                              children: pr.effectiveStack.take(3).map((st) {
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: p.bg,
+                                    borderRadius: BorderRadius.circular(5),
+                                    border: Border.all(color: p.border),
+                                  ),
+                                  child: Text(
+                                    st,
+                                    style: TextStyle(
+                                      fontSize: 9.8,
+                                      fontFamily: 'monospace',
+                                      color: p.textSecondary,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                          Text(
+                            WorkspaceTelemetryService.formatRelativeTime(pr.lastModified),
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontFamily: 'monospace',
+                              color: p.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildEngineerTable(
+    List<WorkspaceProject> items,
+    WorkspaceProject? selected,
+    LabPalette p,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: p.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            decoration: BoxDecoration(
+              color: p.surfaceElevated,
+              border: Border(bottom: BorderSide(color: p.border)),
+            ),
+            child: Row(
+              children: [
+                Expanded(flex: 4, child: _sortHead('PROJECT', 'name', p)),
+                Expanded(flex: 2, child: Text('STATUS', style: _thStyle(p))),
+                Expanded(flex: 2, child: _sortHead('PROGRESS', 'pct', p)),
+                Expanded(flex: 1, child: _sortHead('FILES', 'files', p)),
+                Expanded(flex: 2, child: _sortHead('UPDATED', 'updated', p)),
+              ],
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: items.length,
+              itemBuilder: (_, idx) {
+                final pr = items[idx];
+                final isSel = selected?.folderName == pr.folderName;
+                final accent = p.categoryColor(pr.category);
+                return InkWell(
+                  onTap: () => setState(() => _selectedFolder = pr.folderName),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: isSel ? accent.withValues(alpha: 0.12) : Colors.transparent,
+                      border: Border(
+                        bottom: BorderSide(color: p.border.withValues(alpha: 0.6), width: 0.7),
                       ),
                     ),
-                ],
-              ),
-            ),
-          ],
-
-          const SizedBox(height: 12),
-
-          // --- MASTER-DETAIL SPLIT WORKSPACE ---
-          Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Left/Center: Project Cards List
-                Expanded(
-                  flex: 6,
-                  child: filtered.isEmpty
-                      ? Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: 4,
+                          child: Row(
                             children: [
-                              const Icon(AppIcons.folderOpen, size: 34, color: AppTheme.textMuted),
-                              const SizedBox(height: 10),
-                              const Text(
-                                'No folders match the current filters.',
-                                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+                              Container(
+                                width: 7,
+                                height: 7,
+                                decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
                               ),
-                              const SizedBox(height: 6),
-                              TextButton(
-                                onPressed: () => setState(() {
-                                  _selectedCategory = 'All';
-                                  _selectedSubcategory = 'All';
-                                  _selectedStatus = 'all';
-                                  _searchCtrl.clear();
-                                }),
-                                child: const Text('Reset Filters'),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      pr.displayName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 12.2,
+                                        fontWeight: FontWeight.w700,
+                                        color: p.textPrimary,
+                                      ),
+                                    ),
+                                    Text(
+                                      '${pr.folderName}/',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontFamily: 'monospace',
+                                        color: p.textMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
-                        )
-                      : ListView.builder(
-                          itemCount: filtered.length,
-                          padding: const EdgeInsets.only(right: 8, bottom: 16),
-                          itemBuilder: (context, idx) {
-                            final pr = filtered[idx];
-                            final isSel = selectedProject?.folderName == pr.folderName;
-                            return _buildProjectCard(pr, isSel);
-                          },
                         ),
-                ),
-
-                const SizedBox(width: 12),
-
-                // Right: Live Project Inspector Panel
-                Expanded(
-                  flex: 5,
-                  child: selectedProject == null
-                      ? const GlassContainer(
-                          child: Center(
-                            child: Text(
-                              'Select a project folder to inspect live details.',
-                              style: TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
+                        Expanded(
+                          flex: 2,
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: LabBadge(
+                              label: pr.status.toUpperCase(),
+                              color: p.statusColor(pr.status),
                             ),
                           ),
-                        )
-                      : _buildInspectorPanel(selectedProject),
-                ),
-              ],
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(4),
+                                  child: LinearProgressIndicator(
+                                    value: pr.completionPct / 100.0,
+                                    minHeight: 5,
+                                    backgroundColor: p.border,
+                                    valueColor: AlwaysStoppedAnimation(accent),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                '${pr.completionPct}%',
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontFamily: 'monospace',
+                                  color: p.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Expanded(
+                          flex: 1,
+                          child: Text(
+                            '${pr.fileCount}',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontFamily: 'monospace',
+                              color: p.textSecondary,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 2,
+                          child: Text(
+                            WorkspaceTelemetryService.formatRelativeTime(pr.lastModified),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontFamily: 'monospace',
+                              color: p.textMuted,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
             ),
           ),
         ],
@@ -588,51 +849,210 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
     );
   }
 
-  Widget _categoryChip({
-    required String label,
-    required int count,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected ? AppTheme.accentSlate : Colors.white.withValues(alpha: 0.8),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: selected ? AppTheme.accentSlate : AppTheme.ceramicBorder,
+  Widget _buildKanbanView(List<WorkspaceProject> items, LabPalette p) {
+    const cols = [
+      ('planned', 'Planned'),
+      ('active', 'Active Builds'),
+      ('paused', 'Paused'),
+      ('completed', 'Completed'),
+    ];
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: cols.map((colDef) {
+        final stKey = colDef.$1;
+        final colTitle = colDef.$2;
+        final colColor = p.statusColor(stKey);
+        final list = items.where((x) => x.status == stKey).toList();
+        return Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: DragTarget<WorkspaceProject>(
+              onWillAcceptWithDetails: (d) => d.data.status != stKey,
+              onAcceptWithDetails: (d) async {
+                final pr = d.data;
+                await WorkspaceMirrorService.instance.updateProjectManifest(
+                  pr,
+                  status: stKey,
+                  completionPct: stKey == 'completed' ? 100 : pr.completionPct,
+                );
+                RagIndexService.instance
+                    .rebuildFromProjects(WorkspaceMirrorService.instance.projects.value);
+                _toast('Moved "${pr.displayName}" → ${colTitle.toUpperCase()}');
+              },
+              builder: (context, cand, _) {
+                final hovering = cand.isNotEmpty;
+                return AnimatedContainer(
+                  duration: const Duration(milliseconds: 140),
+                  decoration: BoxDecoration(
+                    color: hovering
+                        ? colColor.withValues(alpha: 0.10)
+                        : p.surface.withValues(alpha: 0.8),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: hovering ? colColor : p.border,
+                      width: hovering ? 1.6 : 1.0,
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        decoration: BoxDecoration(
+                          border: Border(bottom: BorderSide(color: p.border)),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(color: colColor, shape: BoxShape.circle),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                colTitle,
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: p.textPrimary,
+                                ),
+                              ),
+                            ),
+                            LabBadge(label: '${list.length}', color: colColor),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: ListView.builder(
+                          padding: const EdgeInsets.all(8),
+                          itemCount: list.length,
+                          itemBuilder: (_, idx) {
+                            final pr = list[idx];
+                            final accent = p.categoryColor(pr.category);
+                            final card = Container(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.all(11),
+                              decoration: BoxDecoration(
+                                color: p.surfaceElevated,
+                                borderRadius: BorderRadius.circular(11),
+                                border: Border.all(color: p.border),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          pr.displayName,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                            color: p.textPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                      Text(
+                                        '${pr.completionPct}%',
+                                        style: TextStyle(
+                                          fontSize: 10.5,
+                                          fontFamily: 'monospace',
+                                          fontWeight: FontWeight.w700,
+                                          color: accent,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    pr.summary,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: p.textSecondary,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 7),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        '${pr.folderName}/',
+                                        style: TextStyle(
+                                          fontSize: 9.8,
+                                          fontFamily: 'monospace',
+                                          color: p.textMuted,
+                                        ),
+                                      ),
+                                      InkWell(
+                                        onTap: () => setState(() {
+                                          _selectedFolder = pr.folderName;
+                                          _mode = MirrorViewMode.bento;
+                                        }),
+                                        child: Text(
+                                          'Inspect →',
+                                          style: TextStyle(
+                                            fontSize: 10.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: p.sky,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            );
+                            return Draggable<WorkspaceProject>(
+                              data: pr,
+                              feedback: Material(
+                                color: Colors.transparent,
+                                child: SizedBox(width: 240, child: Opacity(opacity: 0.9, child: card)),
+                              ),
+                              childWhenDragging: Opacity(opacity: 0.3, child: card),
+                              child: card,
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _modeBtn(MirrorViewMode m, IconData icon, String label) {
+    final p = AppTheme.palette;
+    final active = _mode == m;
+    return InkWell(
+      onTap: () => setState(() => _mode = m),
+      borderRadius: BorderRadius.circular(7),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: active ? p.accentPrimary.withValues(alpha: 0.18) : Colors.transparent,
+          borderRadius: BorderRadius.circular(7),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Icon(icon, size: 13.5, color: active ? p.accentPrimary : p.textMuted),
+            const SizedBox(width: 5),
             Text(
               label,
               style: TextStyle(
                 fontSize: 11.5,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: selected ? Colors.white : AppTheme.textSecondary,
-              ),
-            ),
-            const SizedBox(width: 6),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-              decoration: BoxDecoration(
-                color: selected
-                    ? Colors.white.withValues(alpha: 0.2)
-                    : AppTheme.accentPillBg,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(
-                '$count',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  color: selected ? Colors.white : AppTheme.textSecondary,
-                ),
+                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                color: active ? p.textPrimary : p.textSecondary,
               ),
             ),
           ],
@@ -641,456 +1061,48 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
     );
   }
 
-  Widget _filterPill({
-    required String label,
-    required bool selected,
-    required VoidCallback onTap,
-    bool compact = false,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(7),
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: compact ? 9 : 11,
-          vertical: compact ? 4 : 8,
-        ),
-        decoration: BoxDecoration(
-          color: selected ? AppTheme.accentSlate : Colors.white.withValues(alpha: 0.78),
-          borderRadius: BorderRadius.circular(7),
-          border: Border.all(
-            color: selected ? AppTheme.accentSlate : AppTheme.ceramicBorder,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: compact ? 10.5 : 11.5,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? Colors.white : AppTheme.textSecondary,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildProjectCard(WorkspaceProject pr, bool isSelected) {
-    final sColor = _statusColor(pr.status);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+  Widget _toolbarIconBtn(IconData icon, String tip, VoidCallback onTap) {
+    final p = AppTheme.palette;
+    return Tooltip(
+      message: tip,
       child: InkWell(
-        onTap: () => setState(() => _selectedFolder = pr.folderName),
-        borderRadius: BorderRadius.circular(12),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(9),
+        child: Container(
+          width: 34,
+          height: 34,
           decoration: BoxDecoration(
-            color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.78),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected ? AppTheme.accentSlate : AppTheme.ceramicBorder,
-              width: isSelected ? 1.5 : 1.0,
-            ),
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    )
-                  ]
-                : null,
+            color: p.surface,
+            borderRadius: BorderRadius.circular(9),
+            border: Border.all(color: p.border),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(color: sColor, shape: BoxShape.circle),
-                  ),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: Text(
-                      pr.displayName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.textPrimary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: pr.hasManifest
-                          ? AppTheme.accentStatusActive.withValues(alpha: 0.1)
-                          : AppTheme.accentStatusPaused.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                    child: Text(
-                      pr.hasManifest ? '${pr.completionPct}%' : 'LIVE ONLY',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        color: pr.hasManifest
-                            ? AppTheme.accentStatusActive
-                            : AppTheme.accentStatusPaused,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '${pr.folderName}/  •  ${pr.category} › ${pr.subcategory}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 11, color: AppTheme.textMuted),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                pr.summary,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary, height: 1.38),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: Wrap(
-                      spacing: 5,
-                      runSpacing: 4,
-                      children: pr.effectiveStack.take(4).map((tech) {
-                        return Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: AppTheme.accentPillBg,
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          child: Text(
-                            tech,
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.textSecondary,
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '${pr.totalSubfolders} dirs • ${pr.fileCount} files • ${DateFormat('MMM d').format(pr.lastModified)}',
-                    style: const TextStyle(fontSize: 10.5, color: AppTheme.textMuted),
-                  ),
-                ],
-              ),
-            ],
-          ),
+          child: Icon(icon, size: 15, color: p.textSecondary),
         ),
       ),
     );
   }
 
-  Widget _buildInspectorPanel(WorkspaceProject pr) {
-    return GlassContainer(
-      padding: const EdgeInsets.all(18),
-      borderRadius: AppTheme.radiusCard,
-      backgroundColor: Colors.white.withValues(alpha: 0.94),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Title + Status
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        pr.displayName,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.textPrimary,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${pr.folderName}/  •  ${pr.category} › ${pr.subcategory}',
-                        style: const TextStyle(fontSize: 11.5, color: AppTheme.textMuted),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: _statusColor(pr.status).withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    '${pr.status.toUpperCase()} • ${pr.completionPct}%',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: _statusColor(pr.status),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+  TextStyle _thStyle(LabPalette p) => TextStyle(
+        fontSize: 9.8,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 0.8,
+        color: p.textMuted,
+      );
 
-            const SizedBox(height: 10),
-
-            // Progress bar
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: pr.completionPct / 100.0,
-                minHeight: 5,
-                backgroundColor: AppTheme.ceramicElevated,
-                valueColor: AlwaysStoppedAnimation<Color>(_statusColor(pr.status)),
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            // Ulwazi-style Quick Action Row (Zero-copy native hooks)
-            Wrap(
-              spacing: 7,
-              runSpacing: 7,
-              children: [
-                ElevatedButton.icon(
-                  onPressed: () => widget.onAskAiAboutProject(pr),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.accentSlate,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                  icon: const Icon(AppIcons.chat, size: 14),
-                  label: const Text('Ask Grounded AI', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
-                ),
-                if (pr.launchCmd.isNotEmpty)
-                  ElevatedButton.icon(
-                    onPressed: () async {
-                      final ok = await WorkspaceMirrorService.instance.runLaunchCommand(pr);
-                      if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(ok
-                                ? 'Launched "${pr.displayName}" (${pr.launchCmd})'
-                                : 'Failed to run ${pr.launchCmd}'),
-                            duration: const Duration(seconds: 2),
-                          ),
-                        );
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppTheme.accentStatusActive,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    ),
-                    icon: const Icon(AppIcons.play, size: 14),
-                    label: const Text('Launch', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
-                  ),
-                OutlinedButton.icon(
-                  onPressed: () => WorkspaceMirrorService.instance.openFolder(pr.dirPath),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.textPrimary,
-                    side: const BorderSide(color: AppTheme.ceramicBorder),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                  icon: const Icon(AppIcons.folderOpen, size: 14),
-                  label: const Text('Folder', style: TextStyle(fontSize: 11.5)),
-                ),
-                OutlinedButton.icon(
-                  onPressed: () => WorkspaceMirrorService.instance.openInTerminal(pr.dirPath),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.textPrimary,
-                    side: const BorderSide(color: AppTheme.ceramicBorder),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                  icon: const Icon(AppIcons.terminal, size: 14),
-                  label: const Text('Terminal', style: TextStyle(fontSize: 11.5)),
-                ),
-              ],
-            ),
-
-            const Divider(color: AppTheme.ceramicBorder, height: 24),
-
-            // Manifest Intelligence Section
-            _inspectorSection('SUMMARY', pr.summary),
-            if (pr.problem.isNotEmpty) _inspectorSection('PROBLEM', pr.problem),
-            if (pr.solution.isNotEmpty) _inspectorSection('SOLUTION', pr.solution),
-            if (pr.impact.isNotEmpty) _inspectorSection('IMPACT & STATUS', pr.impact),
-
-            if (pr.nextSteps.isNotEmpty) ...[
-              const Text(
-                'NEXT STEPS',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  color: AppTheme.textMuted,
-                ),
-              ),
-              const SizedBox(height: 5),
-              for (final step in pr.nextSteps)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('•  ', style: TextStyle(fontWeight: FontWeight.w700, color: AppTheme.accentSlate)),
-                      Expanded(
-                        child: Text(step, style: const TextStyle(fontSize: 12, color: AppTheme.textPrimary)),
-                      ),
-                    ],
-                  ),
-                ),
-              const SizedBox(height: 10),
-            ],
-
-            // Live Subfolders Mirror
-            if (pr.subfolders.isNotEmpty) ...[
-              Text(
-                'LIVE SUBFOLDERS (${pr.subfolders.length})',
-                style: const TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  color: AppTheme.textMuted,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: pr.subfolders.map((sub) {
-                  return InkWell(
-                    onTap: () => WorkspaceMirrorService.instance.openFolder(sub.path),
-                    borderRadius: BorderRadius.circular(7),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: AppTheme.ceramicBackground,
-                        borderRadius: BorderRadius.circular(7),
-                        border: Border.all(color: AppTheme.ceramicBorder),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(AppIcons.gallery, size: 12, color: AppTheme.textSecondary),
-                          const SizedBox(width: 5),
-                          Text(
-                            '${sub.name}/',
-                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '(${sub.directFileCount})',
-                            style: const TextStyle(fontSize: 10, color: AppTheme.textMuted),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 14),
-            ],
-
-            // Live Reference Docs (Ulwazi zero-copy open via xdg-open)
-            if (pr.keyDocs.isNotEmpty) ...[
-              Text(
-                'KEY FILES & DOCS (${pr.keyDocs.length})',
-                style: const TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  color: AppTheme.textMuted,
-                ),
-              ),
-              const SizedBox(height: 6),
-              for (final doc in pr.keyDocs.take(10))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: InkWell(
-                    onTap: () => WorkspaceMirrorService.instance.openFile(doc.fullPath),
-                    borderRadius: BorderRadius.circular(7),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                      decoration: BoxDecoration(
-                        color: AppTheme.ceramicBackground.withValues(alpha: 0.7),
-                        borderRadius: BorderRadius.circular(7),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(AppIcons.document, size: 13, color: AppTheme.textSecondary),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              doc.relativePath,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 11.5, color: AppTheme.textPrimary),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          const Icon(AppIcons.external, size: 12, color: AppTheme.textMuted),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _inspectorSection(String title, String body) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 11),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _sortHead(String label, String key, LabPalette p) {
+    final active = _tableSort == key;
+    return InkWell(
+      onTap: () => setState(() => _tableSort = key),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            title,
-            style: const TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
-              color: AppTheme.textMuted,
-            ),
+            label,
+            style: _thStyle(p).copyWith(color: active ? p.accentPrimary : p.textMuted),
           ),
-          const SizedBox(height: 3),
-          Text(
-            body,
-            style: const TextStyle(fontSize: 12.5, color: AppTheme.textPrimary, height: 1.45),
-          ),
+          if (active) Icon(AppIcons.chevronDown, size: 13, color: p.accentPrimary),
         ],
       ),
     );
   }
 }
-
