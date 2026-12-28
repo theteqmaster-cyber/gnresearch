@@ -529,6 +529,82 @@ class WorkspaceMirrorService {
     );
   }
 
+  /// Updates (or initializes) a project's .gnresearch.json manifest cleanly in-place.
+  Future<WorkspaceProject?> updateProjectManifest(
+    WorkspaceProject proj, {
+    String? name,
+    String? category,
+    String? subcategory,
+    String? status,
+    int? completionPct,
+    String? summary,
+    String? problem,
+    String? solution,
+    String? impact,
+    String? launchCmd,
+    List<String>? stack,
+    List<String>? nextSteps,
+    List<String>? tags,
+  }) async {
+    final manifestFile = File(p.join(proj.dirPath, '.gnresearch.json'));
+    Map<String, dynamic> data = {};
+    if (await manifestFile.exists()) {
+      try {
+        final dec = jsonDecode(await manifestFile.readAsString());
+        if (dec is Map<String, dynamic>) data = dec;
+      } catch (_) {}
+    }
+
+    data['schema_version'] = 1;
+    data['name'] = (name ?? proj.displayName).trim();
+    data['category'] = (category ?? proj.category).trim();
+    data['subcategory'] = (subcategory ?? proj.subcategory).trim();
+    data['status'] = (status ?? proj.status).trim().toLowerCase();
+    data['completion_pct'] = (completionPct ?? proj.completionPct).clamp(0, 100);
+    data['summary'] = (summary ?? proj.summary).trim();
+    data['problem'] = (problem ?? proj.problem).trim();
+    data['solution'] = (solution ?? proj.solution).trim();
+    data['stack'] = stack ?? proj.effectiveStack;
+    data['impact'] = (impact ?? proj.impact).trim();
+    data['key_files'] = proj.keyFiles.isNotEmpty
+        ? proj.keyFiles
+        : proj.keyDocs.take(5).map((d) => d.relativePath).toList();
+    data['launch_cmd'] = (launchCmd ?? proj.launchCmd).trim();
+    data['next_steps'] = nextSteps ?? proj.nextSteps;
+    data['tags'] = tags ?? proj.tags;
+    data['updated_at'] = DateTime.now().toIso8601String();
+
+    await manifestFile
+        .writeAsString('${const JsonEncoder.withIndent('  ').convert(data)}\n');
+    await rescan();
+    for (final pr in projects.value) {
+      if (pr.folderName == proj.folderName) return pr;
+    }
+    return null;
+  }
+
+  /// Copies dropped files safely into a target project folder without overwriting existing files.
+  Future<int> dropFilesIntoProject(WorkspaceProject proj, List<String> paths) async {
+    int copied = 0;
+    for (final srcPath in paths) {
+      final f = File(srcPath);
+      if (!await f.exists()) continue;
+      final base = p.basename(srcPath);
+      var dest = File(p.join(proj.dirPath, base));
+      if (await dest.exists()) {
+        final stem = p.basenameWithoutExtension(base);
+        final ext = p.extension(base);
+        dest = File(p.join(proj.dirPath, '${stem}_${DateTime.now().millisecondsSinceEpoch}$ext'));
+      }
+      try {
+        await f.copy(dest.path);
+        copied++;
+      } catch (_) {}
+    }
+    if (copied > 0) await rescan();
+    return copied;
+  }
+
   /// Generates a clean Markdown snapshot of all projects currently mirrored in gnresearch.
   String buildLivePortfolioMarkdown() {
     final buf = StringBuffer();
