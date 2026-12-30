@@ -41,9 +41,25 @@ from PIL import Image
 from mcr_db import McrDatabase, PREVIEW_DIR, ROLLBACK_DIR, now_iso
 from mcr_llm import BudgetedGroqClient
 from mcr_network import NetworkSpeedGate
+from mcr_mread_atlas import run_atlas as run_atlas_v2, get_mread_focus_dashboard
+from mcr_anime_exec import (
+    run_aniradar,
+    run_aniscout,
+    run_anidispatch,
+    run_aniarchivist,
+    run_anicurator,
+    run_overseer,
+    run_auditor,
+    execute_anime_or_exec_action,
+    rollback_anime_or_exec_action,
+    import_mflix_series_to_watchlist,
+    _scan_kiri_anime_dir,
+)
 
 # External Gateway Database & Media Paths (Main Linux PC)
 ZWANANE_DB = Path("/home/mphatic/Zwanane/zwanane.db")
+# Permanently keep MCR Core agents completely isolated from Zwanane (no reads, no proposals, no writes)
+ZWANANE_INTEGRATION_ENABLED = False
 OKUM_DB = Path("/home/mphatic/.local/share/okum/okum.db")
 MSPOT_DB = Path("/var/www/html/mspot/data/mspot.db")
 MSPOT_QLINKER_DB = Path("/var/www/html/mspot/data/mspot_qlinker.db")
@@ -107,7 +123,16 @@ MONTH_MAP = {
 }
 
 
+def _is_zwanane_db(path: Path) -> bool:
+    try:
+        return path.resolve() == ZWANANE_DB.resolve() or path.name.lower() == "zwanane.db"
+    except Exception:
+        return "zwanane.db" in str(path).lower()
+
+
 def _ro_conn(path: Path) -> Optional[sqlite3.Connection]:
+    if not ZWANANE_INTEGRATION_ENABLED and _is_zwanane_db(path):
+        return None
     if not path.is_file():
         return None
     try:
@@ -119,6 +144,8 @@ def _ro_conn(path: Path) -> Optional[sqlite3.Connection]:
 
 
 def _rw_conn(path: Path) -> sqlite3.Connection:
+    if _is_zwanane_db(path):
+        raise PermissionError("MCR Core write access to Zwanane DB is permanently disabled.")
     conn = sqlite3.connect(str(path), timeout=10.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA busy_timeout = 6000")
@@ -292,7 +319,14 @@ class McrAgentRunner:
                 "chronos": self._run_chronos,
                 "sleeve": self._run_sleeve,
                 "hunter": self._run_hunter,
-                "atlas": self._run_atlas,
+                "atlas": lambda ag, rid, net: run_atlas_v2(self, ag, rid, net),
+                "aniradar": lambda ag, rid, net: run_aniradar(self, ag, rid, net),
+                "aniscout": lambda ag, rid, net: run_aniscout(self, ag, rid, net),
+                "anidispatch": lambda ag, rid, net: run_anidispatch(self, ag, rid, net),
+                "aniarchivist": lambda ag, rid, net: run_aniarchivist(self, ag, rid, net),
+                "anicurator": lambda ag, rid, net: run_anicurator(self, ag, rid, net),
+                "overseer": lambda ag, rid, net: run_overseer(self, ag, rid, net),
+                "auditor": lambda ag, rid, net: run_auditor(self, ag, rid, net),
             }
             fn = dispatch.get(agent_id)
             if not fn:
@@ -599,39 +633,40 @@ class McrAgentRunner:
                 "synced_to_zwanane": 0,
             })
 
-            # Stage clean Tier 1 proposal for Zwanane Federal Reserve / Debtors / Debts
-            action_map = {
-                "debtor_owed_to_me": ("zwanane_add_debtor", "debtors"),
-                "creditor_i_owe": ("zwanane_add_debt", "debts"),
-                "grocery": ("zwanane_add_grocery", "grocery_items"),
-                "inflow": ("zwanane_add_inflow", "inflows"),
-                "expense": ("zwanane_add_expense", "season_expenses"),
-            }
-            act_type, tbl = action_map[rtype]
-            if rtype == "debtor_owed_to_me" and cp.lower() in existing_debtor_names:
-                vnote += " (Note: debtor name already exists in Zwanane — check for duplicate)"
-                conf = min(conf, 0.72)
-            if rtype == "creditor_i_owe" and cp.lower() in existing_creditor_names:
-                vnote += " (Note: creditor already exists in Zwanane — check for duplicate)"
-                conf = min(conf, 0.72)
+            # Zwanane write-back proposals permanently disabled — MCR Core stays out of Zwanane
+            if ZWANANE_INTEGRATION_ENABLED:
+                action_map = {
+                    "debtor_owed_to_me": ("zwanane_add_debtor", "debtors"),
+                    "creditor_i_owe": ("zwanane_add_debt", "debts"),
+                    "grocery": ("zwanane_add_grocery", "grocery_items"),
+                    "inflow": ("zwanane_add_inflow", "inflows"),
+                    "expense": ("zwanane_add_expense", "season_expenses"),
+                }
+                act_type, tbl = action_map[rtype]
+                if rtype == "debtor_owed_to_me" and cp.lower() in existing_debtor_names:
+                    vnote += " (Note: debtor name already exists in Zwanane — check for duplicate)"
+                    conf = min(conf, 0.72)
+                if rtype == "creditor_i_owe" and cp.lower() in existing_creditor_names:
+                    vnote += " (Note: creditor already exists in Zwanane — check for duplicate)"
+                    conf = min(conf, 0.72)
 
-            pid = self.db.create_proposal(
-                dedup_key=f"reserve:{fid}",
-                run_id=run_id,
-                agent_id="reserve",
-                target_app="zwanane",
-                action_type=act_type,
-                title=f"Log {cur} {amt:.2f} ({rtype.replace('_', ' ')}) — {cp}",
-                summary=f"Found in {src_meta['source_app']} '{src_meta['title']}': {desc}",
-                confidence=conf,
-                verify_note=vnote,
-                risk_level="medium" if rtype in ("debtor_owed_to_me", "creditor_i_owe") else "low",
-                before={"zwanane_table": tbl, "status": "Only in freeform note/list"},
-                after={"zwanane_table": tbl, "counterparty": cp, "description": desc, "amount": amt, "currency": cur, "date": ev_date},
-                payload={"counterparty": cp, "description": desc, "amount": amt, "currency": cur, "date": ev_date, "source_note": src_meta["title"], "fin_id": fid},
-            )
-            if pid:
-                created += 1
+                pid = self.db.create_proposal(
+                    dedup_key=f"reserve:{fid}",
+                    run_id=run_id,
+                    agent_id="reserve",
+                    target_app="zwanane",
+                    action_type=act_type,
+                    title=f"Log {cur} {amt:.2f} ({rtype.replace('_', ' ')}) — {cp}",
+                    summary=f"Found in {src_meta['source_app']} '{src_meta['title']}': {desc}",
+                    confidence=conf,
+                    verify_note=vnote,
+                    risk_level="medium" if rtype in ("debtor_owed_to_me", "creditor_i_owe") else "low",
+                    before={"zwanane_table": tbl, "status": "Only in freeform note/list"},
+                    after={"zwanane_table": tbl, "counterparty": cp, "description": desc, "amount": amt, "currency": cur, "date": ev_date},
+                    payload={"counterparty": cp, "description": desc, "amount": amt, "currency": cur, "date": ev_date, "source_note": src_meta["title"], "fin_id": fid},
+                )
+                if pid:
+                    created += 1
 
         self.db.upsert_finance_records(fin_records)
         summary = (
@@ -847,23 +882,24 @@ class McrAgentRunner:
                     "notes": bmap[sid]["text"][:160],
                     "confidence": float(ev.get("confidence") or 0.8),
                 })
-                pid = self.db.create_proposal(
-                    dedup_key=f"chronos:task_due:{sid}:{edate}",
-                    run_id=run_id,
-                    agent_id="chronos",
-                    target_app="zwanane",
-                    action_type="zwanane_set_task_due_date",
-                    title=f"Calendarize Task → {edate}: {etitle[:60]}",
-                    summary=f"Task '{bmap[sid]['title']}' has no due_date in Zwanane but looks like a dated event ({edate}).",
-                    confidence=float(ev.get("confidence") or 0.8),
-                    verify_note=str(ev.get("verify_note") or "Verify date before writing due_date into Zwanane"),
-                    risk_level="low",
-                    before={"task_id": sid, "title": bmap[sid]["title"], "due_date": None},
-                    after={"task_id": sid, "title": bmap[sid]["title"], "due_date": edate},
-                    payload={"task_id": sid, "due_date": edate},
-                )
-                if pid:
-                    created += 1
+                if ZWANANE_INTEGRATION_ENABLED:
+                    pid = self.db.create_proposal(
+                        dedup_key=f"chronos:task_due:{sid}:{edate}",
+                        run_id=run_id,
+                        agent_id="chronos",
+                        target_app="zwanane",
+                        action_type="zwanane_set_task_due_date",
+                        title=f"Calendarize Task → {edate}: {etitle[:60]}",
+                        summary=f"Task '{bmap[sid]['title']}' has no due_date in Zwanane but looks like a dated event ({edate}).",
+                        confidence=float(ev.get("confidence") or 0.8),
+                        verify_note=str(ev.get("verify_note") or "Verify date before writing due_date into Zwanane"),
+                        risk_level="low",
+                        before={"task_id": sid, "title": bmap[sid]["title"], "due_date": None},
+                        after={"task_id": sid, "title": bmap[sid]["title"], "due_date": edate},
+                        payload={"task_id": sid, "due_date": edate},
+                    )
+                    if pid:
+                        created += 1
 
         saved_cal = self.db.upsert_calendar_events(cal_events)
         summary = f"Indexed {saved_cal} calendar events across Timio, tasks, debts & notes; staged {created} task-to-calendar promotion(s)."
@@ -1500,108 +1536,15 @@ class McrAgentRunner:
         rollback: Dict[str, Any] = {}
 
         try:
-            # --- ZWANANE WRITE-BACKS ---
-            if act == "zwanane_add_debtor":
-                conn = _rw_conn(ZWANANE_DB)
-                try:
-                    rid = f"mcr_deb_{uuid.uuid4().hex[:10]}"
-                    now_ms = int(time.time() * 1000)
-                    conn.execute(
-                        """
-                        INSERT INTO debtors (id, name, phone, total_lent, date_lent, expected_due_date, notes, status, created_at, updated_at, is_deleted)
-                        VALUES (?, ?, '', ?, ?, '', ?, 'pending', ?, ?, 0)
-                        """,
-                        (rid, payload["counterparty"], float(payload["amount"]), payload.get("date", ""), f"[MCR Reserve] {payload.get('description', '')}", now_ms, now_ms),
-                    )
-                    conn.commit()
-                    rollback = {"type": "sqlite_delete", "db": str(ZWANANE_DB), "table": "debtors", "id": rid}
-                finally:
-                    conn.close()
-
-            elif act == "zwanane_add_debt":
-                conn = _rw_conn(ZWANANE_DB)
-                try:
-                    rid = f"mcr_crd_{uuid.uuid4().hex[:10]}"
-                    now_ms = int(time.time() * 1000)
-                    conn.execute(
-                        """
-                        INSERT INTO debts (id, creditor_name, total_borrowed, borrow_date, due_date, priority, notes, status, created_at, updated_at, is_deleted)
-                        VALUES (?, ?, ?, ?, '', 1, ?, 'pending', ?, ?, 0)
-                        """,
-                        (rid, payload["counterparty"], float(payload["amount"]), payload.get("date", ""), f"[MCR Reserve] {payload.get('description', '')}", now_ms, now_ms),
-                    )
-                    conn.commit()
-                    rollback = {"type": "sqlite_delete", "db": str(ZWANANE_DB), "table": "debts", "id": rid}
-                finally:
-                    conn.close()
-
-            elif act == "zwanane_add_expense":
-                conn = _rw_conn(ZWANANE_DB)
-                try:
-                    rid = f"mcr_exp_{uuid.uuid4().hex[:10]}"
-                    now_ms = int(time.time() * 1000)
-                    row = conn.execute("SELECT id FROM income_seasons WHERE is_deleted = 0 ORDER BY is_active DESC, created_at DESC LIMIT 1").fetchone()
-                    season_id = str(row["id"]) if row else "default"
-                    conn.execute(
-                        """
-                        INSERT INTO season_expenses (id, season_id, category, amount, description, date, created_at, updated_at, is_deleted)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)
-                        """,
-                        (rid, season_id, payload.get("counterparty", "General"), float(payload["amount"]), f"[MCR] {payload.get('description', '')}", payload.get("date", ""), now_ms, now_ms),
-                    )
-                    conn.commit()
-                    rollback = {"type": "sqlite_delete", "db": str(ZWANANE_DB), "table": "season_expenses", "id": rid}
-                finally:
-                    conn.close()
-
-            elif act == "zwanane_add_inflow":
-                conn = _rw_conn(ZWANANE_DB)
-                try:
-                    rid = f"mcr_inf_{uuid.uuid4().hex[:10]}"
-                    now_ms = int(time.time() * 1000)
-                    conn.execute(
-                        """
-                        INSERT INTO inflows (id, title, amount, category, source, payment_method, notes, date, created_at, updated_at, is_deleted)
-                        VALUES (?, ?, ?, 'General', ?, 'Cash', ?, ?, ?, ?, 0)
-                        """,
-                        (rid, payload.get("description", "Inflow"), float(payload["amount"]), payload.get("counterparty", "Note"), f"[MCR Reserve] from {payload.get('source_note', '')}", payload.get("date", ""), now_ms, now_ms),
-                    )
-                    conn.commit()
-                    rollback = {"type": "sqlite_delete", "db": str(ZWANANE_DB), "table": "inflows", "id": rid}
-                finally:
-                    conn.close()
-
-            elif act == "zwanane_add_grocery":
-                conn = _rw_conn(ZWANANE_DB)
-                try:
-                    rid = f"mcr_grc_{uuid.uuid4().hex[:10]}"
-                    now_ms = int(time.time() * 1000)
-                    conn.execute(
-                        """
-                        INSERT INTO grocery_items (id, name, category, quantity, unit, estimated_price, actual_price, is_bought, store_tag, notes, created_at, updated_at, is_deleted)
-                        VALUES (?, ?, 'General', 1, 'pcs', ?, ?, 1, ?, ?, ?, ?, 0)
-                        """,
-                        (rid, payload.get("description", "Item"), float(payload["amount"]), float(payload["amount"]), payload.get("counterparty", ""), "[MCR Reserve]", now_ms, now_ms),
-                    )
-                    conn.commit()
-                    rollback = {"type": "sqlite_delete", "db": str(ZWANANE_DB), "table": "grocery_items", "id": rid}
-                finally:
-                    conn.close()
-
-            elif act == "zwanane_set_task_due_date":
-                conn = _rw_conn(ZWANANE_DB)
-                try:
-                    tid = str(payload["task_id"])
-                    prev = conn.execute("SELECT due_date FROM tasks WHERE id = ?", (tid,)).fetchone()
-                    old_due = prev["due_date"] if prev else None
-                    conn.execute("UPDATE tasks SET due_date = ?, updated_at = ? WHERE id = ?", (payload["due_date"], int(time.time() * 1000), tid))
-                    conn.commit()
-                    rollback = {"type": "sqlite_update", "db": str(ZWANANE_DB), "table": "tasks", "id": tid, "fields": {"due_date": old_due}}
-                finally:
-                    conn.close()
+            # --- ZWANANE WRITE-BACKS PERMANENTLY DISABLED ---
+            if act.startswith("zwanane_") or str(prop.get("target_app") or "").lower() == "zwanane":
+                return {
+                    "ok": False,
+                    "error": "MCR Core integration with Zwanane is permanently disabled — Zwanane stays strictly isolated.",
+                }
 
             # --- MSPOT WRITE-BACKS ---
-            elif act == "mspot_set_cover_art":
+            if act == "mspot_set_cover_art":
                 art_hash = re.sub(r"[^a-f0-9]", "", str(payload["art_hash"]))
                 prev_file = PREVIEW_DIR / os.path.basename(str(payload["preview_file"]))
                 if not prev_file.is_file():
@@ -1689,15 +1632,16 @@ class McrAgentRunner:
                     pass
                 aid = "ast_" + hashlib.sha1(rel_path.encode()).hexdigest()[:16]
                 now_ts = int(time.time())
+                src_tag = f"mcr_atlas:{payload.get('source_provider', 'Multi')}"
                 conn = _rw_conn(NSERVER_BUCKET_DB)
                 try:
                     conn.execute(
                         """
                         INSERT INTO bucket_assets (id, bucket, course_code, title, tags, rel_path, sha256, mime, width, height, quality_score, is_blocked, source, source_url, created_at, updated_at, deleted_at)
-                        VALUES (?, 'mread_diagrams', ?, ?, ?, ?, ?, 'image/png', ?, ?, 90, 0, 'mcr_atlas', ?, ?, ?, NULL)
+                        VALUES (?, 'mread_diagrams', ?, ?, ?, ?, ?, 'image/png', ?, ?, 90, 0, ?, ?, ?, ?, NULL)
                         ON CONFLICT(rel_path) DO UPDATE SET updated_at = excluded.updated_at, deleted_at = NULL
                         """,
-                        (aid, payload.get("course_code", ""), payload.get("title", ""), payload.get("tags", ""), rel_path, sha, w, h, payload.get("source_url", ""), now_ts, now_ts),
+                        (aid, payload.get("course_code", ""), payload.get("title", ""), payload.get("tags", ""), rel_path, sha, w, h, src_tag, payload.get("source_url", ""), now_ts, now_ts),
                     )
                     conn.commit()
                 finally:
@@ -1749,6 +1693,12 @@ class McrAgentRunner:
                     return {"ok": False, "error": "Kiri Anime Engine could not find a clean stream right now"}
                 rollback = {"type": "note_only", "info": f"Resolved via Kiri Anime: {res_a.get('title', '')}"}
 
+            elif act.startswith("anime_") or act.startswith("exec_"):
+                ok_ae, msg_ae, rb_ae = execute_anime_or_exec_action(self, act, payload)
+                if not ok_ae:
+                    return {"ok": False, "error": msg_ae}
+                rollback = rb_ae
+
             else:
                 return {"ok": False, "error": f"Unsupported action_type '{act}'"}
 
@@ -1767,6 +1717,8 @@ class McrAgentRunner:
 
         try:
             rtype = rb.get("type")
+            if rb.get("db") and _is_zwanane_db(Path(str(rb["db"]))):
+                return {"ok": False, "error": "Zwanane DB rollback is disabled — MCR Core is isolated from Zwanane."}
             if rtype == "sqlite_delete":
                 conn = _rw_conn(Path(rb["db"]))
                 try:
@@ -1796,6 +1748,10 @@ class McrAgentRunner:
                     conn.commit()
                 finally:
                     conn.close()
+            elif rtype in ("mflix_bulk_meta", "anime_file_move", "anime_watch_status", "agent_policy"):
+                ok_rb, msg_rb = rollback_anime_or_exec_action(self, rb)
+                if not ok_rb:
+                    return {"ok": False, "error": msg_rb or "Rollback failed"}
             else:
                 return {"ok": False, "error": rb.get("info") or "External media download cannot be auto-reverted"}
 
@@ -1862,6 +1818,16 @@ class McrAgentRunner:
             return {"ok": True, "id": wid, "query": clean}
         finally:
             conn.close()
+
+    def get_mread_focus(self) -> Dict[str, Any]:
+        return get_mread_focus_dashboard(self.db)
+
+    def import_mflix_anime(self) -> Dict[str, Any]:
+        return import_mflix_series_to_watchlist(self.db)
+
+    def get_kiri_anime_disk_state(self) -> Dict[str, Any]:
+        done, partials = _scan_kiri_anime_dir()
+        return {"completed": done, "partials": partials}
 
     def ecosystem_snapshot(self) -> Dict[str, Any]:
         """Fast 0-token read-only telemetry across all connected Gateway apps."""
