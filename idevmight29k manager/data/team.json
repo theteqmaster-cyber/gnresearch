@@ -2,6 +2,7 @@
   {
     "id": "mphathisi",
     "site_key": "mphathisim",
+    "person_id": "https://mphathisi.com/#person",
     "name": "Mphathisi Ndlovu",
     "alias": "Mphatic",
     "alternate_names": ["Mphatic", "Teqmaster", "The Teq-master", "theteqmaster-cyber", "teqmaster27"],
@@ -12,21 +13,26 @@
     "initials": "MN",
     "accent": "emerald",
     "url": "https://mphathisim.vercel.app",
-    "portfolio_url": "https://mphathisi.com",
+    "portfolio_url": "https://www.mphathisi.com",
     "cv_url": "https://cv.mphathisi.com",
     "github_url": "https://github.com/theteqmaster-cyber",
+    "linkedin_url": "https://www.linkedin.com/in/mphathisi-ndlovu-205399371",
     "email": "dev@mphathisi.com",
     "university": "National University of Science and Technology (NUST) — Department of Computer Science",
+    "club": "NUST Software Development Club",
     "same_as": [
       "https://mphathisi.com",
-      "https://mphathisi.com/#person",
+      "https://www.mphathisi.com",
       "https://cv.mphathisi.com",
+      "https://mphathisim.vercel.app",
       "https://github.com/theteqmaster-cyber",
+      "https://www.linkedin.com/in/mphathisi-ndlovu-205399371",
+      "https://zw.linkedin.com/in/mphathisi-ndlovu-205399371",
       "https://www.tiktok.com/@teqmaster27",
       "https://www.instagram.com/teqmaster27",
       "https://www.facebook.com/teqmaster27"
     ],
-    "bio": "Computer Science systems architect at NUST Zimbabwe leading engineering direction at iDevMight29K under MPAS (also known as Teqmaster / Mphatic) — building Zwanane, Mphatic Gateway, grounded local AI, and scalable low-footprint software.",
+    "bio": "BSc Computer Science student at the National University of Science and Technology (NUST, Bulawayo) and member of the NUST Software Development Club, leading systems architecture and applied AI at iDevMight29K under M.P.A.S (also known as Mphatic / Teqmaster) — building Zwanane, Mphatic Gateway, grounded local AI, and scalable low-footprint software.",
     "focus": ["AI Systems", "Local-First Software", "Networking & Linux", "Full-Stack & Flutter"],
     "pillars": [
       {

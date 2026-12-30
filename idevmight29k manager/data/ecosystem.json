@@ -74,9 +74,16 @@
       "name": "Full CV",
       "handle": "cv.mphathisi.com",
       "url": "https://cv.mphathisi.com"
+    },
+    {
+      "id": "linkedin",
+      "name": "LinkedIn",
+      "handle": "Mphathisi Ndlovu",
+      "url": "https://www.linkedin.com/in/mphathisi-ndlovu-205399371"
     }
   ],
   "same_as_cold_socials": [
+    "https://zw.linkedin.com/in/mphathisi-ndlovu-205399371",
     "https://www.tiktok.com/@teqmaster27",
     "https://www.instagram.com/teqmaster27",
     "https://www.facebook.com/teqmaster27"

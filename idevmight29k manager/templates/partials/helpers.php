@@ -22,6 +22,12 @@ function team_by_id(array $team): array {
     return $map;
 }
 
+function person_schema_id(array $member): string {
+    return !empty($member['person_id'])
+        ? $member['person_id']
+        : rtrim($member['url'], '/') . '/#person';
+}
+
 function _inline_md(string $line): string {
     $s = e($line);
     // Links [text](https://...)
@@ -122,7 +128,7 @@ function build_jsonld_graph(
     $memberRefs = [];
     $personNodes = [];
     foreach ($team as $m) {
-        $pid = rtrim($m['url'], '/') . '/#person';
+        $pid = person_schema_id($m);
         $memberRefs[] = ['@id' => $pid];
         $affiliations = [['@id' => $hubUrl . '/#organization']];
         if (!empty($m['university'])) {
@@ -139,12 +145,19 @@ function build_jsonld_graph(
             'alternateName' => !empty($m['alternate_names']) ? $m['alternate_names'] : $m['alias'],
             'jobTitle'      => !empty($m['job_title_schema']) ? $m['job_title_schema'] : $m['role'],
             'description'   => $m['bio'],
-            'url'           => $m['url'],
+            'url'           => !empty($m['portfolio_url']) ? $m['portfolio_url'] : $m['url'],
+            'mainEntityOfPage' => $m['url'],
             'email'         => 'mailto:' . $m['email'],
             'worksFor'      => ['@id' => $hubUrl . '/#organization'],
             'affiliation'   => count($affiliations) === 1 ? $affiliations[0] : $affiliations,
             'knowsAbout'    => $m['focus'],
         ];
+        if (!empty($m['club'])) {
+            $personNode['memberOf'] = [
+                '@type' => 'Organization',
+                'name'  => $m['club'],
+            ];
+        }
         if (!empty($m['same_as'])) {
             $personNode['sameAs'] = array_values(array_unique($m['same_as']));
         }

@@ -28,7 +28,7 @@ $extraJsonLdNodes = [
         'url'              => $canonicalUrl,
         'mainEntityOfPage' => $canonicalUrl,
         'image'            => $blogUrl . '/assets/og-card.png',
-        'author'           => ['@id' => rtrim($author['url'], '/') . '/#person'],
+        'author'           => ['@id' => person_schema_id($author)],
         'publisher'        => ['@id' => $hubUrl . '/#organization'],
         'isPartOf'         => ['@id' => $blogUrl . '/#website'],
     ],

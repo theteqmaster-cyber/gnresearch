@@ -41,7 +41,7 @@ $extraJsonLdNodes = [
         '@id'        => $canonicalUrl . '#profilepage',
         'url'        => $canonicalUrl,
         'name'       => $pageTitle,
-        'mainEntity' => ['@id' => rtrim($member['url'], '/') . '/#person'],
+        'mainEntity' => ['@id' => person_schema_id($member)],
         'isPartOf'   => ['@id' => $hubUrl . '/#organization'],
     ],
 ];
@@ -122,6 +122,13 @@ require __DIR__ . '/../partials/navbar.php';
               <?= icon_svg('arrow-up-right', 'w-4 h-4') ?>
             </a>
             <?php endif; ?>
+            <?php if (!empty($member['linkedin_url'])): ?>
+            <a href="<?= e($member['linkedin_url']) ?>" target="_blank" rel="me noopener"
+               class="inline-flex items-center gap-1.5 px-5 py-3 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition-all">
+              <span>LinkedIn</span>
+              <?= icon_svg('arrow-up-right', 'w-4 h-4') ?>
+            </a>
+            <?php endif; ?>
             <a href="<?= e($hubUrl) ?>" target="_blank" rel="noopener"
                class="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
               <span>iDevMight29K Hub ↗</span>
@@ -147,8 +154,14 @@ require __DIR__ . '/../partials/navbar.php';
           </div>
           <div class="pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 space-y-1">
             <div><strong class="text-slate-800 dark:text-slate-200">Foundation:</strong> iDevMight29K (under <?= e($eco['brand']['parent_org']) ?>)</div>
+            <?php if (!empty($member['university'])): ?>
+            <div><strong class="text-slate-800 dark:text-slate-200">Education:</strong> BSc Computer Science · NUST Bulawayo</div>
+            <?php endif; ?>
+            <?php if (!empty($member['club'])): ?>
+            <div><strong class="text-slate-800 dark:text-slate-200">Community:</strong> <?= e($member['club']) ?></div>
+            <?php endif; ?>
             <div><strong class="text-slate-800 dark:text-slate-200">Base:</strong> <?= e($eco['brand']['location']) ?></div>
-            <div><strong class="text-slate-800 dark:text-slate-200">Socials:</strong> <?= e($eco['brand']['handle']) ?></div>
+            <div><strong class="text-slate-800 dark:text-slate-200">Handle:</strong> <?= e($eco['brand']['handle']) ?></div>
           </div>
         </div>
       </div>
