@@ -1,20 +1,22 @@
 {
   "schema_version": 1,
-  "name": "MCR Core (Governed 5-Agent Gateway Control Plane)",
+  "name": "MCR Core v2.0 (12-Agent Governed Mailbox Control Plane)",
   "category": "Flagship & AI Systems",
   "subcategory": "Multi-Agent Operating Kernel",
   "status": "active",
-  "completion_pct": 85,
-  "summary": "Live local-first, authority-gated 5-agent operating kernel on the Main Linux Gateway (127.0.0.1:8787 & /mcrcore/) with Patient Drip scheduling, Green/Yellow/Red Update Flag Notes, Before/After diffs, immutable traces, and 1-click rollback.",
-  "problem": "Financial/debt/event records sit fragmented across freeform Okum/Zwanane notes and tasks, MSpot tracks lack cover art and genre curation, MSpot/MFlix wishlists go unresolved, Cannai's mRead StudyVault bucket needs diagrams, and ongoing agent calibration needs structured field notes before maintenance updates.",
-  "solution": "Built an isolated Sleeping Specialist runtime (Reserve, Chronos, Sleeve, Hunter, Atlas) reading external SQLite DBs strictly ?mode=ro, staging verified proposals via Groq (qwen/qwen3.8-27b + openai/gpt-oss-20b with 429 fallback), Deezer/iTunes, Kiri engines, and Wikipedia REST diagrams, behind a TelOne-aware 3-tier network gate, dual-plane Daily Driver + Operator/Traces UI, and a Green/Yellow/Red Flag Notes & Metrics loop that archives resolved flags on each maintenance update.",
-  "stack": ["Python", "SQLite", "Groq API", "REST API", "HTML/CSS/JS", "PHP", "systemd", "Apache Gateway"],
-  "impact": "Live systemd service (mcrcore.service) wired into Gateway (/mcrcore/); applied 26+ user-authorized changes (12 mRead StudyVault diagrams, MSpot covers/tags, Zwanane debtors/debts/dates, Kiri track harvest), hardened Reserve's offline regex against bash $1 false positives, and shipped the Green/Yellow/Red Update Flag Notes system with visual fleet quality metrics, alert pulse, Markdown brief export, and clear-on-update archival (0px Firefox UI overflow).",
+  "completion_pct": 95,
+  "summary": "Live local-first, authority-gated 12-agent operating kernel on the Main Linux Gateway (127.0.0.1:8787 & /mcrcore/) organized into 5 purpose-built Departmental Mailboxes (Executive, Anime Studio, MSpot, mRead Focus, Life & Ops) with Patient Drip, Flag Notes, and 1-click Rollback.",
+  "problem": "A single flat agent inbox floods quickly across domains, mRead's Atlas was pulling diagrams only from Wikimedia Commons across 55 legacy courses instead of active Zwanane Focus courses, anime airing/sanitization/Kiri fetching/organization/progress lacked a guided visual pipeline, and worker agents needed executive oversight.",
+  "solution": "Upgraded MCR Core to 12 Sleeping Specialists across 5 custom-UI Mailboxes: Executive Managers (Overseer & Auditor) with a 12-agent Fleet Health Radar & briefings; a 5-agent Tracked Anime Studio (AniRadar, AniScout, AniDispatch, AniArchivist, AniCurator) guided strictly by an editable AniList-synced watchlist + Kiri/MFlix bridge; Zwanane Focus-Room-only multi-source Atlas (Openverse, Wikipedia, Wikimedia, Local High-DPI Schematics); MSpot Health + Kiri Music Wishlist (Sleeve & Hunter); and Life & Ops (Reserve & Chronos).",
+  "stack": ["Python", "SQLite", "Pillow", "Groq API", "AniList GraphQL", "Openverse API", "Kiri Engine", "aria2c", "REST API", "HTML/CSS/JS", "PHP", "systemd"],
+  "impact": "Live systemd service (mcrcore.service v2.0.0) serving 12 agents across 5 custom Mailboxes with 100+ user-authorized writes preserved, 4 active Zwanane Focus courses filtered (51 legacy skipped) with multi-source visuals, 9 tracked local anime synced with AniList posters/episode pills/partial detection, and 0px Firefox UI overflow across all Mailboxes.",
   "key_files": [
     "MCR_CORE_BLUEPRINT.md",
     "mcrcore_server.py",
-    "mcr_agents.py",
     "mcr_db.py",
+    "mcr_agents.py",
+    "mcr_mread_atlas.py",
+    "mcr_anime_exec.py",
     "mcr_llm.py",
     "mcr_network.py",
     "static/index.html",
@@ -22,10 +24,10 @@
   ],
   "launch_cmd": "./run_mcrcore.sh",
   "next_steps": [
-    "Accumulate Green/Yellow/Red field notes during daily use and review them in Operator & Traces before the next tuning sprint",
-    "Build Stage 2 native Flutter Mobile App connected to the /mcrcore/api.php Gateway REST API",
-    "Test Hunter's Kiri Anime Tri-Agent handoff during an off-peak Fast network window (>= 4 Mbps)"
+    "Review & authorize the staged multi-source Focus diagrams, MFlix anime metadata/filename cleanups, and Executive briefings in /mcrcore/",
+    "Test AniDispatch 8x aria2c resume/download during an off-peak Fast TelOne window (>= 4 Mbps)",
+    "Build Stage 2 native Flutter Mobile App connected to the /mcrcore/api.php v2.0 Mailbox REST API"
   ],
-  "tags": ["mcr-core", "ai-agents", "gateway", "flag-notes", "quality-metrics", "federal-reserve", "calendar", "mspot", "mflix", "mread", "studyvault", "zwanane", "okum", "kiri", "groq"],
-  "updated_at": "2026-12-28T22:02:00+02:00"
+  "tags": ["mcr-core", "ai-agents", "mailboxes", "executive", "anime", "anilist", "kiri", "mflix", "mspot", "mread", "zwanane-focus", "openverse", "studyvault", "flag-notes", "groq"],
+  "updated_at": "2026-12-30T10:00:00+02:00"
 }
