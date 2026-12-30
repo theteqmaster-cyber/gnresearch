@@ -1,5 +1,23 @@
 [
   {
+    "slug": "eliminating-cellular-bufferbloat-on-linux-mspeed",
+    "title": "Cutting Cellular Latency from 12,360 ms to 45 ms: Linux BBR & TelOne Diagnostics",
+    "excerpt": "How diagnosing TCP cubic bufferbloat, ARP flux, and Wi-Fi power-save spikes turned a sluggish 4G LTE link into a crisp remote engineering uplink with MSpeed.",
+    "date": "2026-12-30",
+    "read_time": "5 min read",
+    "topic": "Linux & Networking",
+    "author": "mphathisi"
+  },
+  {
+    "slug": "soart-webgl-and-blender-procedural-studio",
+    "title": "SoarT: Building a WebGL 3D Maritime Adventure & Procedural Blender Pipeline",
+    "excerpt": "Combining 13 deterministic Python Blender build scripts with a modular Three.js ocean, ship, cabin, and cinema engine that runs smoothly on everyday laptops.",
+    "date": "2026-12-30",
+    "read_time": "4 min read",
+    "topic": "3D & WebGL",
+    "author": "mphathisi"
+  },
+  {
     "slug": "building-zwanane-local-first-study-os",
     "title": "Building Zwanane: A Local-First Academic & Focus OS for Real Constraints",
     "excerpt": "How we unified structured Markdown notes (Notak), a 200+ document course library (Ulwazi), a distraction-free Focus Room, Timio 48h analytics, and Qprint into one fast Flutter OS.",
