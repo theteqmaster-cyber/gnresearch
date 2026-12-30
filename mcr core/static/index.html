@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MCR Core — Governed Multi-Agent Playground</title>
+  <title>MCR Core v2 — Governed Multi-Agent Mailboxes</title>
   <style>
     :root {
       --bg: #070a12;
       --surface: #0c111f;
-      --card: rgba(16, 23, 39, 0.86);
-      --border: rgba(255, 255, 255, 0.085);
+      --card: rgba(16, 23, 39, 0.88);
+      --border: rgba(255, 255, 255, 0.088);
       --text: #f8fafc;
       --muted: #94a3b8;
       --dim: #64748b;
@@ -18,12 +18,15 @@
       --emerald: #10b981;
       --amber: #f59e0b;
       --rose: #f43f5e;
+      --pink: #ec4899;
       --indigo: #818cf8;
+      --cyan: #22d3ee;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: radial-gradient(circle at 18% 0%, rgba(56, 189, 248, 0.09), transparent 42%),
-                  radial-gradient(circle at 86% 10%, rgba(168, 85, 247, 0.09), transparent 44%),
+      background: radial-gradient(circle at 14% 0%, rgba(56, 189, 248, 0.085), transparent 40%),
+                  radial-gradient(circle at 86% 8%, rgba(236, 72, 153, 0.075), transparent 42%),
+                  radial-gradient(circle at 50% 100%, rgba(168, 85, 247, 0.06), transparent 45%),
                   var(--bg);
       color: var(--text);
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -36,37 +39,36 @@
       position: sticky; top: 0; z-index: 40;
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
       padding: 10px 18px;
-      background: rgba(8, 12, 22, 0.9); backdrop-filter: blur(18px);
+      background: rgba(8, 12, 22, 0.92); backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
     }
     .brand { display: flex; align-items: center; gap: 11px; }
     .brand-mark {
       width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
       background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(168,85,247,0.18));
-      border: 1px solid rgba(56,189,248,0.4);
+      border: 1px solid rgba(56,189,248,0.42);
     }
     .brand-title { font-size: 1.02rem; font-weight: 800; letter-spacing: -0.02em; }
-    .brand-sub { font-size: 0.7rem; color: var(--muted); display: block; }
+    .brand-sub { font-size: 0.69rem; color: var(--muted); display: block; }
 
-    /* Dual-Plane View Toggle: Daily Driver vs Operator/Traces */
     .mode-switch {
       display: inline-flex; padding: 3px; border-radius: 12px;
       background: rgba(255,255,255,0.045); border: 1px solid var(--border); gap: 3px;
     }
     .mode-switch button {
       border: none; background: transparent; color: var(--muted);
-      padding: 7px 15px; border-radius: 9px; font-size: 0.8rem; font-weight: 700;
+      padding: 7px 14px; border-radius: 9px; font-size: 0.79rem; font-weight: 700;
       cursor: pointer; transition: 0.16s; font-family: inherit;
     }
     .mode-switch button.active {
-      background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(168,85,247,0.22));
+      background: linear-gradient(135deg, rgba(56,189,248,0.24), rgba(168,85,247,0.24));
       color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.3);
     }
 
     .status-strip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .pill {
       display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 999px;
-      font-size: 0.71rem; font-weight: 700; border: 1px solid var(--border);
+      font-size: 0.7rem; font-weight: 700; border: 1px solid var(--border);
       background: rgba(255,255,255,0.04); color: #e2e8f0; cursor: default; white-space: nowrap;
     }
     .pill.btn-pill { cursor: pointer; transition: 0.14s; }
@@ -76,63 +78,151 @@
     .pill.sky { border-color: rgba(56,189,248,0.42); color: #7dd3fc; background: rgba(56,189,248,0.12); }
     .pill.purple { border-color: rgba(168,85,247,0.42); color: #e9d5ff; background: rgba(168,85,247,0.14); }
     .pill.rose { border-color: rgba(244,63,94,0.45); color: #fda4af; background: rgba(244,63,94,0.12); }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); }
-    .dot.amber { background: var(--amber); }
-    .dot.rose { background: var(--rose); }
+    .pill.pink { border-color: rgba(236,72,153,0.45); color: #fbcfe8; background: rgba(236,72,153,0.14); }
+    .pill.cyan { border-color: rgba(34,211,238,0.45); color: #a5f3fc; background: rgba(34,211,238,0.12); }
 
-    .container { max-width: 1280px; margin: 0 auto; padding: 20px 22px 48px; }
+    .container { max-width: 1320px; margin: 0 auto; padding: 18px 20px 54px; }
 
-    /* Sub-navigation tabs inside Daily Driver */
-    .subtabs {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      margin-bottom: 18px;
+    /* Departmental Mailbox Dock */
+    .mailbox-dock {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px; margin-bottom: 18px;
     }
-    .tab-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab-btn {
-      padding: 8px 15px; border-radius: 10px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.03); color: var(--muted);
-      font-size: 0.82rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: 0.14s;
+    .mb-tab {
+      position: relative; text-align: left; cursor: pointer; font-family: inherit;
+      background: rgba(16, 23, 39, 0.72); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; color: var(--muted); transition: 0.16s;
+      display: flex; flex-direction: column; gap: 5px;
+      border-bottom: 3px solid transparent;
     }
-    .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.07); }
-    .tab-btn.active {
-      background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.48); color: #e0f2fe;
+    .mb-tab:hover { background: rgba(24, 34, 58, 0.85); color: #fff; transform: translateY(-1px); }
+    .mb-tab.active {
+      background: linear-gradient(180deg, rgba(28, 39, 68, 0.92), rgba(14, 21, 38, 0.95));
+      color: #fff; border-color: rgba(255,255,255,0.18);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.34);
     }
+    .mb-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .mb-name { font-size: 0.92rem; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+    .mb-badge {
+      padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 800;
+      background: rgba(255,255,255,0.08); color: #cbd5e1;
+    }
+    .mb-badge.has-items { background: rgba(244,63,94,0.22); color: #fecdd3; border: 1px solid rgba(244,63,94,0.45); }
+    .mb-meta { font-size: 0.69rem; color: var(--muted); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Buttons */
+    /* Buttons & Inputs */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.05); color: #f8fafc;
+      background: rgba(255,255,255,0.055); color: #f8fafc;
       font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: 0.14s;
     }
-    .btn:hover { background: rgba(255,255,255,0.11); }
+    .btn:hover { background: rgba(255,255,255,0.12); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn.primary { background: linear-gradient(135deg, #0284c7, #6366f1); border-color: transparent; }
     .btn.approve { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.5); color: #6ee7b7; }
     .btn.approve:hover { background: #10b981; color: #05110d; }
     .btn.danger { background: rgba(244,63,94,0.14); border-color: rgba(244,63,94,0.42); color: #fda4af; }
     .btn.danger:hover { background: #f43f5e; color: #fff; }
-    .btn.xs { padding: 5px 10px; font-size: 0.72rem; border-radius: 8px; }
+    .btn.flag-btn { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.38); color: #fde68a; }
+    .btn.flag-btn:hover { background: rgba(245,158,11,0.22); }
+    .btn.xs { padding: 5px 10px; font-size: 0.71rem; border-radius: 8px; }
 
-    /* Agent Quick Strip */
+    .input, select {
+      background: rgba(255,255,255,0.055); border: 1px solid var(--border); border-radius: 9px;
+      color: #fff; padding: 7px 11px; font-size: 0.8rem; font-family: inherit; outline: none;
+    }
+    .input:focus, select:focus { border-color: rgba(56,189,248,0.55); }
+    select option { background: #0c111f; color: #fff; }
+
+    /* Scoped Agent Strip */
     .agent-strip {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-      gap: 11px; margin-bottom: 20px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px; margin-bottom: 18px;
     }
     .agent-chip-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 15px;
-      padding: 13px 14px; display: flex; flex-direction: column; gap: 8px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 13px; display: flex; flex-direction: column; gap: 7px;
       border-top: 2.5px solid var(--sky);
     }
-    .ag-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .ag-name { font-size: 0.92rem; font-weight: 800; }
-    .ag-sub { font-size: 0.72rem; color: var(--muted); line-height: 1.38; }
+    .ag-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .ag-name { font-size: 0.9rem; font-weight: 800; }
+    .ag-sub { font-size: 0.71rem; color: var(--muted); line-height: 1.36; }
     .ag-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 4px; }
 
-    /* Proposal Approval Cards */
-    .prop-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px;
+    /* Section Headers & Panels */
+    .section-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin: 18px 0 12px;
     }
+    .section-title { font-size: 0.95rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px 18px; margin-bottom: 16px;
+    }
+    .panel h3 {
+      font-size: 0.93rem; font-weight: 800; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+
+    /* Executive Briefings & Health Radar */
+    .exec-notice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 11px; margin-bottom: 14px; }
+    .exec-notice {
+      border-radius: 13px; padding: 13px 15px; border: 1px solid var(--border);
+      background: rgba(10, 15, 28, 0.85); display: flex; flex-direction: column; gap: 7px;
+      border-left: 3.5px solid var(--sky);
+    }
+    .exec-notice.alert { border-left-color: var(--rose); background: rgba(244,63,94,0.08); }
+    .exec-notice.watch { border-left-color: var(--amber); background: rgba(245,158,11,0.07); }
+    .exec-notice.opportunity { border-left-color: var(--emerald); background: rgba(16,185,129,0.08); }
+    .exec-notice.info { border-left-color: var(--sky); background: rgba(56,189,248,0.06); }
+    .health-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .health-dot.healthy { background: var(--emerald); }
+    .health-dot.watch { background: var(--amber); }
+    .health-dot.attention { background: var(--rose); }
+
+    /* Anime Studio Poster Cards */
+    .anime-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .anime-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 13px; display: flex; gap: 13px; align-items: stretch;
+      transition: border-color 0.15s;
+    }
+    .anime-card:hover { border-color: rgba(251,113,133,0.42); }
+    .anime-poster {
+      width: 96px; min-width: 96px; height: 142px; border-radius: 11px; overflow: hidden;
+      background: linear-gradient(135deg, rgba(251,113,133,0.18), rgba(129,140,248,0.22));
+      border: 1px solid var(--border); display: grid; place-items: center;
+      font-size: 1.5rem; font-weight: 900; color: #fda4af;
+    }
+    .anime-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .anime-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .anime-title { font-size: 0.94rem; font-weight: 800; line-height: 1.25; }
+    .ep-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+    .ep-pill {
+      min-width: 24px; height: 22px; padding: 0 5px; border-radius: 6px;
+      font-size: 0.66rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: var(--dim);
+    }
+    .ep-pill.owned { background: rgba(16,185,129,0.22); border-color: rgba(16,185,129,0.52); color: #6ee7b7; }
+    .ep-pill.partial { background: rgba(245,158,11,0.22); border-color: rgba(245,158,11,0.55); color: #fde68a; }
+    .ep-pill.missing { background: rgba(244,63,94,0.2); border-color: rgba(244,63,94,0.5); color: #fda4af; }
+    .prog-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #a855f7, #fb7185); transition: width 0.25s; }
+
+    /* Focus Course Cards (mRead Mailbox) */
+    .focus-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .focus-card {
+      background: rgba(10, 15, 28, 0.85); border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px 15px; border-top: 3px solid var(--pink); display: flex; flex-direction: column; gap: 7px;
+    }
+
+    /* MSpot Meters */
+    .meter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .meter-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px 15px; }
+
+    /* Proposal Approval Cards */
+    .prop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
     .prop-card {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
       overflow: hidden; display: flex; flex-direction: column;
@@ -141,39 +231,28 @@
       width: 100%; height: 196px; background: #050810; display: flex; align-items: center; justify-content: center;
       border-bottom: 1px solid var(--border); overflow: hidden;
     }
-    .prop-preview-wrap.diagram-bg {
-      background: #f8fafc; padding: 10px;
-    }
+    .prop-preview-wrap.diagram-bg { background: #f8fafc; padding: 10px; }
     .prop-preview-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
     .prop-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
     .prop-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-    .prop-title { font-size: 0.96rem; font-weight: 800; line-height: 1.28; }
-    .prop-sum { font-size: 0.79rem; color: #cbd5e1; line-height: 1.45; }
+    .prop-title { font-size: 0.95rem; font-weight: 800; line-height: 1.28; }
+    .prop-sum { font-size: 0.78rem; color: #cbd5e1; line-height: 1.45; }
     .prop-verify {
-      font-size: 0.73rem; padding: 7px 10px; border-radius: 9px;
+      font-size: 0.72rem; padding: 7px 10px; border-radius: 9px;
       background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.22); color: #bae6fd; line-height: 1.4;
     }
-    .prop-verify.low-conf {
-      background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.34); color: #fde68a;
-    }
-    .diff-box {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-      font-family: ui-monospace, monospace; font-size: 0.69rem;
-    }
+    .prop-verify.low-conf { background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.34); color: #fde68a; }
+    .diff-box { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: ui-monospace, monospace; font-size: 0.68rem; }
     .diff-col {
       background: rgba(5, 8, 16, 0.72); border: 1px solid var(--border); border-radius: 9px;
       padding: 8px; overflow-x: auto; line-height: 1.45;
     }
-    .diff-col b { display: block; font-family: inherit; font-size: 0.64rem; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
+    .diff-col b { display: block; font-family: inherit; font-size: 0.63rem; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
     .diff-before b { color: var(--muted); }
     .diff-after b { color: var(--emerald); }
     .prop-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
-    .btn.flag-btn {
-      background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.38); color: #fde68a;
-    }
-    .btn.flag-btn:hover { background: rgba(245,158,11,0.22); }
 
-    /* Inline Flag Drawer on Proposal Cards */
+    /* Flag Drawer & Metrics */
     .flag-drawer {
       display: none; margin-top: 8px; padding: 11px 12px; border-radius: 12px;
       background: rgba(5, 8, 16, 0.88); border: 1px solid rgba(255,255,255,0.12);
@@ -186,7 +265,6 @@
       border-radius: 9px; padding: 6px 8px; font-size: 0.72rem; font-weight: 800; cursor: pointer;
       text-align: center; transition: 0.14s;
     }
-    .flag-choice:hover { color: #fff; background: rgba(255,255,255,0.08); }
     .flag-choice.active-green { background: rgba(16,185,129,0.22); border-color: rgba(16,185,129,0.65); color: #6ee7b7; }
     .flag-choice.active-yellow { background: rgba(245,158,11,0.22); border-color: rgba(245,158,11,0.65); color: #fde68a; }
     .flag-choice.active-red { background: rgba(244,63,94,0.22); border-color: rgba(244,63,94,0.65); color: #fda4af; }
@@ -195,38 +273,20 @@
       background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 9px;
       color: #fff; padding: 7px 9px; font-size: 0.76rem; font-family: inherit; outline: none;
     }
-    .flag-textarea:focus { border-color: rgba(56,189,248,0.55); }
     .flag-submit-row { display: flex; gap: 6px; flex-wrap: wrap; }
-
-    /* Visual Flag Metrics & Quality Bars */
     @keyframes flagPulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(244,63,94,0.45); }
       50% { box-shadow: 0 0 0 6px rgba(244,63,94,0); }
     }
-    .pill.flag-alert-pulse {
-      background: rgba(244,63,94,0.22); border-color: rgba(244,63,94,0.65); color: #fecdd3;
-      animation: flagPulse 2.1s infinite;
-    }
-    .flag-bar {
-      width: 100%; height: 10px; border-radius: 999px; overflow: hidden;
-      background: rgba(255,255,255,0.07); display: flex; gap: 1px;
-    }
-    .flag-bar.thin { height: 5px; margin-top: 6px; }
+    .pill.flag-alert-pulse { background: rgba(244,63,94,0.22); border-color: rgba(244,63,94,0.65); color: #fecdd3; animation: flagPulse 2.1s infinite; }
+    .flag-bar { width: 100%; height: 10px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,0.07); display: flex; gap: 1px; }
+    .flag-bar.thin { height: 5px; margin-top: 5px; }
     .flag-seg-g { background: #10b981; height: 100%; transition: width 0.25s; }
     .flag-seg-y { background: #f59e0b; height: 100%; transition: width 0.25s; }
     .flag-seg-r { background: #f43f5e; height: 100%; transition: width 0.25s; }
-    .flag-ag-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px; margin: 12px 0 14px;
-    }
-    .flag-ag-card {
-      background: rgba(5,8,16,0.55); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
-    }
-    .flag-badge {
-      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
-      border-radius: 999px; font-size: 0.67rem; font-weight: 800; white-space: nowrap;
-    }
+    .flag-ag-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 9px; margin: 12px 0 14px; }
+    .flag-ag-card { background: rgba(5,8,16,0.55); border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px; display: flex; flex-direction: column; gap: 5px; }
+    .flag-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.67rem; font-weight: 800; white-space: nowrap; }
     .flag-badge.green { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
     .flag-badge.yellow { background: rgba(245,158,11,0.16); color: #fde68a; border: 1px solid rgba(245,158,11,0.35); }
     .flag-badge.red { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(244,63,94,0.42); }
@@ -238,70 +298,63 @@
     .flag-banner.watch { background: rgba(245,158,11,0.13); border: 1px solid rgba(245,158,11,0.38); color: #fde68a; }
     .flag-banner.ok { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #a7f3d0; }
 
-    /* Stat & Finance Tiles */
-    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .stat-tile {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+    /* Sub-tabs (Life & Ops) & Stats & Calendar */
+    .tab-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 7px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03); color: var(--muted);
+      font-size: 0.8rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: 0.14s;
     }
-    .stat-tile small { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
-    .stat-tile strong { display: block; font-size: 1.35rem; font-weight: 900; margin-top: 5px; }
+    .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.07); }
+    .tab-btn.active { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.5); color: #a7f3d0; }
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 11px; margin-bottom: 16px; }
+    .stat-tile { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px 15px; }
+    .stat-tile small { font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+    .stat-tile strong { display: block; font-size: 1.3rem; font-weight: 900; margin-top: 4px; }
 
-    /* Calendar Grid */
-    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .cal-grid {
-      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 18px;
-    }
+    .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 18px; }
     .cal-dow { text-align: center; font-size: 0.7rem; font-weight: 800; color: var(--muted); padding: 6px 0; text-transform: uppercase; }
     .cal-cell {
-      min-height: 78px; background: var(--card); border: 1px solid var(--border); border-radius: 11px;
-      padding: 7px; display: flex; flex-direction: column; gap: 4px;
+      min-height: 76px; background: rgba(10,15,28,0.75); border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px; display: flex; flex-direction: column; gap: 4px;
     }
     .cal-cell.today { border-color: rgba(56,189,248,0.65); background: rgba(56,189,248,0.09); }
-    .cal-day-num { font-size: 0.75rem; font-weight: 800; color: #cbd5e1; }
+    .cal-day-num { font-size: 0.74rem; font-weight: 800; color: #cbd5e1; }
     .cal-ev-chip {
-      font-size: 0.65rem; padding: 2px 5px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-size: 0.64rem; padding: 2px 5px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       background: rgba(56,189,248,0.16); color: #bae6fd; font-weight: 600;
     }
     .cal-ev-chip.money_due { background: rgba(245,158,11,0.18); color: #fde68a; }
     .cal-ev-chip.deadline { background: rgba(244,63,94,0.18); color: #fecdd3; }
     .cal-ev-chip.timio { background: rgba(168,85,247,0.18); color: #e9d5ff; }
 
-    /* Tables & Panels */
-    .panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 16px 18px; margin-bottom: 16px;
-    }
-    .panel h3 { font-size: 0.94rem; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.79rem; }
-    th { text-align: left; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--border); }
-    td { padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,0.045); vertical-align: middle; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    th { text-align: left; font-size: 0.67rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.045); vertical-align: middle; }
     tr:last-child td { border-bottom: none; }
 
-    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; }
-    .input, select {
-      background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 9px;
-      color: #fff; padding: 7px 11px; font-size: 0.8rem; font-family: inherit; outline: none;
-    }
-    .input:focus, select:focus { border-color: rgba(56,189,248,0.55); }
-    select option { background: #0c111f; color: #fff; }
     .empty-box {
-      text-align: center; padding: 38px 20px; color: var(--muted); font-size: 0.86rem;
+      text-align: center; padding: 34px 20px; color: var(--muted); font-size: 0.85rem;
       background: rgba(255,255,255,0.02); border: 1px dashed var(--border); border-radius: 16px;
     }
-
     .toast {
       position: fixed; right: 20px; bottom: 20px; z-index: 90;
       background: #0f172a; border: 1px solid rgba(56,189,248,0.5); color: #fff;
-      padding: 10px 16px; border-radius: 11px; font-size: 0.82rem; font-weight: 700;
+      padding: 10px 16px; border-radius: 11px; font-size: 0.81rem; font-weight: 700;
       box-shadow: 0 14px 36px rgba(0,0,0,0.65); opacity: 0; pointer-events: none;
       transform: translateY(8px); transition: 0.2s;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
+    @media (max-width: 960px) {
+      .mailbox-dock { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .anime-grid { grid-template-columns: 1fr; }
+    }
     @media (max-width: 720px) {
       .topbar { padding: 10px 14px; }
       .container { padding: 14px 14px 40px; }
-      .prop-grid, .two-col { grid-template-columns: 1fr; }
+      .prop-grid { grid-template-columns: 1fr; }
       .diff-box { grid-template-columns: 1fr; }
     }
   </style>
@@ -313,7 +366,7 @@
         <svg viewBox="0 0 36 36" width="22" height="22" fill="none">
           <defs>
             <linearGradient id="mcrG" x1="4" y1="4" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#a855f7"/>
+              <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#ec4899"/>
             </linearGradient>
           </defs>
           <polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" stroke="url(#mcrG)" stroke-width="2.2"/>
@@ -324,133 +377,217 @@
         </svg>
       </div>
       <div>
-        <div class="brand-title">MCR Core</div>
-        <span class="brand-sub">Governed Agent Playground • 5 Active (3k Arch)</span>
+        <div class="brand-title">MCR Core <span style="font-size:0.72rem;color:var(--sky);font-weight:700">v2.0</span></div>
+        <span class="brand-sub">5 Departmental Mailboxes • 12 Sleeping Specialists (3k Arch)</span>
       </div>
     </div>
 
     <div class="mode-switch" role="tablist">
-      <button type="button" id="btnViewDaily" class="active">🌿 Daily Driver</button>
+      <button type="button" id="btnViewDaily" class="active">📬 Mailboxes</button>
       <button type="button" id="btnViewOperator">🛠 Operator &amp; Traces</button>
     </div>
 
     <div class="status-strip">
       <button type="button" class="pill btn-pill sky" id="netPill" title="Click to re-probe TelOne network tier">📡 Net: --</button>
       <button type="button" class="pill btn-pill ok" id="dripPill" title="Toggle calm background patient drip">💧 Drip: ON</button>
-      <span class="pill purple" id="tokPill" title="Today's Groq Token Spend">⚡ 0 / 50k tok</span>
+      <span class="pill purple" id="tokPill" title="Today's Groq Token Spend">⚡ 0 / 50k</span>
       <button type="button" class="pill btn-pill" id="flagPill" title="Open Update &amp; Maintenance Flag Notes">🚩 0🟢 0🟡 0🔴</button>
       <a href="/" class="pill btn-pill" style="text-decoration:none">← Gateway</a>
     </div>
   </header>
 
   <main class="container">
-    <!-- ==================== VIEW 1: DAILY DRIVER (BREATHING ROOM) ==================== -->
+    <!-- ==================== VIEW 1: 5 PURPOSE-BUILT MAILBOXES ==================== -->
     <section id="viewDaily">
-      <!-- Calm 5-Agent Pulse Strip -->
-      <div class="agent-strip" id="dailyAgentStrip"></div>
+      <!-- Top Departmental Mailbox Dock -->
+      <div class="mailbox-dock" id="mailboxDock"></div>
 
-      <div class="subtabs">
-        <div class="tab-row">
-          <button type="button" class="tab-btn active" data-tab="inbox">📥 Approval Inbox <span id="inboxCountBadge">(0)</span></button>
-          <button type="button" class="tab-btn" data-tab="finance">🏦 Federal Reserve Reality</button>
-          <button type="button" class="tab-btn" data-tab="calendar">📅 Unified Calendar</button>
-          <button type="button" class="tab-btn" data-tab="wishlists">🎯 Wishlists (MSpot + MFlix)</button>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <select id="inboxAgentFilter" class="input" style="padding:6px 10px;font-size:0.76rem">
-            <option value="">All 5 Agents</option>
-            <option value="reserve">Reserve (Finance)</option>
-            <option value="chronos">Chronos (Calendar)</option>
-            <option value="sleeve">Sleeve (MSpot Art &amp; Genres)</option>
-            <option value="hunter">Hunter (Wishlists &amp; Kiri)</option>
-            <option value="atlas">Atlas (mRead Diagrams)</option>
-          </select>
-          <button type="button" class="btn xs" id="btnRefreshAll">↻ Refresh</button>
-        </div>
-      </div>
+      <!-- Scoped Agents Strip for the Active Mailbox -->
+      <div class="agent-strip" id="mailboxAgentStrip"></div>
 
-      <!-- TAB 1: APPROVAL INBOX -->
-      <div id="tab-inbox">
-        <div class="prop-grid" id="proposalGrid"></div>
-      </div>
-
-      <!-- TAB 2: FEDERAL RESERVE REALITY -->
-      <div id="tab-finance" style="display:none">
-        <div class="stat-row" id="finStats"></div>
+      <!-- MAILBOX 1: EXECUTIVE (Fleet Managers: Overseer & Auditor) -->
+      <div id="mb-executive" class="mb-screen" style="display:none">
         <div class="panel">
           <h3>
-            <span>Unified Spending, Receipts, Debtors &amp; Note Discoveries</span>
-            <button type="button" class="btn xs primary" onclick="runOneAgent('reserve')">▶ Run Reserve Batch</button>
+            <span>👑 Executive Briefings &amp; Manager Checkups</span>
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+              <button type="button" class="btn xs primary" onclick="runManagers()">▶ Run Overseer &amp; Auditor</button>
+              <button type="button" class="btn xs" onclick="ackAllExec()">✓ Ack All</button>
+            </div>
+          </h3>
+          <div class="exec-notice-grid" id="execNoticesGrid"></div>
+        </div>
+
+        <div class="panel">
+          <h3>
+            <span>📡 12-Agent Fleet Health Radar</span>
+            <span style="font-size:0.73rem;color:var(--muted);font-weight:600">Live approval ratios, errors, caps &amp; flag signals</span>
           </h3>
           <div style="overflow-x:auto">
             <table>
               <thead>
-                <tr><th>Date</th><th>Type</th><th>Counterparty / Category</th><th>Description</th><th>Amount</th><th>Source</th><th>Status</th></tr>
+                <tr><th>Health</th><th>Agent</th><th>Mailbox</th><th>Status</th><th>Inbox</th><th>Applied / Rej</th><th>Accuracy</th><th>Flags</th><th>Action</th></tr>
               </thead>
-              <tbody id="finTbody"></tbody>
+              <tbody id="execHealthBody"></tbody>
             </table>
           </div>
         </div>
+
+        <div class="section-bar">
+          <div class="section-title">⚡ Recommended Executive Actions <span class="pill warn" id="execPropCount">0</span></div>
+          <button type="button" class="btn xs" onclick="refreshAll()">↻ Refresh</button>
+        </div>
+        <div class="prop-grid" id="propGrid-executive"></div>
       </div>
 
-      <!-- TAB 3: UNIFIED CALENDAR -->
-      <div id="tab-calendar" style="display:none">
+      <!-- MAILBOX 2: ANIME STUDIO (5-Agent Tracked Anime Pipeline) -->
+      <div id="mb-anime" class="mb-screen" style="display:none">
         <div class="panel">
-          <div class="cal-header">
-            <div style="display:flex;align-items:center;gap:10px">
-              <button type="button" class="btn xs" id="calPrev">‹</button>
-              <strong id="calMonthLbl" style="font-size:1.02rem"></strong>
-              <button type="button" class="btn xs" id="calNext">›</button>
+          <h3>
+            <span>⛩️ AniRadar — Your Active Tracked Anime List</span>
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+              <button type="button" class="btn xs" onclick="importMflixAnime()" title="Import all 8 existing MFlix series & Kiri partials">📥 Import MFlix Library</button>
+              <button type="button" class="btn xs primary" onclick="runAnimePipeline()" title="Run AniRadar → AniScout → AniCurator">▶ Sync Radar + Scout + Progress</button>
             </div>
-            <div style="display:flex;gap:8px;align-items:center">
-              <span class="pill purple">Timio</span>
-              <span class="pill rose">Deadlines</span>
-              <span class="pill warn">Money Due</span>
-              <span class="pill sky">Note Events</span>
-              <button type="button" class="btn xs primary" onclick="runOneAgent('chronos')">▶ Scan Events</button>
-            </div>
+          </h3>
+          <form id="animeAddForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+            <input class="input" id="animeAddTitle" placeholder="Type an anime to track (typos OK — AniScout sanitizes exact name)..." style="flex:1;min-width:240px" required />
+            <select id="animeAddStatus" class="input">
+              <option value="tracking">Tracking (Airing / Hunting)</option>
+              <option value="watching">Watching</option>
+              <option value="paused">Paused</option>
+            </select>
+            <button type="submit" class="btn primary">+ Track Anime</button>
+          </form>
+
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:0.71rem;color:var(--muted);margin-bottom:12px">
+            <span><b>Episode Pills:</b></span>
+            <span class="ep-pill owned">01</span><span>Owned in MFlix</span>
+            <span class="ep-pill partial">08</span><span>.aria2 Partial</span>
+            <span class="ep-pill missing">06</span><span>Aired &amp; Missing</span>
+            <span class="ep-pill">12</span><span>Upcoming</span>
           </div>
-          <div class="cal-grid" id="calGrid"></div>
-          <h3 style="margin-top:10px">Upcoming &amp; Detected Events</h3>
-          <div style="overflow-x:auto">
-            <table>
-              <thead><tr><th>Date</th><th>Kind</th><th>Event</th><th>Source</th></tr></thead>
-              <tbody id="calAgendaBody"></tbody>
-            </table>
+
+          <div class="anime-grid" id="animeWatchGrid"></div>
+          <div id="kiriDiskStrip"></div>
+        </div>
+
+        <div class="section-bar">
+          <div class="section-title">🎬 Anime Pipeline Approvals (Sanitize, Kiri Fetch, Organize &amp; Status) <span class="pill rose" id="animePropCount">0</span></div>
+          <div style="display:flex;gap:7px;align-items:center">
+            <select id="animeAgentFilter" class="input" style="padding:5px 9px;font-size:0.74rem" onchange="loadScopedProposals('anime')">
+              <option value="">All 5 Anime Agents</option>
+              <option value="aniradar">AniRadar</option>
+              <option value="aniscout">AniScout</option>
+              <option value="anidispatch">AniDispatch</option>
+              <option value="aniarchivist">AniArchivist</option>
+              <option value="anicurator">AniCurator</option>
+            </select>
+            <button type="button" class="btn xs" onclick="refreshAll()">↻ Refresh</button>
           </div>
         </div>
+        <div class="prop-grid" id="propGrid-anime"></div>
       </div>
 
-      <!-- TAB 4: UNIFIED WISHLISTS (MSPOT + DEDICATED MFLIX) -->
-      <div id="tab-wishlists" style="display:none">
-        <div class="two-col">
-          <div class="panel">
-            <h3>
-              <span>🎬 Dedicated MFlix Wishlist (Anime / Movies)</span>
-              <button type="button" class="btn xs primary" onclick="runOneAgent('hunter')">▶ Run Hunter</button>
-            </h3>
-            <form id="mflixWishForm" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px">
-              <input class="input" id="mflixWishTitle" placeholder="Anime or movie title..." style="flex:1;min-width:150px" required />
-              <select id="mflixWishType" class="input">
-                <option value="anime">Anime (Kiri Fast-Net)</option>
-                <option value="movie">Movie</option>
-                <option value="series">Series</option>
-              </select>
-              <button type="submit" class="btn primary">+ Add</button>
-            </form>
-            <div id="mflixWishList"></div>
-          </div>
+      <!-- MAILBOX 3: MSPOT (Music Art, Genres & Song Wishlist) -->
+      <div id="mb-mspot" class="mb-screen" style="display:none">
+        <div class="meter-grid" id="mspotMeters"></div>
 
+        <div class="panel">
+          <h3>
+            <span>🎯 MSpot Music Wishlist (Kiri Song Curator)</span>
+            <div style="display:flex;gap:7px;align-items:center">
+              <span class="pill purple" id="mspotWishCount">0 open</span>
+              <button type="button" class="btn xs primary" onclick="runOneAgent('hunter')">▶ Resolve via Hunter</button>
+            </div>
+          </h3>
+          <form id="mspotWishForm" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <input class="input" id="mspotWishQuery" placeholder="Artist - Song title to add to MSpot Wishlist..." style="flex:1;min-width:220px" required />
+            <button type="submit" class="btn primary">+ Add Song Wish</button>
+          </form>
+          <div id="mspotWishList"></div>
+        </div>
+
+        <div class="section-bar">
+          <div class="section-title">🎵 MSpot Cover Art, Genre Tags &amp; Kiri Song Cards <span class="pill purple" id="mspotPropCount">0</span></div>
+          <button type="button" class="btn xs" onclick="refreshAll()">↻ Refresh</button>
+        </div>
+        <div class="prop-grid" id="propGrid-mspot"></div>
+      </div>
+
+      <!-- MAILBOX 4: MREAD (Strictly Zwanane Focus-Room-Guided Multi-Source Visuals) -->
+      <div id="mb-mread" class="mb-screen" style="display:none">
+        <div class="panel">
+          <h3>
+            <span>📚 Zwanane Focus Room — Active Courses Visual Radar</span>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+              <span class="pill pink" id="mreadFocusBadge">Loading...</span>
+              <button type="button" class="btn xs primary" onclick="runOneAgent('atlas')">▶ Fetch Multi-Source Batch</button>
+            </div>
+          </h3>
+          <div id="mreadSourceMix" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px"></div>
+          <div class="focus-grid" id="mreadFocusGrid"></div>
+        </div>
+
+        <div class="section-bar">
+          <div class="section-title">🖼 StudyVault Diagram Approvals (Active Focus Courses Only) <span class="pill pink" id="mreadPropCount">0</span></div>
+          <button type="button" class="btn xs" onclick="refreshAll()">↻ Refresh</button>
+        </div>
+        <div class="prop-grid" id="propGrid-mread"></div>
+      </div>
+
+      <!-- MAILBOX 5: LIFE & OPS (Federal Reserve Reality & Unified Calendar) -->
+      <div id="mb-life" class="mb-screen" style="display:none">
+        <div class="tab-row">
+          <button type="button" class="tab-btn active" data-lifetab="inbox">📥 Life Inbox <span id="lifePropCount">(0)</span></button>
+          <button type="button" class="tab-btn" data-lifetab="finance">🏦 Federal Reserve Reality</button>
+          <button type="button" class="tab-btn" data-lifetab="calendar">📅 Unified Calendar</button>
+        </div>
+
+        <div id="lifetab-inbox">
+          <div class="prop-grid" id="propGrid-life"></div>
+        </div>
+
+        <div id="lifetab-finance" style="display:none">
+          <div class="stat-row" id="finStats"></div>
           <div class="panel">
             <h3>
-              <span>🎵 MSpot Music Wishlist (Kiri Engine)</span>
-              <span class="pill sky" id="mspotWishCount">0</span>
+              <span>Unified Spending, Receipts, Debtors &amp; Note Discoveries</span>
+              <button type="button" class="btn xs primary" onclick="runOneAgent('reserve')">▶ Run Reserve Batch</button>
             </h3>
-            <form id="mspotWishForm" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px">
-              <input class="input" id="mspotWishQuery" placeholder="Artist - Song title..." style="flex:1;min-width:180px" required />
-              <button type="submit" class="btn primary">+ Add</button>
-            </form>
-            <div id="mspotWishList"></div>
+            <div style="overflow-x:auto">
+              <table>
+                <thead><tr><th>Date</th><th>Type</th><th>Counterparty</th><th>Description</th><th>Amount</th><th>Source</th><th>Status</th></tr></thead>
+                <tbody id="finTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="lifetab-calendar" style="display:none">
+          <div class="panel">
+            <div class="cal-header">
+              <div style="display:flex;align-items:center;gap:10px">
+                <button type="button" class="btn xs" id="calPrev">‹</button>
+                <strong id="calMonthLbl" style="font-size:1.02rem"></strong>
+                <button type="button" class="btn xs" id="calNext">›</button>
+              </div>
+              <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+                <span class="pill purple">Timio</span>
+                <span class="pill rose">Deadlines</span>
+                <span class="pill warn">Money Due</span>
+                <span class="pill sky">Note Events</span>
+                <button type="button" class="btn xs primary" onclick="runOneAgent('chronos')">▶ Scan Events</button>
+              </div>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <h3 style="margin-top:10px">Upcoming &amp; Detected Events</h3>
+            <div style="overflow-x:auto">
+              <table>
+                <thead><tr><th>Date</th><th>Kind</th><th>Event</th><th>Source</th></tr></thead>
+                <tbody id="calAgendaBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -470,12 +607,7 @@
               <option value="all">All History</option>
             </select>
             <select id="flagAgentFilter" class="input" style="padding:4px 8px;font-size:0.72rem" onchange="loadFlagsPanel()">
-              <option value="">All 5 Agents</option>
-              <option value="reserve">Reserve</option>
-              <option value="chronos">Chronos</option>
-              <option value="sleeve">Sleeve</option>
-              <option value="hunter">Hunter</option>
-              <option value="atlas">Atlas</option>
+              <option value="">All 12 Agents</option>
             </select>
             <select id="flagColorFilter" class="input" style="padding:4px 8px;font-size:0.72rem" onchange="loadFlagsPanel()">
               <option value="">All Colors</option>
@@ -501,14 +633,14 @@
 
       <div class="panel">
         <h3>
-          <span>Agent Governance Matrix (Sleeping Specialists — Scales 5 → 3,000)</span>
-          <span style="font-size:0.74rem;color:var(--muted);font-weight:600">Changes save instantly • Strict Read-Only until Approved</span>
+          <span>Agent Governance Matrix (12 Sleeping Specialists — Scales to 3,000)</span>
+          <span style="font-size:0.73rem;color:var(--muted);font-weight:600">Changes save instantly • Strict Read-Only until Approved</span>
         </h3>
         <div style="overflow-x:auto">
           <table>
             <thead>
               <tr>
-                <th>Agent</th><th>Connected Apps</th><th>Authority Tier</th><th>Batch</th>
+                <th>Agent</th><th>Mailbox</th><th>Authority Tier</th><th>Batch</th>
                 <th>Inbox Cap</th><th>Daily Tok Cap</th><th>Min Net</th><th>Active</th><th>Action</th>
               </tr>
             </thead>
@@ -549,12 +681,10 @@
 
   <script>
     const VIA_GATEWAY = window.location.pathname.includes('/mcrcore');
-    const apiUrl = (path, qs = '') => {
-      if (VIA_GATEWAY) {
-        return `/mcrcore/api.php?path=${encodeURIComponent(path)}${qs ? '&' + qs : ''}`;
-      }
-      return `${path}${qs ? '?' + qs : ''}`;
-    };
+    const apiUrl = (path, qs = '') =>
+      VIA_GATEWAY
+        ? `/mcrcore/api.php?path=${encodeURIComponent(path)}${qs ? '&' + qs : ''}`
+        : `${path}${qs ? '?' + qs : ''}`;
     const previewUrl = rel => {
       if (!rel) return '';
       if (VIA_GATEWAY && rel.startsWith('/api/preview?')) {
@@ -570,7 +700,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastTmr);
-      toastTmr = setTimeout(() => el.classList.remove('show'), 2800);
+      toastTmr = setTimeout(() => el.classList.remove('show'), 3000);
     }
 
     async function apiGet(path, qs = '') {
@@ -591,11 +721,23 @@
       }
     }
 
+    const urlParams = new URLSearchParams(window.location.search);
     let overview = null;
-    let activeDailyTab = 'inbox';
+    let activeMailbox = ['executive','anime','mspot','mread','life'].includes(urlParams.get('mailbox'))
+      ? urlParams.get('mailbox') : 'executive';
+    let activeLifeTab = 'inbox';
     let calYear = new Date().getFullYear();
-    let calMonth = new Date().getMonth(); // 0-indexed
+    let calMonth = new Date().getMonth();
     let allCalEvents = [];
+
+    function fmtCountdown(epochSec) {
+      if (!epochSec) return '';
+      const diff = Number(epochSec) - Math.floor(Date.now() / 1000);
+      if (diff <= 0) return 'Airing now';
+      const d = Math.floor(diff / 86400);
+      const h = Math.floor((diff % 86400) / 3600);
+      return d > 0 ? `in ${d}d ${h}h` : `in ${h}h`;
+    }
 
     function renderTopbar(d) {
       const n = d.network || {};
@@ -603,7 +745,6 @@
       const tier = (n.tier || 'unknown').toUpperCase();
       np.textContent = `📡 ${tier} (${n.mbps || 0} Mbps)`;
       np.className = 'pill btn-pill ' + (tier === 'FAST' ? 'ok' : (tier === 'NORMAL' ? 'sky' : 'warn'));
-      np.title = n.note || 'Click to re-probe network speed';
 
       const dp = document.getElementById('dripPill');
       dp.textContent = d.drip_enabled ? '💧 Drip: ON' : '⏸ Drip: PAUSED';
@@ -613,14 +754,13 @@
       const tokK = ((t.tokens_today || 0) / 1000).toFixed(1);
       document.getElementById('tokPill').textContent =
         `⚡ ${tokK}k/${Math.round((t.global_daily_cap || 50000)/1000)}k ($${(t.est_cost_today_usd || 0).toFixed(4)})`;
-      document.getElementById('inboxCountBadge').textContent = `(${d.pending_total || 0})`;
 
       const fl = d.flags || {};
       const ot = fl.open_totals || { green: 0, yellow: 0, red: 0, total: 0 };
       const fp = document.getElementById('flagPill');
       if (fl.needs_attention) {
         fp.className = 'pill btn-pill flag-alert-pulse';
-        fp.textContent = `⚠ ${ot.red}🔴 ${ot.yellow}🟡 Flags — Review`;
+        fp.textContent = `⚠ ${ot.red}🔴 ${ot.yellow}🟡 Flags`;
       } else if (fl.alert_level === 'watch') {
         fp.className = 'pill btn-pill warn';
         fp.textContent = `🚩 ${ot.green}🟢 ${ot.yellow}🟡 ${ot.red}🔴`;
@@ -631,58 +771,66 @@
       fp.title = fl.alert_message || 'Open Update & Maintenance Flag Notes';
     }
 
-    function renderAgentStrip(agents) {
-      document.getElementById('dailyAgentStrip').innerHTML = (agents || []).map(a => {
+    function renderMailboxDock(mailboxes) {
+      document.getElementById('mailboxDock').innerHTML = (mailboxes || []).map(mb => {
+        const isAct = mb.id === activeMailbox;
+        const badge = mb.badge_total || 0;
+        return `
+          <button type="button" class="mb-tab ${isAct ? 'active' : ''}"
+            style="${isAct ? `border-bottom-color:${esc(mb.accent)}` : ''}"
+            onclick="switchMailbox('${esc(mb.id)}')">
+            <div class="mb-top">
+              <span class="mb-name" style="${isAct ? `color:${esc(mb.accent)}` : ''}">${esc(mb.icon)} ${esc(mb.name)}</span>
+              <span class="mb-badge ${badge > 0 ? 'has-items' : ''}">${badge}</span>
+            </div>
+            <div class="mb-meta">${mb.agent_count} agent${mb.agent_count === 1 ? '' : 's'} • ${mb.id === 'executive' ? `${mb.unread_notices} notice(s)` : `${mb.pending_count} pending`}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderScopedAgents(agents) {
+      const scoped = (agents || []).filter(a => a.mailbox === activeMailbox);
+      document.getElementById('mailboxAgentStrip').innerHTML = scoped.map(a => {
         const stColor = a.last_status === 'running' ? 'var(--sky)' : (a.last_status === 'error' ? 'var(--rose)' : 'var(--emerald)');
         const fl = a.flags || { green: 0, yellow: 0, red: 0, total: 0 };
         const ft = fl.total || 0;
-        const gPct = ft ? (fl.green / ft) * 100 : 0;
-        const yPct = ft ? (fl.yellow / ft) * 100 : 0;
-        const rPct = ft ? (fl.red / ft) * 100 : 0;
-        const tuneNeeded = (fl.red >= 2) || ((fl.red + fl.yellow) >= 4);
         const flagHtml = ft ? `
-          <div>
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.66rem;color:var(--muted)">
-              <span>🟢${fl.green} 🟡${fl.yellow} 🔴${fl.red}</span>
-              ${tuneNeeded ? '<span style="color:#fda4af;font-weight:800">⚠ Tune</span>' : ''}
-            </div>
+          <div style="font-size:0.65rem;color:var(--muted)">
+            🟢${fl.green} 🟡${fl.yellow} 🔴${fl.red}
             <div class="flag-bar thin">
-              <div class="flag-seg-g" style="width:${gPct}%"></div>
-              <div class="flag-seg-y" style="width:${yPct}%"></div>
-              <div class="flag-seg-r" style="width:${rPct}%"></div>
+              <div class="flag-seg-g" style="width:${(fl.green/ft)*100}%"></div>
+              <div class="flag-seg-y" style="width:${(fl.yellow/ft)*100}%"></div>
+              <div class="flag-seg-r" style="width:${(fl.red/ft)*100}%"></div>
             </div>
-          </div>
-        ` : '';
+          </div>` : '';
         return `
           <div class="agent-chip-card" style="border-top-color:${esc(a.accent)}">
             <div class="ag-head">
               <div>
                 <div class="ag-name" style="color:${esc(a.accent)}">${esc(a.name)}</div>
-                <div style="font-size:0.68rem;color:var(--muted)">${esc(a.department)} • batch ${a.batch_size}</div>
+                <div style="font-size:0.67rem;color:var(--muted)">${esc(a.department)} • batch ${a.batch_size}</div>
               </div>
-              <span class="pill" style="font-size:0.65rem;padding:3px 7px;color:${stColor}">${esc(a.last_status)}</span>
+              <span class="pill" style="font-size:0.64rem;padding:2px 7px;color:${stColor}">${esc(a.last_status)}</span>
             </div>
             <div class="ag-sub">${esc(a.title)}</div>
             ${flagHtml}
             <div class="ag-foot">
-              <span style="font-size:0.71rem;color:var(--muted)">${a.pending_count}/${a.pending_cap} waiting</span>
-              <button type="button" class="btn xs" onclick="runOneAgent('${esc(a.id)}')">▶ Run Batch</button>
+              <span style="font-size:0.7rem;color:var(--muted)">${a.pending_count}/${a.pending_cap} waiting</span>
+              <button type="button" class="btn xs" onclick="runOneAgent('${esc(a.id)}')">▶ Run</button>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    async function loadProposals() {
-      const aid = document.getElementById('inboxAgentFilter').value;
-      const d = await apiGet('/api/proposals', `status=pending${aid ? '&agent_id=' + encodeURIComponent(aid) : ''}`);
-      const grid = document.getElementById('proposalGrid');
-      const items = d.proposals || [];
+    function renderProposalCards(gridId, items, emptyHint) {
+      const grid = document.getElementById(gridId);
+      if (!grid) return;
       if (!items.length) {
         grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1">
-          <div style="font-size:1.5rem;margin-bottom:8px">🌿</div>
-          <b>All clear — zero unreviewed proposals!</b><br/>
-          Click <b>▶ Run Batch</b> on any of the 5 agents above to wake one relaxed micro-batch and inspect its proposals here.
+          <div style="font-size:1.35rem;margin-bottom:6px">🌿</div>
+          <b>All clear in this Mailbox!</b><br/>${emptyHint}
         </div>`;
         return;
       }
@@ -690,6 +838,7 @@
         const pct = Math.round((p.confidence || 0) * 100);
         const low = pct < 75;
         const isDiag = p.action_type === 'nserver_add_diagram';
+        const srcProv = (p.after && p.after.source_provider) || (p.payload && p.payload.source_provider) || '';
         const imgHtml = p.preview_image
           ? `<div class="prop-preview-wrap${isDiag ? ' diagram-bg' : ''}"><img loading="lazy" src="${esc(previewUrl(p.preview_image))}" alt="Preview" /></div>`
           : '';
@@ -699,8 +848,11 @@
             ${imgHtml}
             <div class="prop-body">
               <div class="prop-meta">
-                <span class="pill purple" style="padding:3px 8px;font-size:0.66rem">${esc(p.agent_id.toUpperCase())} → ${esc(p.target_app.toUpperCase())}</span>
-                <span class="pill ${low ? 'warn' : 'ok'}" style="padding:3px 8px;font-size:0.66rem">${low ? '⚠ Verify' : '✓'} ${pct}%</span>
+                <div style="display:flex;gap:5px;flex-wrap:wrap">
+                  <span class="pill purple" style="padding:3px 8px;font-size:0.65rem">${esc(p.agent_id.toUpperCase())} → ${esc(p.target_app.toUpperCase())}</span>
+                  ${srcProv ? `<span class="pill cyan" style="padding:3px 8px;font-size:0.65rem">🌐 ${esc(srcProv)}</span>` : ''}
+                </div>
+                <span class="pill ${low ? 'warn' : 'ok'}" style="padding:3px 8px;font-size:0.65rem">${low ? '⚠ Verify' : '✓'} ${pct}%</span>
               </div>
               <div class="prop-title">${esc(p.title)}</div>
               <div class="prop-sum">${esc(p.summary)}</div>
@@ -712,16 +864,16 @@
               <div class="prop-actions">
                 <button type="button" class="btn approve" style="flex:1" onclick="decideProposal('${esc(p.id)}','approve',this)">✓ Authorize &amp; Apply</button>
                 <button type="button" class="btn danger" onclick="decideProposal('${esc(p.id)}','reject',this)">✕ Skip</button>
-                <button type="button" class="btn flag-btn" onclick="toggleFlagDrawer('${esc(p.id)}')" title="Log a Green/Yellow/Red maintenance note for next update">🚩 Flag</button>
+                <button type="button" class="btn flag-btn" onclick="toggleFlagDrawer('${esc(p.id)}')" title="Log a Green/Yellow/Red maintenance note">🚩 Flag</button>
               </div>
               <div class="flag-drawer" id="flagDrawer_${esc(p.id)}" data-color="red">
-                <div style="font-size:0.7rem;color:var(--muted);font-weight:700">Log Update / Maintenance Note:</div>
+                <div style="font-size:0.69rem;color:var(--muted);font-weight:700">Log Update / Maintenance Note:</div>
                 <div class="flag-choice-row">
                   <button type="button" class="flag-choice" data-c="green" onclick="pickFlagColor('${esc(p.id)}','green')">🟢 Good</button>
                   <button type="button" class="flag-choice" data-c="yellow" onclick="pickFlagColor('${esc(p.id)}','yellow')">🟡 Average</button>
                   <button type="button" class="flag-choice active-red" data-c="red" onclick="pickFlagColor('${esc(p.id)}','red')">🔴 Poor</button>
                 </div>
-                <textarea class="flag-textarea" id="flagComment_${esc(p.id)}" placeholder="Optional note for next update (e.g. 'Matched bash $1 as expense', 'Wrong genre — Amapiano', 'Clean catch!')"></textarea>
+                <textarea class="flag-textarea" id="flagComment_${esc(p.id)}" placeholder="Optional note for next update..."></textarea>
                 <div class="flag-submit-row">
                   <button type="button" class="btn xs danger" style="flex:1" onclick="submitCardFlag('${esc(p.id)}','dismiss',this)">🚩 Flag &amp; Dismiss</button>
                   <button type="button" class="btn xs approve" style="flex:1" onclick="submitCardFlag('${esc(p.id)}','apply',this)">🚩 Flag &amp; Apply</button>
@@ -734,12 +886,303 @@
       }).join('');
     }
 
+    async function loadScopedProposals(mb) {
+      let extra = '';
+      if (mb === 'anime') {
+        const af = document.getElementById('animeAgentFilter')?.value || '';
+        if (af) extra = `&agent_id=${encodeURIComponent(af)}`;
+      }
+      const d = await apiGet('/api/proposals', `status=pending&mailbox=${encodeURIComponent(mb)}${extra}`);
+      const items = d.proposals || [];
+      const hints = {
+        executive: 'Run <b>Overseer</b> or <b>Auditor</b> above for a fresh fleet health checkup.',
+        anime: 'Add anime to <b>AniRadar</b> above and run <b>AniScout</b> / <b>AniDispatch</b> / <b>AniArchivist</b>.',
+        mspot: 'Run <b>Sleeve</b> for cover art &amp; genres, or <b>Hunter</b> for MSpot wishlist songs.',
+        mread: 'Click <b>▶ Fetch Multi-Source Batch</b> to curate visuals strictly for your active Zwanane Focus courses.',
+        life: 'Run <b>Reserve</b> or <b>Chronos</b> for finance &amp; calendar insights.',
+      };
+      renderProposalCards(`propGrid-${mb}`, items, hints[mb] || 'Zero pending proposals.');
+      const cntEl = document.getElementById(`${mb}PropCount`);
+      if (cntEl) cntEl.textContent = mb === 'life' ? `(${items.length})` : String(items.length);
+    }
+
+    // ---- MAILBOX 1: EXECUTIVE ----
+    async function loadExecutiveScreen() {
+      const d = await apiGet('/api/executive', 'status=unread');
+      const notices = d.notices || [];
+      const grid = document.getElementById('execNoticesGrid');
+      grid.innerHTML = notices.length ? notices.map(n => `
+        <div class="exec-notice ${esc(n.severity)}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <span class="pill ${n.severity==='alert'?'rose':(n.severity==='watch'?'warn':(n.severity==='opportunity'?'ok':'sky'))}" style="padding:2px 8px;font-size:0.64rem">${esc(n.agent_id.toUpperCase())} • ${esc(n.severity.toUpperCase())}</span>
+            <button type="button" class="btn xs" onclick="ackOneExec('${esc(n.id)}')">✓ Ack</button>
+          </div>
+          <div style="font-size:0.88rem;font-weight:800">${esc(n.title)}</div>
+          <div style="font-size:0.76rem;color:#cbd5e1;line-height:1.42">${esc(n.body)}</div>
+          <div style="font-size:0.67rem;color:var(--muted)">${esc((n.created_at || '').slice(5,16).replace('T',' '))}${n.related_agent ? ` • Agent: ${esc(n.related_agent)}` : ''}</div>
+        </div>
+      `).join('') : `<div class="empty-box" style="grid-column:1/-1">👑 No unread Executive briefings. Click <b>▶ Run Overseer &amp; Auditor</b> to run a routine fleet checkup!</div>`;
+
+      const mat = d.health_matrix || [];
+      document.getElementById('execHealthBody').innerHTML = mat.map(r => {
+        const fl = r.flags || { green: 0, yellow: 0, red: 0 };
+        return `
+          <tr>
+            <td><span class="health-dot ${esc(r.health)}"></span> <span style="font-size:0.72rem;text-transform:capitalize">${esc(r.health)}</span></td>
+            <td><b style="color:${esc(r.accent)}">${esc(r.name)}</b></td>
+            <td><span class="pill" style="padding:2px 7px;font-size:0.65rem">${esc(r.mailbox)}</span></td>
+            <td style="font-size:0.73rem;color:var(--muted)">${esc(r.last_status)}</td>
+            <td style="font-family:monospace">${r.pending}/${r.pending_cap}</td>
+            <td style="font-family:monospace"><span style="color:var(--emerald)">${r.applied}</span> / <span style="color:var(--muted)">${r.rejected}</span></td>
+            <td style="font-family:monospace;font-weight:800;color:${r.approval_pct>=80?'var(--emerald)':(r.approval_pct>=60?'var(--amber)':'var(--rose)')}">${r.approval_pct}%</td>
+            <td style="font-family:monospace;font-size:0.72rem">🟢${fl.green} 🟡${fl.yellow} 🔴${fl.red}</td>
+            <td><button type="button" class="btn xs" onclick="runOneAgent('${esc(r.id)}')">▶ Run</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      await loadScopedProposals('executive');
+    }
+
+    async function runManagers() {
+      toast('Running Overseer + Auditor fleet checkup...');
+      await apiPost('/api/agents/run', { agent_id: 'overseer', ignore_cap: true });
+      await apiPost('/api/agents/run', { agent_id: 'auditor', ignore_cap: true });
+      toast('👑 Executive checkup complete!');
+      await refreshAll();
+    }
+    async function ackOneExec(id) {
+      await apiPost('/api/executive/ack', { notice_id: id });
+      await refreshAll();
+    }
+    async function ackAllExec() {
+      await apiPost('/api/executive/ack', {});
+      toast('✓ All Executive briefings acknowledged');
+      await refreshAll();
+    }
+
+    // ---- MAILBOX 2: ANIME STUDIO ----
+    async function loadAnimeScreen() {
+      const d = await apiGet('/api/anime/watchlist', 'status=all');
+      const items = d.items || [];
+      const grid = document.getElementById('animeWatchGrid');
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="empty-box" style="grid-column:1/-1">
+          <div style="font-size:1.5rem;margin-bottom:8px">⛩️</div>
+          <b>Your Tracked Anime list is empty!</b><br/>
+          Type any anime you're following above (or click <b>📥 Import MFlix Library</b> to bring in your 8 existing series + Kiri downloads).<br/>
+          All 5 Anime agents (<b>AniRadar → AniScout → AniDispatch → AniArchivist → AniCurator</b>) follow this exact list!
+        </div>`;
+      } else {
+        grid.innerHTML = items.map(a => {
+          const ownedSet = new Set(a.owned_episodes || []);
+          const partSet = new Set(a.partial_episodes || []);
+          const aired = Number(a.aired_episodes || 0);
+          const total = Number(a.total_episodes || aired || Math.max(0, ...(a.owned_episodes || [0]), ...(a.partial_episodes || [0])));
+          const showMax = Math.min(Math.max(total, aired, 1), 24);
+          let pillsHtml = '';
+          if (total > 0) {
+            for (let ep = 1; ep <= showMax; ep++) {
+              const cls = ownedSet.has(ep) ? 'owned' : (partSet.has(ep) ? 'partial' : (ep <= aired ? 'missing' : ''));
+              pillsHtml += `<span class="ep-pill ${cls}" title="Episode ${ep}">${String(ep).padStart(2,'0')}</span>`;
+            }
+            if (total > 24) pillsHtml += `<span class="ep-pill">+${total - 24}</span>`;
+          } else {
+            pillsHtml = '<span style="font-size:0.7rem;color:var(--muted)">Run AniRadar or AniScout to pull AniList episode schedule</span>';
+          }
+
+          const watched = Number(a.watched_episodes || 0);
+          const denom = Math.max(1, total || aired || ownedSet.size || 1);
+          const wPct = Math.min(100, Math.round((watched / denom) * 100));
+          const mono = (a.canonical_title || a.raw_title || 'A').slice(0, 2).toUpperCase();
+          const posterHtml = a.poster_preview
+            ? `<img loading="lazy" src="${esc(previewUrl(a.poster_preview))}" alt="${esc(a.canonical_title)}" />`
+            : `<span>${esc(mono)}</span>`;
+
+          const renamed = a.sanitized && a.raw_title.toLowerCase() !== a.canonical_title.toLowerCase();
+          const airBadge = a.airing_status === 'releasing'
+            ? `<span class="pill ok" style="padding:2px 7px;font-size:0.64rem">🟢 AIRING${a.next_airing_ep ? ` • Ep ${a.next_airing_ep} ${fmtCountdown(a.next_airing_at)}` : ''}</span>`
+            : (a.airing_status === 'finished'
+              ? `<span class="pill sky" style="padding:2px 7px;font-size:0.64rem">✓ FINISHED${a.season_label ? ' • ' + esc(a.season_label) : ''}</span>`
+              : `<span class="pill" style="padding:2px 7px;font-size:0.64rem">⏳ Unsynced</span>`);
+
+          return `
+            <div class="anime-card">
+              <div class="anime-poster">${posterHtml}</div>
+              <div class="anime-info">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
+                  <div class="anime-title">${esc(a.canonical_title)}</div>
+                  <select class="input" style="padding:2px 6px;font-size:0.67rem" onchange="updateAnimeStatus('${esc(a.id)}',this.value)">
+                    <option value="tracking" ${a.track_status==='tracking'?'selected':''}>Tracking</option>
+                    <option value="watching" ${a.track_status==='watching'?'selected':''}>Watching</option>
+                    <option value="paused" ${a.track_status==='paused'?'selected':''}>Paused</option>
+                    <option value="completed" ${a.track_status==='completed'?'selected':''}>Completed</option>
+                  </select>
+                </div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+                  ${airBadge}
+                  ${renamed ? `<span class="pill cyan" style="padding:2px 7px;font-size:0.63rem" title="Sanitized by AniScout">✨ from "${esc(a.raw_title)}"</span>` : (a.sanitized ? '<span class="pill ok" style="padding:2px 6px;font-size:0.62rem">✓ Sanitized</span>' : '<span class="pill warn" style="padding:2px 6px;font-size:0.62rem">Needs AniScout</span>')}
+                </div>
+                <div class="ep-pills">${pillsHtml}</div>
+                <div style="margin-top:auto;padding-top:4px">
+                  <div style="display:flex;justify-content:space-between;font-size:0.69rem;color:var(--muted);margin-bottom:3px">
+                    <span>Owned: <b style="color:var(--emerald)">${ownedSet.size}</b> • Missing: <b style="color:${a.missing_episodes.length?'var(--rose)':'var(--muted)'}">${a.missing_episodes.length}</b></span>
+                    <span>Watched: <b style="color:#d8b4fe">${watched}/${total || '?'}</b></span>
+                  </div>
+                  <div class="prog-track"><div class="prog-fill" style="width:${wPct}%"></div></div>
+                  <div style="display:flex;gap:6px;margin-top:7px;justify-content:flex-end">
+                    <button type="button" class="btn xs" onclick="editAnimeItem('${esc(a.id)}','${esc(a.raw_title)}',${watched})">✎ Edit</button>
+                    <button type="button" class="btn xs danger" onclick="deleteAnimeItem('${esc(a.id)}','${esc(a.canonical_title)}')">✕</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const partials = d.kiri_partials || [];
+      const done = d.kiri_completed || [];
+      const diskEl = document.getElementById('kiriDiskStrip');
+      if (partials.length || done.length) {
+        diskEl.innerHTML = `<div style="padding:10px 12px;border-radius:11px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.28);font-size:0.75rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <span>💾 <b>~/Downloads/Kiri/Anime Watcher:</b> ${partials.length} stalled .aria2 partial(s) ${partials.map(p => `<code>${esc(p.name)}</code> (${p.size_mb} MB)`).join(', ')} • ${done.length} completed file(s) ready for AniArchivist</span>
+          <div style="display:flex;gap:6px">
+            ${partials.length ? `<button type="button" class="btn xs primary" onclick="runOneAgent('anidispatch')">▶ Verify Resume</button>` : ''}
+            ${done.length ? `<button type="button" class="btn xs approve" onclick="runOneAgent('aniarchivist')">▶ Organize</button>` : ''}
+          </div>
+        </div>`;
+      } else {
+        diskEl.innerHTML = '';
+      }
+
+      await loadScopedProposals('anime');
+    }
+
+    async function importMflixAnime() {
+      toast('Importing your local MFlix anime series & Kiri downloads...');
+      const r = await apiPost('/api/anime/watchlist/import_mflix', {});
+      toast(r.ok ? `⛩️ Imported ${r.imported} new series (${r.total_tracked} total tracked)` : (r.error || 'Import failed'));
+      await refreshAll();
+    }
+
+    async function runAnimePipeline() {
+      toast('Running AniRadar → AniScout → AniCurator...');
+      await apiPost('/api/agents/run', { agent_id: 'aniradar', ignore_cap: true });
+      await apiPost('/api/agents/run', { agent_id: 'aniscout', ignore_cap: true });
+      await apiPost('/api/agents/run', { agent_id: 'anicurator', ignore_cap: true });
+      toast('⛩️ Anime Radar, Sanitizer & Progress synced!');
+      await refreshAll();
+    }
+
+    async function updateAnimeStatus(id, track_status) {
+      await apiPost('/api/anime/watchlist/update', { id, track_status });
+      toast(`Updated status → ${track_status}`);
+      await loadAnimeScreen();
+    }
+
+    async function editAnimeItem(id, curRaw, curWatched) {
+      const nextTitle = prompt('Edit anime search title (AniScout will re-sanitize if changed):', curRaw);
+      if (nextTitle === null) return;
+      const nextW = prompt('Episodes watched so far:', String(curWatched));
+      if (nextW === null) return;
+      const patch = { id, raw_title: nextTitle.trim() || curRaw, watched_episodes: Math.max(0, parseInt(nextW, 10) || 0) };
+      if (nextTitle.trim() && nextTitle.trim() !== curRaw) patch.sanitized = false;
+      await apiPost('/api/anime/watchlist/update', patch);
+      toast('Updated tracked anime!');
+      await loadAnimeScreen();
+    }
+
+    async function deleteAnimeItem(id, title) {
+      if (!confirm(`Remove "${title}" from your active Tracked Anime list? (Does NOT delete any files!)`)) return;
+      await apiPost('/api/anime/watchlist/delete', { id });
+      toast(`Removed "${title}" from AniRadar`);
+      await refreshAll();
+    }
+
+    // ---- MAILBOX 3: MSPOT ----
+    async function loadMspotScreen() {
+      const eco = (overview && overview.ecosystem) || {};
+      const tot = Math.max(1, eco.mspot_tracks || 1);
+      const missArt = eco.mspot_missing_art || 0;
+      const otherCat = eco.mspot_other_cat || 0;
+      const artPct = Math.max(0, Math.min(100, Math.round(((tot - missArt) / tot) * 100)));
+      const catPct = Math.max(0, Math.min(100, Math.round(((tot - otherCat) / tot) * 100)));
+
+      document.getElementById('mspotMeters').innerHTML = `
+        <div class="meter-card">
+          <div style="display:flex;justify-content:space-between;font-size:0.74rem;margin-bottom:6px"><span style="color:var(--muted)">Cover Art Coverage</span><b style="color:var(--purple)">${artPct}%</b></div>
+          <div class="prog-track"><div class="prog-fill" style="width:${artPct}%;background:var(--purple)"></div></div>
+          <div style="font-size:0.7rem;color:var(--muted);margin-top:6px">${missArt.toLocaleString()} tracks still missing cover art</div>
+        </div>
+        <div class="meter-card">
+          <div style="display:flex;justify-content:space-between;font-size:0.74rem;margin-bottom:6px"><span style="color:var(--muted)">Genre Categorization</span><b style="color:var(--amber)">${catPct}%</b></div>
+          <div class="prog-track"><div class="prog-fill" style="width:${catPct}%;background:var(--amber)"></div></div>
+          <div style="font-size:0.7rem;color:var(--muted);margin-top:6px">${otherCat.toLocaleString()} tracks currently tagged 'other'</div>
+        </div>
+        <div class="meter-card">
+          <div style="font-size:0.72rem;color:var(--muted)">Total MSpot Library</div>
+          <div style="font-size:1.35rem;font-weight:900;margin-top:4px;color:var(--sky)">${(eco.mspot_tracks || 0).toLocaleString()} <span style="font-size:0.74rem;color:var(--muted);font-weight:600">songs</span></div>
+        </div>
+      `;
+
+      const wl = await apiGet('/api/wishlists');
+      const ms = wl.mspot || [];
+      document.getElementById('mspotWishCount').textContent = `${ms.filter(x => x.status !== 'resolved').length} open`;
+      document.getElementById('mspotWishList').innerHTML = ms.length
+        ? `<div style="overflow-x:auto"><table><thead><tr><th>Song / Query</th><th>Device</th><th>Status</th></tr></thead><tbody>` +
+          ms.slice(0, 15).map(w => `<tr><td><b>${esc(w.query_text || w.title_hint)}</b></td><td style="color:var(--muted);font-size:0.72rem">${esc(w.source_device || '—')}</td><td><span class="pill ${w.status==='resolved'?'ok':'warn'}" style="padding:2px 7px;font-size:0.64rem">${esc(w.status)}</span></td></tr>`).join('') +
+          `</tbody></table></div>`
+        : '<div class="empty-box">MSpot wishlist is empty.</div>';
+
+      await loadScopedProposals('mspot');
+    }
+
+    // ---- MAILBOX 4: MREAD (ZWANANE FOCUS-ROOM ONLY + MULTI-SOURCE) ----
+    async function loadMreadScreen() {
+      const d = await apiGet('/api/mread/focus');
+      document.getElementById('mreadFocusBadge').textContent =
+        `${d.active_count || 0} Active Focus Courses • ${d.legacy_skipped || 0} Legacy Courses Ignored`;
+
+      const sMix = d.source_breakdown || {};
+      const allSrc = ['Openverse', 'Wikipedia', 'Wikimedia', 'Local Schematic'];
+      document.getElementById('mreadSourceMix').innerHTML =
+        `<span style="font-size:0.73rem;color:var(--muted);align-self:center"><b>Multi-Source Visual Pipeline:</b></span>` +
+        allSrc.map(s => `<span class="pill cyan" style="padding:3px 9px;font-size:0.69rem">🌐 ${esc(s)}: ${sMix[s] || 0}</span>`).join('') +
+        Object.entries(sMix).filter(([k]) => !allSrc.includes(k)).map(([k, v]) => `<span class="pill" style="padding:3px 9px;font-size:0.69rem">${esc(k)}: ${v}</span>`).join('');
+
+      const courses = d.courses || [];
+      document.getElementById('mreadFocusGrid').innerHTML = courses.length ? courses.map(c => `
+        <div class="focus-card" style="border-top-color:${esc(c.color)}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <span class="pill" style="border-color:${esc(c.color)};color:${esc(c.color)};font-size:0.68rem;padding:2px 8px">${esc(c.code)}</span>
+            <span class="pill ${c.vault_diagrams > 0 ? 'ok' : 'warn'}" style="font-size:0.65rem;padding:2px 7px">${c.vault_diagrams} in Vault${c.pending_diagrams ? ` • +${c.pending_diagrams} waiting` : ''}</span>
+          </div>
+          <div style="font-size:0.93rem;font-weight:800">${esc(c.name)}</div>
+          <div style="font-size:0.71rem;color:var(--muted)">${c.doc_count} Zwanane doc(s) • ${c.note_count} note(s)</div>
+          ${(c.sample_materials || []).length
+            ? `<div style="font-size:0.69rem;color:#cbd5e1;line-height:1.4;border-top:1px solid var(--border);padding-top:6px">${c.sample_materials.slice(0,3).map(m => `• ${esc(m)}`).join('<br/>')}</div>`
+            : `<div style="font-size:0.69rem;color:var(--dim);font-style:italic">Using course-code visual concept bank</div>`}
+        </div>
+      `).join('') : '<div class="empty-box" style="grid-column:1/-1">No active courses found in Zwanane Focus Room.</div>';
+
+      await loadScopedProposals('mread');
+    }
+
+    // ---- MAILBOX 5: LIFE & OPS ----
+    async function loadLifeScreen() {
+      await loadScopedProposals('life');
+      if (activeLifeTab === 'finance') await loadFinance();
+      if (activeLifeTab === 'calendar') await loadCalendar();
+    }
+
     async function loadFinance() {
       const d = await apiGet('/api/finance');
       const t = d.totals || {};
       document.getElementById('finStats').innerHTML = `
-        <div class="stat-tile"><small>Receipts Tracked</small><strong style="color:var(--sky)">$${(t.receipt || 0).toFixed(2)}</strong></div>
-        <div class="stat-tile"><small>Spending / Expenses</small><strong style="color:var(--rose)">$${(t.expense || 0).toFixed(2)}</strong></div>
+        <div class="stat-tile"><small>Receipts</small><strong style="color:var(--sky)">$${(t.receipt || 0).toFixed(2)}</strong></div>
+        <div class="stat-tile"><small>Expenses</small><strong style="color:var(--rose)">$${(t.expense || 0).toFixed(2)}</strong></div>
         <div class="stat-tile"><small>Debtors (Owed to Me)</small><strong style="color:var(--emerald)">$${(t.debtor_owed_to_me || 0).toFixed(2)}</strong></div>
         <div class="stat-tile"><small>Creditors (I Owe)</small><strong style="color:var(--amber)">$${(t.creditor_i_owe || 0).toFixed(2)}</strong></div>
         <div class="stat-tile"><small>Inflows</small><strong style="color:#c084fc">$${(t.inflow || 0).toFixed(2)}</strong></div>
@@ -748,14 +1191,14 @@
       document.getElementById('finTbody').innerHTML = rows.length ? rows.map(r => `
         <tr>
           <td style="font-family:monospace;color:var(--muted)">${esc(r.event_date || '—')}</td>
-          <td><span class="pill" style="padding:2px 7px;font-size:0.67rem">${esc(r.record_type)}</span></td>
+          <td><span class="pill" style="padding:2px 7px;font-size:0.66rem">${esc(r.record_type)}</span></td>
           <td><b>${esc(r.counterparty || '—')}</b></td>
           <td>${esc(r.description)}</td>
           <td style="font-family:monospace;font-weight:800">${esc(r.currency)} ${Number(r.amount || 0).toFixed(2)}</td>
-          <td style="color:var(--muted);font-size:0.73rem">${esc(r.source_app)}</td>
-          <td>${r.synced_to_zwanane ? '<span class="pill ok" style="padding:2px 7px;font-size:0.65rem">In Zwanane</span>' : '<span class="pill warn" style="padding:2px 7px;font-size:0.65rem">From Note</span>'}</td>
+          <td style="color:var(--muted);font-size:0.72rem">${esc(r.source_app)}</td>
+          <td>${r.synced_to_zwanane ? '<span class="pill ok" style="padding:2px 7px;font-size:0.64rem">Synced</span>' : '<span class="pill warn" style="padding:2px 7px;font-size:0.64rem">Note</span>'}</td>
         </tr>
-      `).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">Run <b>Reserve</b> to extract spending &amp; debt reality from Okum Notes, Zwanane &amp; Receipts.</td></tr>';
+      `).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">Run Reserve to index financial notes.</td></tr>';
     }
 
     async function loadCalendar() {
@@ -771,86 +1214,67 @@
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
       const todayStr = new Date().toISOString().slice(0, 10);
       const prefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
-
       const byDate = {};
-      allCalEvents.forEach(ev => {
-        (byDate[ev.event_date] = byDate[ev.event_date] || []).push(ev);
-      });
+      allCalEvents.forEach(ev => { (byDate[ev.event_date] = byDate[ev.event_date] || []).push(ev); });
 
       let html = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<div class="cal-dow">${d}</div>`).join('');
       for (let i = 0; i < firstDow; i++) html += `<div class="cal-cell" style="opacity:0.25"></div>`;
       for (let day = 1; day <= daysInMonth; day++) {
         const ds = `${prefix}-${String(day).padStart(2, '0')}`;
         const evs = byDate[ds] || [];
-        html += `
-          <div class="cal-cell ${ds === todayStr ? 'today' : ''}">
-            <span class="cal-day-num">${day}</span>
-            ${evs.slice(0, 3).map(e => `<div class="cal-ev-chip ${esc(e.kind)}" title="${esc(e.title)} (${esc(e.source_app)})">${esc(e.title)}</div>`).join('')}
-            ${evs.length > 3 ? `<div style="font-size:0.63rem;color:var(--muted)">+${evs.length - 3} more</div>` : ''}
-          </div>
-        `;
+        html += `<div class="cal-cell ${ds === todayStr ? 'today' : ''}"><span class="cal-day-num">${day}</span>${evs.slice(0,3).map(e => `<div class="cal-ev-chip ${esc(e.kind)}" title="${esc(e.title)}">${esc(e.title)}</div>`).join('')}</div>`;
       }
       document.getElementById('calGrid').innerHTML = html;
-
-      const upcoming = allCalEvents.filter(e => e.event_date >= todayStr).slice(0, 30);
+      const upcoming = allCalEvents.filter(e => e.event_date >= todayStr).slice(0, 25);
       const list = upcoming.length ? upcoming : allCalEvents.slice(-20).reverse();
       document.getElementById('calAgendaBody').innerHTML = list.length ? list.map(e => `
-        <tr>
-          <td style="font-family:monospace;color:var(--sky)">${esc(e.event_date)} ${esc(e.event_time || '')}</td>
-          <td><span class="pill" style="padding:2px 7px;font-size:0.66rem">${esc(e.kind)}</span></td>
-          <td><b>${esc(e.title)}</b></td>
-          <td style="color:var(--muted)">${esc(e.source_app)}</td>
-        </tr>
-      `).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px">Click <b>▶ Scan Events</b> to populate the Unified Calendar.</td></tr>';
+        <tr><td style="font-family:monospace;color:var(--sky)">${esc(e.event_date)} ${esc(e.event_time || '')}</td><td><span class="pill" style="padding:2px 7px;font-size:0.65rem">${esc(e.kind)}</span></td><td><b>${esc(e.title)}</b></td><td style="color:var(--muted)">${esc(e.source_app)}</td></tr>
+      `).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:18px">Click ▶ Scan Events to populate Calendar.</td></tr>';
     }
 
-    async function loadWishlists() {
-      const d = await apiGet('/api/wishlists');
-      const mf = d.mflix || [];
-      const ms = d.mspot || [];
-      document.getElementById('mspotWishCount').textContent = `${ms.filter(x => x.status !== 'resolved').length} open`;
-      document.getElementById('mflixWishList').innerHTML = mf.length ? `<table><thead><tr><th>Title</th><th>Type</th><th>Status</th></tr></thead><tbody>` +
-        mf.map(w => `<tr><td><b>${esc(w.title)}</b></td><td><span class="pill sky" style="padding:2px 7px;font-size:0.65rem">${esc(w.type || 'anime')}</span></td><td><span class="pill ${w.status === 'available' ? 'ok' : 'warn'}" style="padding:2px 7px;font-size:0.65rem">${esc(w.status)}</span></td></tr>`).join('') +
-        `</tbody></table>` : '<div class="empty-box">No MFlix wishlist items yet — add an anime or movie above!</div>';
-
-      document.getElementById('mspotWishList').innerHTML = ms.length ? `<table><thead><tr><th>Song / Query</th><th>Status</th></tr></thead><tbody>` +
-        ms.map(w => `<tr><td><b>${esc(w.query_text || w.title_hint)}</b><div style="font-size:0.7rem;color:var(--muted)">${esc(w.source_device || '')}</div></td><td><span class="pill ${w.status === 'resolved' ? 'ok' : 'warn'}" style="padding:2px 7px;font-size:0.65rem">${esc(w.status)}</span></td></tr>`).join('') +
-        `</tbody></table>` : '<div class="empty-box">MSpot wishlist is empty.</div>';
-    }
-
+    // ---- VIEW 2: OPERATOR & TRACES (12 AGENTS + FLAG NOTES) ----
     async function loadOperatorView() {
       const [runsD, appliedD] = await Promise.all([
         apiGet('/api/runs', 'limit=40'),
         apiGet('/api/proposals', 'status=applied&limit=40'),
       ]);
+      // Populate dynamic 12-agent flag filter
+      const fSel = document.getElementById('flagAgentFilter');
+      if (fSel && fSel.options.length <= 1 && overview && overview.agents) {
+        overview.agents.forEach(a => {
+          const o = document.createElement('option');
+          o.value = a.id; o.textContent = `${a.name} (${a.mailbox})`;
+          fSel.appendChild(o);
+        });
+      }
       await loadFlagsPanel();
+
       const eco = (overview && overview.ecosystem) || {};
       const tok = runsD.tokens || (overview && overview.tokens) || {};
-
       document.getElementById('opTelemetryRow').innerHTML = `
+        <div class="stat-tile"><small>Tracked Anime</small><strong style="color:var(--rose)">${overview?.anime_tracked_count ?? 0}</strong></div>
         <div class="stat-tile"><small>MSpot Missing Art</small><strong style="color:var(--purple)">${eco.mspot_missing_art ?? '--'}</strong></div>
         <div class="stat-tile"><small>MSpot 'Other' Tracks</small><strong style="color:var(--amber)">${eco.mspot_other_cat ?? '--'}</strong></div>
-        <div class="stat-tile"><small>Okum + Zwanane Notes</small><strong style="color:var(--sky)">${(eco.okum_notes || 0) + (eco.zwanane_notes || 0)}</strong></div>
-        <div class="stat-tile"><small>mRead Bucket Diagrams</small><strong style="color:var(--emerald)">${eco.nserver_diagrams ?? '--'}</strong></div>
-        <div class="stat-tile"><small>Tokens Today / Cap</small><strong>${(tok.tokens_today || 0).toLocaleString()}</strong></div>
+        <div class="stat-tile"><small>StudyVault Diagrams</small><strong style="color:var(--pink)">${eco.nserver_diagrams ?? '--'}</strong></div>
+        <div class="stat-tile"><small>Tokens Today</small><strong style="color:var(--sky)">${(tok.tokens_today || 0).toLocaleString()}</strong></div>
       `;
       document.getElementById('opCostTotal').textContent = `$${(tok.est_cost_all_time_usd || 0).toFixed(6)} all-time (${(tok.tokens_all_time || 0).toLocaleString()} tok)`;
 
       document.getElementById('opAgentsBody').innerHTML = ((overview && overview.agents) || []).map(a => `
         <tr>
-          <td><b style="color:${esc(a.accent)}">${esc(a.name)}</b><div style="font-size:0.7rem;color:var(--muted)">${esc(a.title)}</div></td>
-          <td style="font-size:0.72rem;color:var(--muted)">${esc((a.apps || []).join(', '))}</td>
+          <td><b style="color:${esc(a.accent)}">${esc(a.name)}</b><div style="font-size:0.69rem;color:var(--muted)">${esc(a.title)}</div></td>
+          <td><span class="pill" style="padding:2px 7px;font-size:0.66rem">${esc(a.mailbox)}</span></td>
           <td>
-            <select class="input" style="padding:4px 7px;font-size:0.72rem" onchange="patchAgent('${esc(a.id)}',{authority_tier:Number(this.value)})">
+            <select class="input" style="padding:4px 7px;font-size:0.71rem" onchange="patchAgent('${esc(a.id)}',{authority_tier:Number(this.value)})">
               <option value="0" ${a.authority_tier===0?'selected':''}>Tier 0: Observer</option>
               <option value="1" ${a.authority_tier===1?'selected':''}>Tier 1: Proposer</option>
               <option value="2" ${a.authority_tier===2?'selected':''}>Tier 2: Scoped Auto</option>
             </select>
           </td>
-          <td><input type="number" class="input" style="width:60px;padding:4px 6px" value="${a.batch_size}" min="1" max="30" onchange="patchAgent('${esc(a.id)}',{batch_size:Number(this.value)})" /></td>
-          <td><input type="number" class="input" style="width:60px;padding:4px 6px" value="${a.pending_cap}" min="2" max="50" onchange="patchAgent('${esc(a.id)}',{pending_cap:Number(this.value)})" /></td>
-          <td><input type="number" class="input" style="width:80px;padding:4px 6px" value="${a.daily_token_cap}" min="1000" step="1000" onchange="patchAgent('${esc(a.id)}',{daily_token_cap:Number(this.value)})" /></td>
-          <td><span class="pill" style="padding:2px 7px;font-size:0.67rem">${esc(a.min_network)}</span></td>
+          <td><input type="number" class="input" style="width:58px;padding:4px 6px" value="${a.batch_size}" min="1" max="30" onchange="patchAgent('${esc(a.id)}',{batch_size:Number(this.value)})" /></td>
+          <td><input type="number" class="input" style="width:58px;padding:4px 6px" value="${a.pending_cap}" min="2" max="50" onchange="patchAgent('${esc(a.id)}',{pending_cap:Number(this.value)})" /></td>
+          <td><input type="number" class="input" style="width:78px;padding:4px 6px" value="${a.daily_token_cap}" min="1000" step="1000" onchange="patchAgent('${esc(a.id)}',{daily_token_cap:Number(this.value)})" /></td>
+          <td><span class="pill" style="padding:2px 7px;font-size:0.66rem">${esc(a.min_network)}</span></td>
           <td><input type="checkbox" ${a.enabled ? 'checked' : ''} onchange="patchAgent('${esc(a.id)}',{enabled:this.checked})" /></td>
           <td><button type="button" class="btn xs primary" onclick="runOneAgent('${esc(a.id)}')">▶ Run</button></td>
         </tr>
@@ -859,14 +1283,14 @@
       const applied = appliedD.proposals || [];
       document.getElementById('opAppliedBody').innerHTML = applied.length ? applied.map(p => `
         <tr>
-          <td style="font-family:monospace;font-size:0.72rem;color:var(--muted)">${esc((p.applied_at || '').slice(5, 16).replace('T',' '))}</td>
+          <td style="font-family:monospace;font-size:0.71rem;color:var(--muted)">${esc((p.applied_at || '').slice(5,16).replace('T',' '))}</td>
           <td><b>${esc(p.agent_id)}</b></td>
           <td>${esc(p.target_app)}</td>
           <td>${esc(p.title)}</td>
-          <td><span class="pill ok" style="padding:2px 7px;font-size:0.65rem">${esc(p.status)}</span></td>
+          <td><span class="pill ok" style="padding:2px 7px;font-size:0.64rem">${esc(p.status)}</span></td>
           <td style="display:flex;gap:5px;flex-wrap:wrap">
             ${p.has_rollback ? `<button type="button" class="btn xs danger" onclick="rollbackProp('${esc(p.id)}')">↩ Rollback</button>` : ''}
-            <button type="button" class="btn xs flag-btn" onclick="retroFlagProp('${esc(p.id)}','${esc(p.title)}')" title="Log a retroactive update note">🚩 Note</button>
+            <button type="button" class="btn xs flag-btn" onclick="retroFlagProp('${esc(p.id)}','${esc(p.title)}')">🚩 Note</button>
           </td>
         </tr>
       `).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px">No authorized writes applied yet.</td></tr>';
@@ -874,18 +1298,35 @@
       const runs = runsD.runs || [];
       document.getElementById('opRunsBody').innerHTML = runs.length ? runs.map(r => `
         <tr>
-          <td style="font-family:monospace;font-size:0.71rem;color:var(--muted)">${esc((r.started_at || '').slice(5, 16).replace('T',' '))}</td>
+          <td style="font-family:monospace;font-size:0.7rem;color:var(--muted)">${esc((r.started_at || '').slice(5,16).replace('T',' '))}</td>
           <td><b>${esc(r.agent_id)}</b></td>
-          <td style="font-size:0.72rem">${esc(r.trigger_type)}</td>
-          <td style="font-size:0.72rem">${esc(r.network_tier)}</td>
-          <td><span class="pill ${r.status==='completed'?'ok':(r.status==='error'?'rose':'warn')}" style="padding:2px 7px;font-size:0.65rem">${esc(r.status)}</span></td>
+          <td style="font-size:0.71rem">${esc(r.trigger_type)}</td>
+          <td style="font-size:0.71rem">${esc(r.network_tier)}</td>
+          <td><span class="pill ${r.status==='completed'?'ok':(r.status==='error'?'rose':'warn')}" style="padding:2px 7px;font-size:0.64rem">${esc(r.status)}</span></td>
           <td>${r.items_scanned}</td>
           <td><b>${r.proposals_created}</b></td>
           <td style="font-family:monospace">${r.total_tokens}</td>
           <td style="font-family:monospace;color:var(--emerald)">$${Number(r.est_cost_usd || 0).toFixed(5)}</td>
-          <td style="font-size:0.75rem;color:#cbd5e1">${esc(r.summary || r.error)}</td>
+          <td style="font-size:0.74rem;color:#cbd5e1">${esc(r.summary || r.error)}</td>
         </tr>
       `).join('') : '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:18px">No agent runs recorded yet.</td></tr>';
+    }
+
+    // ---- Navigation & Actions ----
+    async function switchMailbox(mb) {
+      activeMailbox = mb;
+      document.querySelectorAll('.mb-screen').forEach(el => {
+        el.style.display = el.id === `mb-${mb}` ? 'block' : 'none';
+      });
+      if (overview) {
+        renderMailboxDock(overview.mailboxes);
+        renderScopedAgents(overview.agents);
+      }
+      if (mb === 'executive') await loadExecutiveScreen();
+      else if (mb === 'anime') await loadAnimeScreen();
+      else if (mb === 'mspot') await loadMspotScreen();
+      else if (mb === 'mread') await loadMreadScreen();
+      else if (mb === 'life') await loadLifeScreen();
     }
 
     async function refreshAll() {
@@ -893,11 +1334,7 @@
         overview = await apiGet('/api/overview');
         if (!overview.ok) { toast(overview.error || 'MCR Core error'); return; }
         renderTopbar(overview);
-        renderAgentStrip(overview.agents);
-        if (activeDailyTab === 'inbox') await loadProposals();
-        else if (activeDailyTab === 'finance') await loadFinance();
-        else if (activeDailyTab === 'calendar') await loadCalendar();
-        else if (activeDailyTab === 'wishlists') await loadWishlists();
+        await switchMailbox(activeMailbox);
         if (document.getElementById('viewOperator').style.display !== 'none') {
           await loadOperatorView();
         }
@@ -914,17 +1351,10 @@
     }
 
     async function decideProposal(id, action, btnEl) {
-      const origLabel = btnEl ? btnEl.textContent : '';
-      if (btnEl) {
-        btnEl.disabled = true;
-        btnEl.textContent = action === 'approve' ? '⏳ Applying...' : '⏳ Skipping...';
-      }
-      toast(action === 'approve' ? 'Authorizing & applying (Kiri downloads may take 30–60s)...' : 'Skipping proposal...');
+      const orig = btnEl ? btnEl.textContent : '';
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = action === 'approve' ? '⏳ Applying...' : '⏳ Skipping...'; }
       const r = await apiPost(`/api/proposals/${action}`, { id });
-      if (!r.ok && btnEl) {
-        btnEl.disabled = false;
-        btnEl.textContent = origLabel;
-      }
+      if (!r.ok && btnEl) { btnEl.disabled = false; btnEl.textContent = orig; }
       toast(r.ok ? (action === 'approve' ? '✓ Applied cleanly (Rollback ready)' : 'Skipped') : (r.error || 'Action failed'));
       await refreshAll();
     }
@@ -942,55 +1372,39 @@
       await refreshAll();
     }
 
-    // ---- Flag Notes & Quality Metrics Handlers ----
+    // ---- Flag Notes Handlers ----
     function toggleFlagDrawer(id) {
       const el = document.getElementById(`flagDrawer_${id}`);
       if (!el) return;
       el.classList.toggle('open');
-      if (el.classList.contains('open')) {
-        const ta = document.getElementById(`flagComment_${id}`);
-        if (ta) setTimeout(() => ta.focus(), 40);
-      }
+      if (el.classList.contains('open')) setTimeout(() => document.getElementById(`flagComment_${id}`)?.focus(), 40);
     }
-
     function pickFlagColor(id, color) {
       const el = document.getElementById(`flagDrawer_${id}`);
       if (!el) return;
       el.dataset.color = color;
-      el.querySelectorAll('.flag-choice').forEach(b => {
-        b.className = 'flag-choice' + (b.dataset.c === color ? ` active-${color}` : '');
-      });
+      el.querySelectorAll('.flag-choice').forEach(b => { b.className = 'flag-choice' + (b.dataset.c === color ? ` active-${color}` : ''); });
     }
-
     async function submitCardFlag(id, action, btnEl) {
       const el = document.getElementById(`flagDrawer_${id}`);
       const flag_type = (el && el.dataset.color) || 'red';
       const comment = (document.getElementById(`flagComment_${id}`)?.value || '').trim();
-      const orig = btnEl ? btnEl.textContent : '';
-      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳ Saving...'; }
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳...'; }
       const r = await apiPost('/api/flags/create', { proposal_id: id, flag_type, comment, action });
-      if (!r.ok) {
-        if (btnEl) { btnEl.disabled = false; btnEl.textContent = orig; }
-        toast(r.error || 'Could not log flag');
-        return;
-      }
-      const icon = flag_type === 'green' ? '🟢' : (flag_type === 'yellow' ? '🟡' : '🔴');
-      const verb = action === 'apply' ? 'Logged & Applied' : (action === 'dismiss' ? 'Logged & Dismissed' : 'Note Saved');
-      toast(`${icon} ${verb} for next update!`);
+      if (!r.ok) { toast(r.error || 'Could not log flag'); return; }
+      toast(`🚩 Saved ${flag_type} flag note!`);
       await refreshAll();
     }
-
     async function retroFlagProp(id, title) {
-      const rawColor = prompt(`Flag "${title}" for next update?\nType: green (good), yellow (average), or red (poor)`, 'yellow');
+      const rawColor = prompt(`Flag "${title}"?\nType: green, yellow, or red`, 'yellow');
       if (!rawColor) return;
       const ft = rawColor.trim().toLowerCase();
-      if (!['green', 'yellow', 'red'].includes(ft)) { toast('Choose green, yellow, or red'); return; }
-      const comment = prompt('Optional maintenance note (what to improve or keep next update):', '') || '';
+      if (!['green','yellow','red'].includes(ft)) { toast('Choose green, yellow, or red'); return; }
+      const comment = prompt('Optional maintenance note:', '') || '';
       const r = await apiPost('/api/flags/create', { proposal_id: id, flag_type: ft, comment, action: 'keep' });
-      toast(r.ok ? `🚩 Logged ${ft} note for next update` : (r.error || 'Flag failed'));
+      toast(r.ok ? `🚩 Logged ${ft} note` : (r.error || 'Flag failed'));
       await refreshAll();
     }
-
     async function loadFlagsPanel() {
       const st = document.getElementById('flagStatusFilter')?.value || 'open';
       const ag = document.getElementById('flagAgentFilter')?.value || '';
@@ -1000,106 +1414,66 @@
       const m = d.metrics || {};
       const ot = m.open_totals || { green: 0, yellow: 0, red: 0, total: 0 };
       const tot = ot.total || 0;
-      const gPct = tot ? (ot.green / tot) * 100 : 0;
-      const yPct = tot ? (ot.yellow / tot) * 100 : 0;
-      const rPct = tot ? (ot.red / tot) * 100 : 0;
-
       document.getElementById('flagMetricsHeader').innerHTML = `
         <div class="flag-banner ${esc(m.alert_level || 'ok')}">
-          <span>${m.needs_attention ? '⚠️' : '🚩'} ${esc(m.alert_message || 'All clear — 0 open flag notes.')}</span>
-          <span style="font-family:monospace;font-size:0.74rem">
-            Open: <b>${ot.green}🟢</b> · <b>${ot.yellow}🟡</b> · <b>${ot.red}🔴</b> (${tot} total) &nbsp;|&nbsp;
-            Fleet Quality: <b>${m.quality_score_pct ?? 100}%</b> &nbsp;|&nbsp;
-            Cleared in Past Updates: <b>${m.resolved_total || 0}</b>
-          </span>
+          <span>${m.needs_attention ? '⚠️' : '🚩'} ${esc(m.alert_message || 'All clear')}</span>
+          <span style="font-family:monospace;font-size:0.73rem">Open: <b>${ot.green}🟢 ${ot.yellow}🟡 ${ot.red}🔴</b> | Quality: <b>${m.quality_score_pct ?? 100}%</b> | Cleared: <b>${m.resolved_total || 0}</b></span>
         </div>
-        <div class="flag-bar" title="Open flag ratio: Green ${Math.round(gPct)}% / Yellow ${Math.round(yPct)}% / Red ${Math.round(rPct)}%">
-          <div class="flag-seg-g" style="width:${gPct}%"></div>
-          <div class="flag-seg-y" style="width:${yPct}%"></div>
-          <div class="flag-seg-r" style="width:${rPct}%"></div>
-        </div>
-      `;
-
-      document.getElementById('flagAgentCards').innerHTML = (m.by_agent || []).map(a => {
-        const at = a.total || 0;
-        return `
-          <div class="flag-ag-card" style="border-top:2px solid ${esc(a.accent)}">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <b style="color:${esc(a.accent)};font-size:0.82rem">${esc(a.name)}</b>
-              ${a.needs_tuning ? '<span class="flag-badge red">⚠ Tune</span>' : (at ? `<span style="font-size:0.68rem;color:var(--muted)">${at} open</span>` : '<span style="font-size:0.68rem;color:var(--emerald)">Clean</span>')}
-            </div>
-            <div style="display:flex;justify-content:space-between;font-size:0.73rem;font-family:monospace">
-              <span style="color:#6ee7b7">🟢 ${a.green}</span>
-              <span style="color:#fde68a">🟡 ${a.yellow}</span>
-              <span style="color:#fda4af">🔴 ${a.red}</span>
-            </div>
-            <div class="flag-bar thin">
-              <div class="flag-seg-g" style="width:${at ? (a.green/at)*100 : 0}%"></div>
-              <div class="flag-seg-y" style="width:${at ? (a.yellow/at)*100 : 0}%"></div>
-              <div class="flag-seg-r" style="width:${at ? (a.red/at)*100 : 0}%"></div>
-            </div>
-            ${at ? `<button type="button" class="btn xs" style="margin-top:2px" onclick="clearOpenFlags('${esc(a.id)}')">✓ Clear ${esc(a.name)}</button>` : ''}
+        <div class="flag-bar">
+          <div class="flag-seg-g" style="width:${tot?(ot.green/tot)*100:0}%"></div>
+          <div class="flag-seg-y" style="width:${tot?(ot.yellow/tot)*100:0}%"></div>
+          <div class="flag-seg-r" style="width:${tot?(ot.red/tot)*100:0}%"></div>
+        </div>`;
+      document.getElementById('flagAgentCards').innerHTML = (m.by_agent || []).filter(a => a.total > 0 || a.needs_tuning).map(a => `
+        <div class="flag-ag-card" style="border-top:2px solid ${esc(a.accent)}">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <b style="color:${esc(a.accent)};font-size:0.8rem">${esc(a.name)}</b>
+            ${a.needs_tuning ? '<span class="flag-badge red">⚠ Tune</span>' : `<span style="font-size:0.67rem;color:var(--muted)">${a.total} open</span>`}
           </div>
-        `;
-      }).join('');
-
+          <div style="display:flex;justify-content:space-between;font-size:0.72rem;font-family:monospace">
+            <span style="color:#6ee7b7">🟢${a.green}</span><span style="color:#fde68a">🟡${a.yellow}</span><span style="color:#fda4af">🔴${a.red}</span>
+          </div>
+          <button type="button" class="btn xs" onclick="clearOpenFlags('${esc(a.id)}')">✓ Clear</button>
+        </div>`).join('');
       const rows = d.flags || [];
       const lblMap = { green: '🟢 Good', yellow: '🟡 Average', red: '🔴 Poor' };
       document.getElementById('opFlagsBody').innerHTML = rows.length ? rows.map(f => `
         <tr>
-          <td style="font-family:monospace;font-size:0.71rem;color:var(--muted)">${esc((f.created_at || '').slice(5, 16).replace('T',' '))}</td>
+          <td style="font-family:monospace;font-size:0.7rem;color:var(--muted)">${esc((f.created_at || '').slice(5,16).replace('T',' '))}</td>
           <td><span class="flag-badge ${esc(f.flag_type)}">${lblMap[f.flag_type] || esc(f.flag_type)}</span></td>
-          <td><b>${esc(f.agent_id)}</b><div style="font-size:0.67rem;color:var(--muted)">${esc(f.action_type)}</div></td>
-          <td style="max-width:240px">${esc(f.proposal_title)}</td>
-          <td style="color:#e2e8f0;max-width:280px">${f.comment ? esc(f.comment) : '<span style="color:var(--muted);font-style:italic">No comment</span>'}</td>
-          <td style="font-size:0.71rem;color:var(--muted)">${esc(f.outcome)}${f.status === 'resolved' ? `<div style="color:var(--emerald)">✓ ${esc(f.resolved_in_update)}</div>` : ''}</td>
-          <td>${f.status === 'open' ? `<button type="button" class="btn xs approve" onclick="clearOneFlag('${esc(f.id)}')">✓ Dealt With</button>` : '<span class="pill ok" style="padding:2px 7px;font-size:0.64rem">Cleared</span>'}</td>
-        </tr>
-      `).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px">No ${esc(st)} flag notes yet. Use <b>🚩 Flag</b> on any card to jot a Green/Yellow/Red note for your next update!</td></tr>`;
+          <td><b>${esc(f.agent_id)}</b></td>
+          <td style="max-width:220px">${esc(f.proposal_title)}</td>
+          <td style="max-width:260px">${f.comment ? esc(f.comment) : '<span style="color:var(--muted)">—</span>'}</td>
+          <td style="font-size:0.7rem;color:var(--muted)">${esc(f.outcome)}</td>
+          <td>${f.status==='open' ? `<button type="button" class="btn xs approve" onclick="clearOneFlag('${esc(f.id)}')">✓ Clear</button>` : '<span class="pill ok" style="padding:2px 6px;font-size:0.63rem">Cleared</span>'}</td>
+        </tr>`).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px">No ${esc(st)} flag notes yet.</td></tr>`;
     }
-
     async function clearOneFlag(flagId) {
-      const note = prompt('Optional update note (how you dealt with this flag):', 'Fixed in maintenance update');
+      const note = prompt('Update note:', 'Fixed in maintenance update');
       if (note === null) return;
-      const r = await apiPost('/api/flags/clear', { flag_id: flagId, update_note: note });
-      toast(r.ok ? `✓ Cleared ${r.cleared} flag note` : (r.error || 'Clear failed'));
+      await apiPost('/api/flags/clear', { flag_id: flagId, update_note: note });
       await refreshAll();
     }
-
     async function clearOpenFlags(agentId = '') {
-      const scope = agentId ? `all open flags for ${agentId}` : 'ALL open flag notes';
-      const note = prompt(`Mark ${scope} as dealt with and reset counters to 0?\nEnter a short update label:`, `Maintenance update ${new Date().toISOString().slice(0,10)}`);
+      const note = prompt('Enter update label to clear flags:', `Maintenance ${new Date().toISOString().slice(0,10)}`);
       if (note === null) return;
-      const r = await apiPost('/api/flags/clear', { agent_id: agentId, update_note: note });
-      toast(r.ok ? `✓ Cleared ${r.cleared} flag note(s) into archive` : (r.error || 'Clear failed'));
+      await apiPost('/api/flags/clear', { agent_id: agentId, update_note: note });
       await refreshAll();
     }
-
     async function copyFlagsBrief() {
       const ag = document.getElementById('flagAgentFilter')?.value || '';
       const d = await apiGet('/api/flags/brief', ag ? `agent_id=${encodeURIComponent(ag)}` : '');
-      const text = d.brief || '';
-      try {
-        await navigator.clipboard.writeText(text);
-        toast('📋 Copied Update Flag Brief to clipboard!');
-      } catch (_) {
-        prompt('Copy your Update Flag Brief below:', text);
-      }
+      try { await navigator.clipboard.writeText(d.brief || ''); toast('📋 Copied Update Brief!'); }
+      catch (_) { prompt('Copy brief:', d.brief || ''); }
     }
 
-    // View Switcher
+    // Event bindings
     document.getElementById('btnViewDaily').onclick = () => {
       document.getElementById('btnViewDaily').classList.add('active');
       document.getElementById('btnViewOperator').classList.remove('active');
       document.getElementById('viewDaily').style.display = 'block';
       document.getElementById('viewOperator').style.display = 'none';
-      if (new URLSearchParams(window.location.search).get('view') === 'operator') {
-      document.getElementById('btnViewOperator').classList.add('active');
-      document.getElementById('btnViewDaily').classList.remove('active');
-      document.getElementById('viewDaily').style.display = 'none';
-      document.getElementById('viewOperator').style.display = 'block';
-    }
-    refreshAll();
+      refreshAll();
     };
     document.getElementById('btnViewOperator').onclick = () => {
       document.getElementById('btnViewOperator').classList.add('active');
@@ -1109,56 +1483,45 @@
       loadOperatorView();
     };
 
-    document.querySelectorAll('.tab-btn').forEach(btn => {
+    document.querySelectorAll('[data-lifetab]').forEach(btn => {
       btn.onclick = () => {
-        activeDailyTab = btn.dataset.tab;
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-        ['inbox','finance','calendar','wishlists'].forEach(t => {
-          document.getElementById(`tab-${t}`).style.display = t === activeDailyTab ? 'block' : 'none';
+        activeLifeTab = btn.dataset.lifetab;
+        document.querySelectorAll('[data-lifetab]').forEach(b => b.classList.toggle('active', b === btn));
+        ['inbox','finance','calendar'].forEach(t => {
+          document.getElementById(`lifetab-${t}`).style.display = t === activeLifeTab ? 'block' : 'none';
         });
-        if (new URLSearchParams(window.location.search).get('view') === 'operator') {
-      document.getElementById('btnViewOperator').classList.add('active');
-      document.getElementById('btnViewDaily').classList.remove('active');
-      document.getElementById('viewDaily').style.display = 'none';
-      document.getElementById('viewOperator').style.display = 'block';
-    }
-    refreshAll();
+        loadLifeScreen();
       };
     });
 
-    document.getElementById('inboxAgentFilter').onchange = loadProposals;
-    document.getElementById('btnRefreshAll').onclick = refreshAll;
     document.getElementById('calPrev').onclick = () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendarMonth(); };
     document.getElementById('calNext').onclick = () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendarMonth(); };
 
-    document.getElementById('netPill').onclick = async () => {
-      toast('Probing TelOne network speed...');
-      await apiPost('/api/network/probe', {});
-      await refreshAll();
-    };
+    document.getElementById('netPill').onclick = async () => { toast('Probing TelOne network speed...'); await apiPost('/api/network/probe', {}); await refreshAll(); };
     document.getElementById('dripPill').onclick = async () => {
       const next = !(overview && overview.drip_enabled);
       await apiPost('/api/settings', { drip_enabled: next });
-      toast(next ? '💧 Patient Drip scheduler resumed' : '⏸ Patient Drip scheduler paused');
+      toast(next ? '💧 Patient Drip resumed' : '⏸ Patient Drip paused');
       await refreshAll();
     };
-    document.getElementById('flagPill').onclick = async () => {
+    document.getElementById('flagPill').onclick = () => {
       document.getElementById('btnViewOperator').click();
-      setTimeout(() => document.getElementById('opFlagsPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+      setTimeout(() => document.getElementById('opFlagsPanel')?.scrollIntoView({ behavior: 'smooth' }), 120);
     };
 
-    document.getElementById('mflixWishForm').onsubmit = async e => {
+    document.getElementById('animeAddForm').onsubmit = async e => {
       e.preventDefault();
-      const title = document.getElementById('mflixWishTitle').value.trim();
-      const type = document.getElementById('mflixWishType').value;
-      if (!title) return;
-      const r = await apiPost('/api/wishlists/add', { target: 'mflix', title, type });
+      const raw_title = document.getElementById('animeAddTitle').value.trim();
+      const track_status = document.getElementById('animeAddStatus').value;
+      if (!raw_title) return;
+      const r = await apiPost('/api/anime/watchlist/add', { raw_title, track_status });
       if (r.ok) {
-        document.getElementById('mflixWishTitle').value = '';
-        toast(`Added "${title}" to MFlix Wishlist!`);
-        loadWishlists();
-      } else toast(r.error || 'Failed');
+        document.getElementById('animeAddTitle').value = '';
+        toast(`⛩️ Added "${raw_title}" to AniRadar! Run AniScout to sanitize & check MFlix.`);
+        await refreshAll();
+      } else toast(r.error || 'Could not add anime');
     };
+
     document.getElementById('mspotWishForm').onsubmit = async e => {
       e.preventDefault();
       const query = document.getElementById('mspotWishQuery').value.trim();
@@ -1166,18 +1529,16 @@
       const r = await apiPost('/api/wishlists/add', { target: 'mspot', query });
       if (r.ok) {
         document.getElementById('mspotWishQuery').value = '';
-        toast(`Added "${query}" to MSpot Wishlist!`);
-        loadWishlists();
+        toast(`🎵 Added "${query}" to MSpot Wishlist!`);
+        await loadMspotScreen();
       } else toast(r.error || 'Failed');
     };
 
-    if (new URLSearchParams(window.location.search).get('view') === 'operator') {
-      document.getElementById('btnViewOperator').classList.add('active');
-      document.getElementById('btnViewDaily').classList.remove('active');
-      document.getElementById('viewDaily').style.display = 'none';
-      document.getElementById('viewOperator').style.display = 'block';
+    if (urlParams.get('view') === 'operator') {
+      document.getElementById('btnViewOperator').click();
+    } else {
+      refreshAll();
     }
-    refreshAll();
   </script>
 </body>
 </html>
