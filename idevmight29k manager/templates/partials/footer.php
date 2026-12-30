@@ -60,9 +60,9 @@ $assetPrefix = $assetPrefix ?? './assets';
         </ul>
       </div>
 
-      <!-- Social Profiles (@idevmight29k) -->
+      <!-- Verified Profiles & Code -->
       <div class="md:col-span-3 space-y-3">
-        <h3 class="font-mono-label text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Follow <?= e($eco['brand']['handle']) ?></h3>
+        <h3 class="font-mono-label text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Verified Profiles &amp; Code</h3>
         <div class="flex flex-wrap gap-2">
           <?php foreach ($eco['socials'] as $soc): ?>
             <a href="<?= e($soc['url']) ?>" target="_blank" rel="me noopener noreferrer"
@@ -73,7 +73,7 @@ $assetPrefix = $assetPrefix ?? './assets';
           <?php endforeach; ?>
         </div>
         <p class="text-xs text-slate-500 dark:text-slate-500 pt-2">
-          Tech for All · Knowledge is Power
+          M.P.A.S · Tech for All · Knowledge is Power
         </p>
       </div>
     </div>

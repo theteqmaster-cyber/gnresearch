@@ -108,10 +108,23 @@ require __DIR__ . '/../partials/navbar.php';
               <?= icon_svg('mail', 'w-4 h-4') ?>
               <span>Connect</span>
             </a>
-            <a href="<?= e($hubUrl) ?>" target="_blank" rel="noopener"
+            <?php if (!empty($member['portfolio_url'])): ?>
+            <a href="<?= e($member['portfolio_url']) ?>" target="_blank" rel="me noopener"
                class="inline-flex items-center gap-1.5 px-5 py-3 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition-all">
-              <span>iDevMight29K Hub</span>
+              <span>mphathisi.com</span>
               <?= icon_svg('arrow-up-right', 'w-4 h-4') ?>
+            </a>
+            <?php endif; ?>
+            <?php if (!empty($member['github_url'])): ?>
+            <a href="<?= e($member['github_url']) ?>" target="_blank" rel="me noopener"
+               class="inline-flex items-center gap-1.5 px-5 py-3 rounded-xl text-sm font-semibold bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 hover:border-emerald-500 transition-all">
+              <span>GitHub</span>
+              <?= icon_svg('arrow-up-right', 'w-4 h-4') ?>
+            </a>
+            <?php endif; ?>
+            <a href="<?= e($hubUrl) ?>" target="_blank" rel="noopener"
+               class="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
+              <span>iDevMight29K Hub ↗</span>
             </a>
             <a href="<?= e($blogUrl) ?>" target="_blank" rel="noopener"
                class="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
@@ -196,7 +209,16 @@ require __DIR__ . '/../partials/navbar.php';
                 </span>
                 <span class="font-mono-label text-[11px] text-slate-400"><?= e($proj['year']) ?></span>
               </div>
-              <h3 class="font-display font-bold text-xl text-slate-950 dark:text-white"><?= e($proj['name']) ?></h3>
+              <h3 class="font-display font-bold text-xl text-slate-950 dark:text-white">
+                <?php if (!empty($proj['url'])): ?>
+                  <a href="<?= e($proj['url']) ?>" target="_blank" rel="noopener" class="hover:text-emerald-700 dark:hover:text-emerald-400 inline-flex items-center gap-1.5 transition-colors">
+                    <span><?= e($proj['name']) ?></span>
+                    <?= icon_svg('arrow-up-right', 'w-4 h-4 opacity-60') ?>
+                  </a>
+                <?php else: ?>
+                  <?= e($proj['name']) ?>
+                <?php endif; ?>
+              </h3>
               <div class="text-xs font-medium text-amber-700 dark:text-amber-400 mt-0.5"><?= e($proj['category']) ?></div>
               <p class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><?= e($proj['summary']) ?></p>
             </div>

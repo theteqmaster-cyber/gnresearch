@@ -112,26 +112,43 @@ function build_jsonld_graph(
 ): string {
     $hubUrl  = rtrim($eco['sites']['idevmight29k']['url'], '/');
     $blogUrl = rtrim($eco['sites']['idevmight29kblog']['url'], '/');
-    $sameAs  = array_values(array_map(fn($s) => $s['url'], $eco['socials']));
+    $sameAs  = array_values(array_map(fn($s) => $s['url'], $eco['socials'] ?? []));
+    foreach (($eco['same_as_cold_socials'] ?? []) as $coldUrl) {
+        $sameAs[] = $coldUrl;
+    }
     $sameAs[] = $blogUrl;
+    $sameAs   = array_values(array_unique($sameAs));
 
     $memberRefs = [];
     $personNodes = [];
     foreach ($team as $m) {
         $pid = rtrim($m['url'], '/') . '/#person';
         $memberRefs[] = ['@id' => $pid];
-        $personNodes[] = [
+        $affiliations = [['@id' => $hubUrl . '/#organization']];
+        if (!empty($m['university'])) {
+            $affiliations[] = [
+                '@type'  => 'CollegeOrUniversity',
+                'name'   => $m['university'],
+                'sameAs' => 'https://www.nust.ac.zw',
+            ];
+        }
+        $personNode = [
             '@type'         => 'Person',
             '@id'           => $pid,
             'name'          => $m['name'],
-            'alternateName' => $m['alias'],
-            'jobTitle'      => $m['role'],
+            'alternateName' => !empty($m['alternate_names']) ? $m['alternate_names'] : $m['alias'],
+            'jobTitle'      => !empty($m['job_title_schema']) ? $m['job_title_schema'] : $m['role'],
             'description'   => $m['bio'],
             'url'           => $m['url'],
+            'email'         => 'mailto:' . $m['email'],
             'worksFor'      => ['@id' => $hubUrl . '/#organization'],
-            'affiliation'   => ['@id' => $hubUrl . '/#organization'],
+            'affiliation'   => count($affiliations) === 1 ? $affiliations[0] : $affiliations,
             'knowsAbout'    => $m['focus'],
         ];
+        if (!empty($m['same_as'])) {
+            $personNode['sameAs'] = array_values(array_unique($m['same_as']));
+        }
+        $personNodes[] = $personNode;
     }
 
     $orgNode = [

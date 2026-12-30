@@ -1,15 +1,27 @@
 [
   {
-    "id": "zimknows",
-    "name": "ZimKnows",
-    "category": "Knowledge & Local Intelligence",
-    "status": "In Development",
+    "id": "zwanane",
+    "name": "Zwanane",
+    "category": "Personal & Academic Operating System",
+    "status": "v1.1.4 Shipped",
     "year": "2026",
-    "summary": "A local-context knowledge and discovery platform making trusted Zimbabwean information, learning resources, and community insights instant and accessible.",
-    "tags": ["AI", "Knowledge is Power", "Tech for All"],
-    "contributors": ["mphathisi", "siya", "vongai"],
-    "url": "",
-    "highlight": "Knowledge Flagship"
+    "summary": "A local-first desktop and Android study OS uniting Notak notes, Ulwazi course vault, Focus Room, Timio 48h timeline & analytics, Uplite nudges, Qprint Studio, and mReceipt.",
+    "tags": ["Flutter", "SQLite", "Local-First", "AI"],
+    "contributors": ["mphathisi"],
+    "url": "https://github.com/theteqmaster-cyber/zwanane",
+    "highlight": "Flagship OS"
+  },
+  {
+    "id": "mphatic-gateway",
+    "name": "Mphatic Gateway",
+    "category": "Zero-Data LAN Infrastructure",
+    "status": "Production LAN",
+    "year": "2026",
+    "summary": "Self-hosted Apache/PHP/Python local ecosystem powering mSpot, mFlix, mShare, mBoard, Cannai mRead, iLearn Bridge, MSpin, and instant HMAC QR pairing across 7 Flutter companion apps.",
+    "tags": ["PHP", "Python", "Flutter", "Networking"],
+    "contributors": ["mphathisi"],
+    "url": "https://github.com/theteqmaster-cyber/mphatic-gateway",
+    "highlight": "Core Infrastructure"
   },
   {
     "id": "exornet",
@@ -17,11 +29,23 @@
     "category": "AI Security & Authenticity",
     "status": "Live Prototype",
     "year": "2026",
-    "summary": "AI-assisted product verification and anti-counterfeit protection engineered for local retail realities — empowering consumers to verify everyday goods in seconds.",
+    "summary": "AI-assisted product verification and anti-counterfeit protection engineered for local retail realities — empowering consumers to verify everyday goods and suspicious messages in seconds.",
     "tags": ["AI", "Security", "Mobile & Web"],
     "contributors": ["mphathisi", "siya", "vongai"],
-    "url": "",
+    "url": "https://idevmight.mphathisi.com",
     "highlight": "Hackathon Build"
+  },
+  {
+    "id": "zimknows",
+    "name": "ZimKnows",
+    "category": "Knowledge & Local Intelligence",
+    "status": "Live Web App",
+    "year": "2026",
+    "summary": "A local-context knowledge, mobility, and road-safety intelligence platform making trusted Zimbabwean information and community insights instant and accessible.",
+    "tags": ["AI", "Knowledge is Power", "Tech for All"],
+    "contributors": ["mphathisi", "siya", "vongai"],
+    "url": "https://zimknows.vercel.app",
+    "highlight": "Knowledge Flagship"
   },
   {
     "id": "mboard",
@@ -29,11 +53,22 @@
     "category": "Infrastructure & Productivity",
     "status": "Active Build",
     "year": "2026",
-    "summary": "A snappy collaborative operations board built to organize ideas, coordinate innovation sprints, and turn raw concepts into shipped software.",
-    "tags": ["Networking", "Productivity", "Architecture"],
+    "summary": "A zero-latency WebSocket whiteboard and Flutter mobile slate built to capture freehand notes, coordinate innovation sprints, and export portable PDFs offline.",
+    "tags": ["WebSockets", "Flutter", "Productivity"],
     "contributors": ["mphathisi", "siya", "vongai"],
-    "url": "",
+    "url": "https://github.com/theteqmaster-cyber/mboard",
     "highlight": "Internal → Public"
+  },
+  {
+    "id": "mread",
+    "name": "Cannai • mRead",
+    "category": "Grounded Study AI",
+    "status": "Active Build",
+    "year": "2026",
+    "summary": "Course-grounded AI study studio and native Flutter mobile app that indexes local lecture notes into structured JSON packs for zero-hallucination tutoring and 5-question quizzes.",
+    "tags": ["Groq AI", "Python", "Flutter", "Education"],
+    "contributors": ["mphathisi"],
+    "url": "https://github.com/theteqmaster-cyber/mread",
+    "highlight": "Study AI"
   }
 ]
-

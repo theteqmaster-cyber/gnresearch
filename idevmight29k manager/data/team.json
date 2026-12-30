@@ -4,30 +4,45 @@
     "site_key": "mphathisim",
     "name": "Mphathisi Ndlovu",
     "alias": "Mphatic",
+    "alternate_names": ["Mphatic", "Teqmaster", "The Teq-master", "theteqmaster-cyber", "teqmaster27"],
     "role": "Team Lead",
+    "job_title_schema": "Computer Science Student & Full-Stack Systems Architect — Team Lead at iDevMight29K (MPAS)",
     "subtitle": "Systems Architecture · AI & Infrastructure",
-    "headline": "Architecting resilient systems & local-first AI under iDevMight29K.",
+    "headline": "Architecting resilient systems & local-first AI under M.P.A.S and iDevMight29K.",
     "initials": "MN",
     "accent": "emerald",
     "url": "https://mphathisim.vercel.app",
-    "email": "mphathisi@idevmight29k.org",
-    "bio": "Leads engineering direction and systems architecture at iDevMight29K under MPAS — turning hackathon breakthroughs into resilient, low-footprint software and scalable local infrastructure.",
-    "focus": ["AI Systems", "Networking", "Linux & Embedded", "Full-Stack Architecture"],
+    "portfolio_url": "https://mphathisi.com",
+    "cv_url": "https://cv.mphathisi.com",
+    "github_url": "https://github.com/theteqmaster-cyber",
+    "email": "dev@mphathisi.com",
+    "university": "National University of Science and Technology (NUST) — Department of Computer Science",
+    "same_as": [
+      "https://mphathisi.com",
+      "https://mphathisi.com/#person",
+      "https://cv.mphathisi.com",
+      "https://github.com/theteqmaster-cyber",
+      "https://www.tiktok.com/@teqmaster27",
+      "https://www.instagram.com/teqmaster27",
+      "https://www.facebook.com/teqmaster27"
+    ],
+    "bio": "Computer Science systems architect at NUST Zimbabwe leading engineering direction at iDevMight29K under MPAS (also known as Teqmaster / Mphatic) — building Zwanane, Mphatic Gateway, grounded local AI, and scalable low-footprint software.",
+    "focus": ["AI Systems", "Local-First Software", "Networking & Linux", "Full-Stack & Flutter"],
     "pillars": [
       {
         "tag": "01 · ARCHITECTURE",
         "title": "Systems & Low-Footprint Engineering",
-        "summary": "Designing fast, dependable platforms engineered to thrive under real-world hardware, power, and network constraints."
+        "summary": "Designing fast, dependable platforms like Zwanane and Mphatic Gateway engineered to thrive under real-world hardware, power, and network constraints."
       },
       {
         "tag": "02 · APPLIED AI",
         "title": "Grounded Local Intelligence",
-        "summary": "Building practical AI verification, search, and automation pipelines tailored to everyday Zimbabwean workflows."
+        "summary": "Building practical AI verification, course-grounded tutoring (Cannai mRead), and autonomous orchestration (MCR Core) tailored to everyday Zimbabwean workflows."
       },
       {
         "tag": "03 · LEADERSHIP",
         "title": "Hackathon-to-Production Execution",
-        "summary": "Leading technical sprints across iDevMight29K and mentoring peers to leave an enduring, verified digital trail."
+        "summary": "Leading technical sprints across M.P.A.S and iDevMight29K to leave an enduring, open-source, verified digital trail on GitHub."
       }
     ]
   },
@@ -42,7 +57,7 @@
     "initials": "SK",
     "accent": "amber",
     "url": "https://siyapk.vercel.app",
-    "email": "siya@idevmight29k.org",
+    "email": "dev@mphathisi.com",
     "bio": "Shapes product roadmaps, user experience, and commercialization strategy at iDevMight29K under MPAS — translating community pain points into sustainable digital products that earn recognition and scale.",
     "focus": ["Product Strategy", "Mobile Experiences", "Revenue Scaling", "Community Growth"],
     "pillars": [
@@ -74,7 +89,7 @@
     "initials": "VM",
     "accent": "teal",
     "url": "https://vongaim.vercel.app",
-    "email": "vongai@idevmight29k.org",
+    "email": "dev@mphathisi.com",
     "bio": "Directs technical research, security awareness, and knowledge dissemination at iDevMight29K under MPAS — ensuring every system is backed by evidence, ethical design, and community digital literacy.",
     "focus": ["Applied Research", "Cyber Security", "Cyber Etiquette", "Knowledge Systems"],
     "pillars": [

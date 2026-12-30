@@ -220,7 +220,14 @@ require __DIR__ . '/../partials/navbar.php';
               </div>
 
               <h3 class="font-display font-bold text-xl text-slate-950 dark:text-white group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
-                <?= e($proj['name']) ?>
+                <?php if (!empty($proj['url'])): ?>
+                  <a href="<?= e($proj['url']) ?>" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5">
+                    <span><?= e($proj['name']) ?></span>
+                    <?= icon_svg('arrow-up-right', 'w-4 h-4 opacity-60') ?>
+                  </a>
+                <?php else: ?>
+                  <?= e($proj['name']) ?>
+                <?php endif; ?>
               </h3>
               <div class="text-xs font-medium text-amber-700 dark:text-amber-400 mt-1"><?= e($proj['category']) ?></div>
 

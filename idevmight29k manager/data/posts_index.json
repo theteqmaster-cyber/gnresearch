@@ -1,5 +1,32 @@
 [
   {
+    "slug": "building-zwanane-local-first-study-os",
+    "title": "Building Zwanane: A Local-First Academic & Focus OS for Real Constraints",
+    "excerpt": "How we unified structured Markdown notes (Notak), a 200+ document course library (Ulwazi), a distraction-free Focus Room, Timio 48h analytics, and Qprint into one fast Flutter OS.",
+    "date": "2026-12-30",
+    "read_time": "6 min read",
+    "topic": "Systems Architecture",
+    "author": "mphathisi"
+  },
+  {
+    "slug": "mphatic-gateway-zero-data-lan-ecosystem",
+    "title": "Mphatic Gateway: Engineering a Zero-Data Local Wi-Fi Ecosystem & 7 Flutter Companion Apps",
+    "excerpt": "Why we built a self-hosted Apache, PHP, Python, and Flutter LAN hub powering media streaming, file transfer, whiteboards, and offline exam drills without spending a single megabyte of mobile data.",
+    "date": "2026-12-30",
+    "read_time": "5 min read",
+    "topic": "Networking & Local-First",
+    "author": "mphathisi"
+  },
+  {
+    "slug": "mcr-core-and-grounded-local-ai",
+    "title": "Grounded Local AI: Why Course-Indexed JSON Beats Generic Chatbots",
+    "excerpt": "Lessons from building Cannai mRead, iLearn Bridge, and MCR Core — keeping AI assistants honest, low-token, exam-aligned, and safely isolated from core production databases.",
+    "date": "2026-12-30",
+    "read_time": "5 min read",
+    "topic": "Applied AI",
+    "author": "mphathisi"
+  },
+  {
     "slug": "why-we-built-idevmight29k",
     "title": "Why We Built iDevMight29K: Leaving a Permanent Digital Trail",
     "excerpt": "Too many brilliant hackathon prototypes and community ideas disappear the day after demo day. Here is how our MPAS innovation foundation is changing that.",
@@ -27,4 +54,3 @@
     "author": "siya"
   }
 ]
-
