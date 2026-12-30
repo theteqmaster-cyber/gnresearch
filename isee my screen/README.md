@@ -18,7 +18,7 @@ A zero-dependency, 100% local MCP server registered globally in `~/.gemini/confi
 | `see_active_window` | Silent capture of ONLY the focused window + title | Focused UI inspection with minimal clutter |
 | `list_windows` | Lists all open desktop windows & sizes via AT-SPI2 | Checking what's open without spending image tokens |
 | `inspect_window_ui` | Walks a window's AT-SPI2 UI tree (labels, buttons, inputs, status) | Reading error dialogs, tabs, and widget states cleanly |
-| `firefox_inspect` | Isolated headless **Mozilla Firefox 161 (Gecko/Marionette)** render + DOM/overflow metrics + JS eval + screenshot | Verifying Wakina, MSpot, iLearn, Gateway, mRead & iDevmight in your real Firefox engine |
+| `firefox_inspect` | Isolated headless **Mozilla Firefox (Gecko/Marionette)** render + DOM/overflow & console-error capture + multi-step `steps` (`click`, `wait_ms`, `wait_for`, `eval`) + async `eval_js` + `post_eval_wait_ms` + exact viewport & `<500px` mobile DPR scaling + screenshot | Verifying interactive SPAs, 3D WebGL apps, mobile layouts & transitions cleanly in Firefox |
 | `firefox_open` | Opens a URL in a new tab of your live running Firefox | Quick handoff to your active browser |
 
 ## Registered Global MCP Entry (`~/.gemini/config/mcp_config.json`)

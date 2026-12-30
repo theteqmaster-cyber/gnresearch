@@ -36,7 +36,7 @@ CAPTURES_DIR = BASE_DIR / "captures"
 CAPTURES_DIR.mkdir(parents=True, exist_ok=True)
 
 SERVER_NAME = "isee"
-SERVER_VERSION = "1.0.0"
+SERVER_VERSION = "1.1.0"
 
 TOOLS: List[Dict[str, Any]] = [
     {
@@ -154,13 +154,35 @@ TOOLS: List[Dict[str, Any]] = [
                 },
                 "wait_ms": {
                     "type": "integer",
-                    "description": "Wait time in ms after page load for async JS/API hydration (default 900, max 10000).",
+                    "description": "Wait time in ms after page load for async JS/API hydration (default 900, max 15000).",
                     "default": 900,
+                },
+                "steps": {
+                    "type": "array",
+                    "description": (
+                        "Optional ordered list of post-load interaction steps executed before screenshot "
+                        "(each step supports: click (CSS selector), wait_ms (int), wait_for (CSS selector), "
+                        "eval (JS string))."
+                    ),
+                    "items": {"type": "object"},
                 },
                 "eval_js": {
                     "type": "string",
-                    "description": "Optional JavaScript snippet returning a JSON-serializable value (e.g. 'return document.querySelectorAll(\".ms-row\").length;').",
+                    "description": (
+                        "Optional JavaScript snippet returning a JSON-serializable value "
+                        "(supports sync return or async/await promises!)."
+                    ),
                     "default": "",
+                },
+                "post_eval_wait_ms": {
+                    "type": "integer",
+                    "description": "Optional wait time in ms AFTER steps/eval_js settle before taking the final screenshot & metrics (default 0, max 15000).",
+                    "default": 0,
+                },
+                "mobile": {
+                    "type": "boolean",
+                    "description": "Emulate mobile viewport & touch pointer when true (also auto-compensates widths < 500px via devPixelsPerPx).",
+                    "default": False,
                 },
                 "full_page": {
                     "type": "boolean",
@@ -413,6 +435,9 @@ def _firefox_inspect(
     height: int = 768,
     wait_ms: int = 900,
     eval_js: str = "",
+    steps: Optional[List[Dict[str, Any]]] = None,
+    post_eval_wait_ms: int = 0,
+    mobile: bool = False,
     full_page: bool = False,
     screenshot: bool = True,
 ) -> Tuple[Dict[str, Any], Optional[bytes]]:
@@ -422,7 +447,19 @@ def _firefox_inspect(
 
     width = max(320, min(2560, int(width or 1366)))
     height = max(320, min(2000, int(height or 768)))
-    wait_ms = max(100, min(10000, int(wait_ms or 900)))
+    wait_ms = max(100, min(15000, int(wait_ms or 900)))
+    post_eval_wait_ms = max(0, min(15000, int(post_eval_wait_ms or 0)))
+    steps = steps if isinstance(steps, list) else []
+
+    # Firefox desktop clamps outer window width to >= 500px.
+    # For narrower mobile viewports, scale devPixelsPerPx so innerWidth matches requested CSS px!
+    scale_dpr = 1.0
+    win_req_w = width
+    win_req_h = height
+    if width < 500:
+        scale_dpr = 500.0 / float(width)
+        win_req_w = 500
+        win_req_h = int(round(height * scale_dpr))
 
     prof = tempfile.mkdtemp(prefix="isee_ff_")
     port = _find_free_port()
@@ -433,6 +470,10 @@ def _firefox_inspect(
         f.write('user_pref("toolkit.telemetry.reportingpolicy.firstRun", false);\n')
         f.write('user_pref("datareporting.policy.dataSubmissionEnabled", false);\n')
         f.write('user_pref("security.enterprise_roots.enabled", true);\n')
+        if scale_dpr > 1.001:
+            f.write(f'user_pref("layout.css.devPixelsPerPx", "{scale_dpr:.4f}");\n')
+        if mobile or width <= 520:
+            f.write('user_pref("dom.w3c_touch_events.enabled", 1);\n')
 
     proc = subprocess.Popen(
         ["firefox", "--headless", "--no-remote", "--marionette", "--profile", prof],
@@ -440,6 +481,34 @@ def _firefox_inspect(
         stderr=subprocess.DEVNULL,
     )
     sock: Optional[socket.socket] = None
+    cmd_id = 0
+
+    def next_cmd(cmd: str, params: Optional[Dict[str, Any]] = None) -> Any:
+        nonlocal cmd_id
+        cmd_id += 1
+        return _marionette_cmd(sock, cmd_id, cmd, params)
+
+    def run_js(script: str, timeout_ms: int = 18000) -> Any:
+        is_async = "await " in script or "__done(" in script
+        if is_async:
+            next_cmd("WebDriver:SetTimeouts", {"script": timeout_ms})
+            wrapped = (
+                "const __done = arguments[arguments.length - 1];\n"
+                "(async () => {\n"
+                f"{script}\n"
+                "})().then(v => __done({__ok: true, value: v}), "
+                "e => __done({__ok: false, error: String(e && e.stack ? e.stack : e)}));"
+            )
+            res = next_cmd("WebDriver:ExecuteAsyncScript", {"script": wrapped, "args": []})
+            val = res.get("value") if isinstance(res, dict) else res
+            if isinstance(val, dict) and "__ok" in val:
+                if not val["__ok"]:
+                    raise RuntimeError(f"Async JS error: {val.get('error')}")
+                return val.get("value")
+            return val
+        res = next_cmd("WebDriver:ExecuteScript", {"script": script, "args": []})
+        return res.get("value") if isinstance(res, dict) else res
+
     try:
         for _ in range(60):
             if proc.poll() is not None:
@@ -452,63 +521,138 @@ def _firefox_inspect(
         if sock is None:
             raise RuntimeError("Timed out waiting for Firefox Marionette socket")
 
-        sock.settimeout(18.0)
+        total_wait_s = (wait_ms + post_eval_wait_ms) / 1000.0
+        for st in steps:
+            if isinstance(st, dict) and st.get("wait_ms"):
+                total_wait_s += min(15.0, float(st["wait_ms"]) / 1000.0)
+        sock.settimeout(max(25.0, total_wait_s + 20.0))
+
         _marionette_recv(sock)  # hello
-        _marionette_cmd(sock, 1, "WebDriver:NewSession", {"capabilities": {"acceptInsecureCerts": True}})
-        _marionette_cmd(sock, 2, "WebDriver:SetWindowRect", {"width": width, "height": height})
-        _marionette_cmd(sock, 3, "WebDriver:Navigate", {"url": url})
+        next_cmd("WebDriver:NewSession", {"capabilities": {"acceptInsecureCerts": True}})
+        next_cmd("WebDriver:SetWindowRect", {"width": win_req_w, "height": win_req_h})
+        next_cmd("WebDriver:Navigate", {"url": url})
+
+        # Compensate for Firefox's outer window chrome so inner viewport matches target height
+        try:
+            chrome_pad = run_js(
+                "return { dw: Math.max(0, window.outerWidth - window.innerWidth), "
+                "dh: Math.max(0, window.outerHeight - window.innerHeight) };"
+            ) or {}
+            dh = int(chrome_pad.get("dh", 0) or 0)
+            dw = int(chrome_pad.get("dw", 0) or 0)
+            if scale_dpr <= 1.001 and (dh > 0 or dw > 0):
+                next_cmd("WebDriver:SetWindowRect", {"width": width + dw, "height": min(2400, height + dh)})
+        except Exception:
+            pass
+
+        # Hook console.error, window.onerror, and unhandledrejection for post-load interactions
+        try:
+            run_js("""
+                if (!window.__iseeErrors) {
+                    window.__iseeErrors = { console: [], page: [] };
+                    const origErr = console.error.bind(console);
+                    console.error = (...a) => {
+                        try { window.__iseeErrors.console.push(a.map(x => String(x)).join(' ').slice(0, 300)); } catch (_) {}
+                        return origErr(...a);
+                    };
+                    window.addEventListener('error', (e) => {
+                        window.__iseeErrors.page.push(String(e.message || e.error || 'Script error').slice(0, 300));
+                    });
+                    window.addEventListener('unhandledrejection', (e) => {
+                        window.__iseeErrors.page.push('UnhandledRejection: ' + String(e.reason || '').slice(0, 300));
+                    });
+                }
+            """)
+        except Exception:
+            pass
+
         time.sleep(wait_ms / 1000.0)
 
-        title_res = _marionette_cmd(sock, 4, "WebDriver:GetTitle")
-        probe_res = _marionette_cmd(
-            sock,
-            5,
-            "WebDriver:ExecuteScript",
-            {
-                "script": """
-                    const doc = document.documentElement;
-                    const body = document.body;
-                    const imgs = Array.from(document.querySelectorAll('img'));
-                    const brokenImgs = imgs.filter(i => i.complete && i.naturalWidth === 0).map(i => i.src).slice(0, 6);
-                    return {
-                        final_url: location.href,
-                        inner_width: window.innerWidth,
-                        inner_height: window.innerHeight,
-                        scroll_width: doc ? doc.scrollWidth : 0,
-                        scroll_height: doc ? doc.scrollHeight : 0,
-                        horizontal_overflow_px: doc ? Math.max(0, doc.scrollWidth - window.innerWidth) : 0,
-                        img_count: imgs.length,
-                        broken_images: brokenImgs,
-                        text_preview: body ? (body.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 500) : ''
-                    };
-                """,
-                "args": [],
-            },
-        )
+        # Execute optional declarative steps (click, wait_ms, wait_for, eval)
+        step_results: List[Any] = []
+        for idx, st in enumerate(steps):
+            if not isinstance(st, dict):
+                continue
+            if "click" in st and st["click"]:
+                sel = json.dumps(str(st["click"]))
+                clicked = run_js(
+                    f"const el = document.querySelector({sel}); "
+                    f"if (!el) return {{ok: false, missing: {sel}}}; "
+                    f"el.click(); return {{ok: true, clicked: {sel}}};"
+                )
+                step_results.append({"step": idx, "action": "click", "result": clicked})
+            if "wait_for" in st and st["wait_for"]:
+                sel = json.dumps(str(st["wait_for"]))
+                lim = max(200, min(15000, int(st.get("timeout_ms", 6000) or 6000)))
+                found = run_js(
+                    f"const deadline = Date.now() + {lim};\n"
+                    f"while (Date.now() < deadline) {{\n"
+                    f"  if (document.querySelector({sel})) return {{ok: true, found: {sel}}};\n"
+                    f"  await new Promise(r => setTimeout(r, 120));\n"
+                    f"}}\n"
+                    f"return {{ok: false, timed_out: {sel}}};",
+                    timeout_ms=lim + 3000,
+                )
+                step_results.append({"step": idx, "action": "wait_for", "result": found})
+            if "wait_ms" in st and st["wait_ms"]:
+                ms = max(0, min(15000, int(st["wait_ms"])))
+                time.sleep(ms / 1000.0)
+                step_results.append({"step": idx, "action": "wait_ms", "ms": ms})
+            if "eval" in st and st["eval"]:
+                ev_r = run_js(str(st["eval"]))
+                step_results.append({"step": idx, "action": "eval", "result": ev_r})
 
         custom_val = None
         if eval_js and eval_js.strip():
-            ev = _marionette_cmd(sock, 6, "WebDriver:ExecuteScript", {"script": eval_js, "args": []})
-            custom_val = ev.get("value") if isinstance(ev, dict) else ev
+            custom_val = run_js(eval_js)
+
+        if post_eval_wait_ms > 0:
+            time.sleep(post_eval_wait_ms / 1000.0)
+
+        # Capture title + fresh DOM/layout/error metrics AFTER interactions settle
+        title_res = next_cmd("WebDriver:GetTitle")
+        probe_val = run_js("""
+            const doc = document.documentElement;
+            const body = document.body;
+            const imgs = Array.from(document.querySelectorAll('img'));
+            const brokenImgs = imgs.filter(i => i.complete && i.naturalWidth === 0).map(i => i.src).slice(0, 6);
+            const errs = window.__iseeErrors || { console: [], page: [] };
+            return {
+                final_url: location.href,
+                inner_width: window.innerWidth,
+                inner_height: window.innerHeight,
+                device_pixel_ratio: window.devicePixelRatio,
+                scroll_width: doc ? doc.scrollWidth : 0,
+                scroll_height: doc ? doc.scrollHeight : 0,
+                horizontal_overflow_px: doc ? Math.max(0, doc.scrollWidth - window.innerWidth) : 0,
+                img_count: imgs.length,
+                broken_images: brokenImgs,
+                console_errors: errs.console.slice(0, 20),
+                page_errors: errs.page.slice(0, 20),
+                text_preview: body ? (body.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 500) : ''
+            };
+        """)
 
         png_bytes: Optional[bytes] = None
         if screenshot:
-            shot = _marionette_cmd(sock, 7, "WebDriver:TakeScreenshot", {"full": bool(full_page)})
+            shot = next_cmd("WebDriver:TakeScreenshot", {"full": bool(full_page)})
             b64_png = shot.get("value", "") if isinstance(shot, dict) else ""
             if b64_png:
                 png_bytes = base64.b64decode(b64_png)
 
         try:
-            _marionette_cmd(sock, 8, "WebDriver:DeleteSession")
+            next_cmd("WebDriver:DeleteSession")
         except Exception:
             pass
 
-        info = {
+        info: Dict[str, Any] = {
             "ok": True,
             "browser": "Mozilla Firefox (Gecko / Marionette)",
             "title": title_res.get("value", "") if isinstance(title_res, dict) else str(title_res),
-            "metrics": probe_res.get("value", {}) if isinstance(probe_res, dict) else probe_res,
+            "metrics": probe_val if isinstance(probe_val, dict) else {},
         }
+        if step_results:
+            info["step_results"] = step_results
         if eval_js and eval_js.strip():
             info["eval_result"] = custom_val
         return info, png_bytes
@@ -590,6 +734,9 @@ def handle_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             height=int(args.get("height", 768) or 768),
             wait_ms=int(args.get("wait_ms", 900) or 900),
             eval_js=str(args.get("eval_js", "")),
+            steps=args.get("steps") if isinstance(args.get("steps"), list) else None,
+            post_eval_wait_ms=int(args.get("post_eval_wait_ms", 0) or 0),
+            mobile=bool(args.get("mobile", False)),
             full_page=bool(args.get("full_page", False)),
             screenshot=bool(args.get("screenshot", True)),
         )
