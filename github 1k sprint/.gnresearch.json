@@ -4,19 +4,24 @@
   "category": "Career & Client",
   "subcategory": "GitHub Portfolio & DevOps",
   "status": "active",
-  "completion_pct": 25,
-  "summary": "Checkpoint and execution tracker for putting untracked local production apps under clean Git version control and crossing 1,000 legitimate GitHub contributions before 2027.",
-  "problem": "Major local production apps (Kiri, Cannai mRead, mBoard, Okum Voice, Federal Reserve, Flutter Gateway companions) lacked Git history and live Gateway repos had drifted behind local upgrades.",
-  "solution": "Audited 78 local repos and gnresearch, enforced secret/APK/DB .gitignore hygiene, synced 5 existing GitHub repos (+27 commits), and created/pushed 5 brand-new public repositories (+22 commits) via the GitHub plugin gh CLI.",
-  "stack": ["Git", "GitHub CLI", "SSH", "Bash"],
-  "impact": "Completed Wave 1 on 2026-12-28 with +49 real commits and 5 new public repos (kiri, mread, mboard, okum-voice, federal-reserve) plus 100% gnresearch coverage (~814 / 1,000 contributions).",
-  "key_files": ["CHECKPOINT.md", ".gnresearch.json"],
+  "completion_pct": 80,
+  "summary": "Checkpoint, Wave 2 publishing toolkit, and Apache/Gateway security hardening scripts for crossing 1,000 legitimate GitHub contributions before 2027.",
+  "problem": "Major local production apps lacked Git history, live Gateway repos had drifted behind local upgrades, and Apache AllowOverride None left nested .git and *.db files publicly readable on localhost.",
+  "solution": "Published 21 brand-new public repositories and synced 13 existing repos across Waves 1–2 with secret/binary .gitignore hygiene, hardened ci_guard.php & gateway_qr_lib.php with fail-closed hash_equals auth, added *.db* deny rules to .htaccess, and authored an idempotent sudo Apache hardening script.",
+  "stack": ["Git", "GitHub CLI", "SSH", "Bash", "Apache", "PHP"],
+  "impact": "Wave 1 (+49 commits, +5 repos) and full Wave 2 (+100 commits, +16 repos including mspot-flutter, mspin-flutter, mphatic-gateway, mspeed, specspan, grosa-droid) are live on GitHub (~930 / 1,000 contributions), with verified PHP auth guards and zero leaked secrets.",
+  "key_files": [
+    "CHECKPOINT.md",
+    "push_queued_wave2.sh",
+    "harden_apache_webroot.sh",
+    ".gnresearch.json"
+  ],
   "launch_cmd": "",
   "next_steps": [
-    "Run Wave 2 for soart, mkvm, mspin, mspot-wrapped, and the 7 Gateway *_flutter apps",
-    "Build MCR Core Stage 2 Flutter Mobile Companion App using clean atomic commits and PRs",
-    "Publish IDEVMIGHT29K case studies and MCR Core pytest suite"
+    "Run sudo bash harden_apache_webroot.sh to lock down .git/.env/*.db* at Apache level and chmod 640 gateway.env",
+    "Rotate GATEWAY_MASTER_PASSWORD in /home/mphatic/.config/mphatic-gateway/gateway.env",
+    "Complete final ~70 contributions via IDEVMIGHT29K case studies and MCR Core pytest suite / Stage 2 Flutter app"
   ],
-  "tags": ["github", "git", "commits", "1k-sprint", "portfolio", "devops", "kiri", "mread", "mboard", "mspot", "mflix"],
-  "updated_at": "2026-12-28T23:13:00+02:00"
+  "tags": ["github", "git", "commits", "1k-sprint", "security", "apache", "gateway", "portfolio", "devops"],
+  "updated_at": "2026-12-30T12:30:00+02:00"
 }

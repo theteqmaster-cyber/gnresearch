@@ -3,8 +3,7 @@
 - **Goal:** Cross `1,000` legitimate GitHub contributions before 2027 (zero fake/empty commit spam — real modular commits, real apps, Issues & PRs).
 - **Starting Baseline (2026-12-28):** `760` contributions (`240` needed over Dec 29–31).
 - **Wave 1 Complete (2026-12-28):** `+49` commits + `+5` new repos (`~814 / 1,000`).
-- **Wave 2 Live Today (2026-12-30):** `+70` commits + `+10` new repos (`~894 / 1,000`).
-- **Wave 2 Queued Locally (Ready to Push After ~11:00 CAT Cooldown):** `+25` commits + `+6` new repos (`~925 / 1,000` once pushed — only **~75** left to 1,000!).
+- **Wave 2 Complete Today (2026-12-30):** `+100` commits + `+16` new repos (`~930 / 1,000` — only **~70** left to 1,000!).
 - **Tooling Ready:** Official GitHub plugin (`gh` CLI authenticated as `theteqmaster-cyber`) + SSH push key active.
 
 ---
@@ -61,31 +60,32 @@
 
 ---
 
-## Queued Locally — Ready to Publish After GitHub Cooldown (+25 Commits, +6 Repos)
+## Published & Synced — Wave 2 Final Batch (2026-12-30 12:29 CAT, +30 Commits, +6 Repos)
 
-GitHub's anti-spam rate limit caps new repository creations at 10 per rolling hour (hit at `07:59Z` / `09:59` CAT; resets around `08:57Z` / `10:57` CAT). All 6 repos below are already initialized, secret-scanned, cleanly committed (`0` dirty files), and wired to `origin` SSH remotes. Run `bash push_queued_wave2.sh` after `11:00` CAT (or ask Antigravity to push them):
+All 6 formerly queued Wave 2 repositories are now live on GitHub and cleanly tracked on `origin/main` (`push_queued_wave2.sh` also upgraded to be idempotent):
 
-| Wave | Repo | Local Path | Local Commits | HEAD SHA | Notes |
-| :--- | :--- | :--- | :---: | :--- | :--- |
-| C | `mspin-flutter` | `/var/www/html/mspin_flutter` | 3 | `8d14a96` | Bundled SCS2211/2212/2214 offline exam drill APK source |
-| C | `mspot-flutter` | `/var/www/html/mspot_flutter` | 4 | `c174dbd` | Queue controller, QLinker, Top-10 engine, 4 test suites |
-| D | `mphatic-gateway` | `/var/www/html` | 8 | `c3f97f2` | Core portal, sanitized outside-webroot env auth, CI, Morning Press, Timio, QR, MCR Core bridge |
-| Desktop | `mspeed` | `/home/mphatic/Desktop/mspeed` | 3 | `f09bbbb` | TelOne LTE bufferbloat diagnosis & Linux BBR tuning scripts |
-| Desktop | `specspan` | `/home/mphatic/Desktop/specspan` | 4 | `6f3b51c` | `dualwifi.sh`, `ciRoute`, netns blueprints (`*.exe` excluded) |
-| Desktop | `grosa-droid` | `/home/mphatic/Desktop/grosa droid` | 3 | `9d8fdac` | Arduino Uno dual-sensor rover firmware + Python dispatch web console |
+| Wave | Repo | GitHub URL | Local Path | Commits | HEAD SHA | Notes |
+| :--- | :--- | :--- | :--- | :---: | :--- | :--- |
+| C | `mspin-flutter` | https://github.com/theteqmaster-cyber/mspin-flutter | `/var/www/html/mspin_flutter` | 6 | `536fb0a` | Bundled SCS2203/2209/2210 offline exam drill APK source |
+| C | `mspot-flutter` | https://github.com/theteqmaster-cyber/mspot-flutter | `/var/www/html/mspot_flutter` | 4 | `c174dbd` | Queue controller, QLinker, Top-10 engine, 4 test suites |
+| D | `mphatic-gateway` | https://github.com/theteqmaster-cyber/mphatic-gateway | `/var/www/html` | 10 | `7a5d635` | Core portal, outside-webroot env auth, fail-closed `hash_equals` guards, `*.db*` `.htaccess`, MCR Core bridge |
+| Desktop | `mspeed` | https://github.com/theteqmaster-cyber/mspeed | `/home/mphatic/Desktop/mspeed` | 3 | `f09bbbb` | TelOne LTE bufferbloat diagnosis & Linux BBR tuning scripts |
+| Desktop | `specspan` | https://github.com/theteqmaster-cyber/specspan | `/home/mphatic/Desktop/specspan` | 4 | `6f3b51c` | `dualwifi.sh`, `ciRoute`, netns blueprints (`*.exe` excluded) |
+| Desktop | `grosa-droid` | https://github.com/theteqmaster-cyber/grosa-droid | `/home/mphatic/Desktop/grosa droid` | 3 | `9d8fdac` | Arduino Uno dual-sensor rover firmware + Python dispatch web console |
 
 ---
 
 ## Security & Hygiene Highlights (2026-12-30)
-- **Gateway Master Password Moved Outside Webroot:** Extracted from `ci_guard.php`, `gateway_qr_lib.php`, `connect_api.php`, and all 5 `mobile_api.php` endpoints into `/home/mphatic/.config/mphatic-gateway/gateway.env` (verified live Apache auth `POST -> 302` / invalid `-> 401`, and `GET /.env -> 404`).
-- **Apache Hardening Note:** `/etc/apache2/apache2.conf` currently sets `AllowOverride None` on `/var/www/`, so `.htaccess` blocks are inactive until `AllowOverride All` (or a `<Directory /var/www/html>` deny rule for `\.git` and `\.sqlite`) is enabled with `sudo`.
-- **Privacy Guard on `mread-flutter`:** `assets/mread_knowledge.json.gz` (personal 52-course StudyVault export) was excluded via `.gitignore` and never committed.
+- **Gateway Master Password Moved Outside Webroot + Fail-Closed Guards:** Extracted from `ci_guard.php`, `gateway_qr_lib.php`, `connect_api.php`, and all 5 `mobile_api.php` endpoints into `/home/mphatic/.config/mphatic-gateway/gateway.env`. Hardened `ci_guard.php` and `gateway_qr_lib.php` (`7a5d635`) to fail closed when empty and use `hash_equals()` (verified live: empty POST → `401`, invalid POST → `401`, valid POST → `302`, `GET /.env` → `404`).
+- **Apache Webroot Hardening Script Ready:** `.htaccess` updated to block `*.db*` (`db`, `db-wal`, `db-shm`) in addition to `.git`, `.env`, and `*.sqlite*`. Run `sudo bash "/home/mphatic/Desktop/gnresearch/github 1k sprint/harden_apache_webroot.sh"` to install `/etc/apache2/conf-available/mphatic-hardening.conf` (fixes `AllowOverride None`), tighten `gateway.env` to `640 mphatic:www-data`, and auto-verify `403` on `.git` and `*.db`.
+- **Password Rotation Reminder:** Rotate the master password inside `/home/mphatic/.config/mphatic-gateway/gateway.env` once (invalidates any old literal in earlier `mflix` public git history).
+- **Privacy Guard on `mread-flutter`:** `assets/mread_knowledge.json.gz` (3.5 MB 52-course StudyVault dump) verified excluded via `.gitignore` and absent from git history.
 - **Zero Bloat / Zero Secrets:** All `*.apk`, `*.exe`, `*.db`/`*.sqlite*`, `android/.gradle/`, `build/`, `data/`, and heavy renders excluded across every repo.
 
 ---
 
-## Next Up — Final ~75 Contributions to Cross 1,000
-1. Push the 6 queued Wave 2 repos (`+31` contributions → `~925 / 1,000`).
-2. **IDEVMIGHT29K Blog & Case Studies** (`idevmight29kblog`, `mphathisim`, `idevmight29k` — all 5 repos in `~/Desktop/idevmight29k/` are clean and ready for real engineering write-ups!).
+## Next Up — Final ~70 Contributions to Cross 1,000
+1. Run `sudo bash "/home/mphatic/Desktop/gnresearch/github 1k sprint/harden_apache_webroot.sh"` and rotate `GATEWAY_MASTER_PASSWORD` in `gateway.env`.
+2. **IDEVMIGHT29K Blog & Case Studies** (`idevmight29kblog`, `mphathisim`, `idevmight29k` — all 5 repos in `~/Desktop/idevmight29k/` are clean and synced).
 3. **MCR Core `pytest` Suite & Flag-Notes Tuning Sprint** + **MCR Core Stage 2 Flutter App**.
 4. Verify *Include private contributions* on GitHub profile settings & add student email (`n02529052a@students.nust.ac.zw`) if any older commits used it.

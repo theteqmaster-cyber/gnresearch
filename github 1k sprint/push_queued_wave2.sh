@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Publish the 6 locally committed Wave 2 repositories after GitHub's
-# 10-repos/hour createRepository cooldown resets (~11:00 CAT / 09:00 UTC).
+# Idempotently publish or sync all 6 Wave 2 repositories on GitHub.
+# Safe to re-run: checks if each repo already exists before creating, then pushes origin/main.
 set -euo pipefail
 
 GH_BIN="${GH_BIN:-/home/mphatic/.gemini/config/plugins/github/skills/github/scripts/gh}"
@@ -10,13 +10,21 @@ publish_repo() {
   local name="$1"
   local dir="$2"
   local desc="$3"
+  local created=0
 
-  echo "=== Publishing ${OWNER}/${name} from ${dir} ==="
-  "$GH_BIN" repo create "${OWNER}/${name}" --public --description "$desc"
+  echo "=== Syncing ${OWNER}/${name} from ${dir} ==="
+  if "$GH_BIN" repo view "${OWNER}/${name}" --json name >/dev/null 2>&1; then
+    echo "  Repo already exists on GitHub — pushing latest commits..."
+  else
+    "$GH_BIN" repo create "${OWNER}/${name}" --public --description "$desc"
+    created=1
+  fi
   git -C "$dir" push -u origin main
-  echo ">>> Done: https://github.com/${OWNER}/${name} ($(git -C "$dir" rev-list --count HEAD) commits)"
-  echo "Sleeping 12s to stay well under GitHub secondary rate limits..."
-  sleep 12
+  echo ">>> Done: https://github.com/${OWNER}/${name} ($(git -C "$dir" rev-list --count HEAD) commits @ $(git -C "$dir" rev-parse --short HEAD))"
+  if [ "$created" -eq 1 ]; then
+    echo "Sleeping 10s after repo creation to respect GitHub secondary rate limits..."
+    sleep 10
+  fi
 }
 
 publish_repo "mspin-flutter" "/var/www/html/mspin_flutter" \
@@ -37,4 +45,4 @@ publish_repo "specspan" "/home/mphatic/Desktop/specspan" \
 publish_repo "grosa-droid" "/home/mphatic/Desktop/grosa droid" \
   "Grosa Droid — Autonomous Arduino Uno dual-sensor delivery rover firmware & Python dispatch web console"
 
-echo "All 6 queued Wave 2 repositories published cleanly!"
+echo "All 6 Wave 2 repositories published & synced cleanly!"
