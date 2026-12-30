@@ -40,19 +40,64 @@ def today_key() -> str:
 
 
 FOUNDING_AGENTS: List[Dict[str, Any]] = [
+    # --- EXECUTIVE MAILBOX (Fleet Managers watching Worker Agents) ---
+    {
+        "id": "overseer",
+        "name": "Overseer",
+        "title": "Fleet Operations & Watchdog Manager",
+        "mailbox": "executive",
+        "department": "Executive Ops",
+        "accent": "#fbbf24",
+        "apps": ["mcrcore", "kiri", "mflix", "zwanane"],
+        "authority_tier": 1,
+        "model": "qwen/qwen3.8-27b",
+        "batch_size": 12,
+        "pending_cap": 8,
+        "daily_token_cap": 4000,
+        "min_network": "offline",
+        "interval_min": 30,
+        "enabled": 1,
+        "mission": (
+            "Run routine operational checkups across all worker agents, detect stalled downloads, "
+            "errors, idle cursors, or Fast TelOne windows, and deliver executive briefings with 1-click actions."
+        ),
+    },
+    {
+        "id": "auditor",
+        "name": "Auditor",
+        "title": "Quality, Flags & Policy Director",
+        "mailbox": "executive",
+        "department": "Executive Quality",
+        "accent": "#f97316",
+        "apps": ["mcrcore"],
+        "authority_tier": 1,
+        "model": "qwen/qwen3.8-27b",
+        "batch_size": 12,
+        "pending_cap": 8,
+        "daily_token_cap": 4000,
+        "min_network": "offline",
+        "interval_min": 60,
+        "enabled": 1,
+        "mission": (
+            "Audit agent approval ratios, Green/Yellow/Red Flag Notes, and daily Groq token spend, "
+            "recommending concrete policy tunes (batch size, pause, or cap adjustments) in the Executive Mailbox."
+        ),
+    },
+    # --- LIFE & OPS MAILBOX (Zwanane & Okum) ---
     {
         "id": "reserve",
         "name": "Reserve",
         "title": "Federal Reserve & Debt Intelligence",
+        "mailbox": "life",
         "department": "Finance & Notes",
         "accent": "#10b981",
         "apps": ["okum", "zwanane"],
-        "authority_tier": 1,  # 0=Observer, 1=Proposer (default), 2=Scoped Auto
+        "authority_tier": 1,
         "model": "qwen/qwen3.8-27b",
         "batch_size": 8,
         "pending_cap": 12,
         "daily_token_cap": 12000,
-        "min_network": "offline",  # Local notes/receipts work even offline!
+        "min_network": "offline",
         "interval_min": 45,
         "enabled": 1,
         "mission": (
@@ -64,6 +109,7 @@ FOUNDING_AGENTS: List[Dict[str, Any]] = [
         "id": "chronos",
         "name": "Chronos",
         "title": "Unified Calendar & Event Extractor",
+        "mailbox": "life",
         "department": "Time & Scheduling",
         "accent": "#38bdf8",
         "apps": ["zwanane", "okum"],
@@ -80,16 +126,18 @@ FOUNDING_AGENTS: List[Dict[str, Any]] = [
             "Timio blocks, debt due dates, and Okum notes into one living Calendar with promotion proposals."
         ),
     },
+    # --- MSPOT MAILBOX (Music Art, Genres & Song Wishlist) ---
     {
         "id": "sleeve",
         "name": "Sleeve",
         "title": "MSpot Cover Art & Category Steward",
+        "mailbox": "mspot",
         "department": "Audio & Metadata",
         "accent": "#a855f7",
         "apps": ["mspot", "kiri"],
         "authority_tier": 1,
         "model": "openai/gpt-oss-20b",
-        "batch_size": 5,  # Relaxed micro-batches (never blasts 190 covers at once!)
+        "batch_size": 5,
         "pending_cap": 12,
         "daily_token_cap": 12000,
         "min_network": "normal",
@@ -103,43 +151,160 @@ FOUNDING_AGENTS: List[Dict[str, Any]] = [
     {
         "id": "hunter",
         "name": "Hunter",
-        "title": "MSpot + MFlix Wishlist & Kiri Resolver",
-        "department": "Media & Wishlists",
+        "title": "MSpot Music Wishlist & Kiri Song Resolver",
+        "mailbox": "mspot",
+        "department": "Audio Wishlists",
         "accent": "#f59e0b",
-        "apps": ["mspot", "mflix", "kiri", "okum", "zwanane"],
+        "apps": ["mspot", "kiri"],
         "authority_tier": 1,
         "model": "qwen/qwen3.8-27b",
         "batch_size": 3,
         "pending_cap": 10,
         "daily_token_cap": 10000,
-        "min_network": "offline",  # Local library/disk checks work offline; Kiri music checks normal; Kiri anime checks fast!
+        "min_network": "offline",
         "interval_min": 35,
         "enabled": 1,
         "mission": (
-            "Maintain a unified MSpot + dedicated MFlix wishlist, auto-verify titles and local downloads, "
-            "and dispatch verified songs (Normal+) or anime (Fast network only) via Kiri's proven engines."
+            "Resolve MSpot music wishlist items against local library & downloads, and curate verified "
+            "song matches via Kiri's MSpot Engine."
         ),
     },
+    # --- MREAD MAILBOX (Strictly Zwanane Focus-Room Guided Multi-Source Visuals) ---
     {
         "id": "atlas",
         "name": "Atlas",
-        "title": "Cannai mRead Visual Diagram Curator",
+        "title": "Zwanane Focus-Guided Multi-Source Visual Curator",
+        "mailbox": "mread",
         "department": "Study & Knowledge",
         "accent": "#ec4899",
-        "apps": ["nserver", "ilearn", "mread"],
+        "apps": ["zwanane", "nserver", "mread"],
         "authority_tier": 1,
         "model": "qwen/qwen3.8-27b",
         "batch_size": 4,
         "pending_cap": 12,
         "daily_token_cap": 10000,
+        "min_network": "offline",
+        "interval_min": 40,
+        "enabled": 1,
+        "mission": (
+            "Read ONLY active courses set in Zwanane Focus Room, discover concepts from their docs, "
+            "and fetch relevant visuals across Wikipedia, Openverse, Web Diagrams, and Local Schematics into StudyVault."
+        ),
+    },
+    # --- ANIME MAILBOX (5-Agent Purpose-Built Anime Pipeline) ---
+    {
+        "id": "aniradar",
+        "name": "AniRadar",
+        "title": "Tracked Anime Airing & Episode Radar",
+        "mailbox": "anime",
+        "department": "Anime Airing",
+        "accent": "#fb7185",
+        "apps": ["anilist", "mflix"],
+        "authority_tier": 1,
+        "model": "qwen/qwen3.8-27b",
+        "batch_size": 6,
+        "pending_cap": 10,
+        "daily_token_cap": 4000,
         "min_network": "normal",
         "interval_min": 40,
         "enabled": 1,
         "mission": (
-            "Identify under-illustrated iLearn/mRead course topics, hunt clean open educational diagrams, "
-            "and file approved, tagged visuals directly into NServer's StudyVault mRead media bucket."
+            "Monitor every anime on your active Tracked Anime list via AniList GraphQL — tracking aired episode counts, "
+            "next-episode countdowns, and alerting when new episodes drop."
         ),
     },
+    {
+        "id": "aniscout",
+        "name": "AniScout",
+        "title": "Anime Name Sanitizer & MFlix Cross-Checker",
+        "mailbox": "anime",
+        "department": "Anime Verification",
+        "accent": "#22d3ee",
+        "apps": ["kiri", "anilist", "mflix"],
+        "authority_tier": 1,
+        "model": "qwen/qwen3.8-27b",
+        "batch_size": 5,
+        "pending_cap": 10,
+        "daily_token_cap": 6000,
+        "min_network": "normal",
+        "interval_min": 30,
+        "enabled": 1,
+        "mission": (
+            "Sanitize spelling mismatches & aliases for every anime you add to AniRadar, resolve exact canonical titles "
+            "& posters, cross-check MFlix ownership per episode, and fix messy MFlix anime metadata."
+        ),
+    },
+    {
+        "id": "anidispatch",
+        "name": "AniDispatch",
+        "title": "Kiri Anime Stream Verifier & Fast-Net Fetcher",
+        "mailbox": "anime",
+        "department": "Anime Acquisition",
+        "accent": "#818cf8",
+        "apps": ["kiri", "mflix"],
+        "authority_tier": 1,
+        "model": "qwen/qwen3.8-27b",
+        "batch_size": 3,
+        "pending_cap": 8,
+        "daily_token_cap": 4000,
+        "min_network": "normal",
+        "interval_min": 35,
+        "enabled": 1,
+        "mission": (
+            "Take sanitized missing episodes from AniScout, verify live stream health via Kiri Anime Engine, "
+            "detect stalled .aria2 partials, and dispatch downloads cleanly during Fast network windows."
+        ),
+    },
+    {
+        "id": "aniarchivist",
+        "name": "AniArchivist",
+        "title": "Episode Organizer & Filename Cleaner",
+        "mailbox": "anime",
+        "department": "Anime Library Ops",
+        "accent": "#34d399",
+        "apps": ["mflix", "kiri"],
+        "authority_tier": 1,
+        "model": "qwen/qwen3.8-27b",
+        "batch_size": 8,
+        "pending_cap": 12,
+        "daily_token_cap": 4000,
+        "min_network": "offline",
+        "interval_min": 35,
+        "enabled": 1,
+        "mission": (
+            "Organize downloaded anime episodes into clean Series/Season filenames inside MFlix SSD storage, "
+            "clean messy release tags like [AH2]/v0.mkv.mp4, and flag missing season gaps with 1-click Rollback."
+        ),
+    },
+    {
+        "id": "anicurator",
+        "name": "AniCurator",
+        "title": "Watchlist & Watch Progress Keeper",
+        "mailbox": "anime",
+        "department": "Anime Progress",
+        "accent": "#c084fc",
+        "apps": ["mflix", "okum", "zwanane"],
+        "authority_tier": 1,
+        "model": "qwen/qwen3.8-27b",
+        "batch_size": 8,
+        "pending_cap": 10,
+        "daily_token_cap": 4000,
+        "min_network": "offline",
+        "interval_min": 35,
+        "enabled": 1,
+        "mission": (
+            "Sync MFlix watch_progress onto your Tracked Anime list, track how many episodes you watched vs own, "
+            "and surface smart continuation prompts when your next episode is ready."
+        ),
+    },
+]
+
+MAILBOX_META: List[Dict[str, Any]] = [
+    {"id": "executive", "name": "Executive", "icon": "👑", "accent": "#fbbf24", "desc": "Fleet Managers (Overseer & Auditor) — checkups, alerts & policy recommendations"},
+    {"id": "anime", "name": "Anime", "icon": "⛩️", "accent": "#fb7185", "desc": "5-Agent Anime Pipeline — Tracked Airing Radar, Name Sanitizer, Kiri Fetch, Organizer & Progress"},
+    {"id": "mspot", "name": "MSpot", "icon": "🎵", "accent": "#a855f7", "desc": "Music Art, Genre Cleanup & Kiri Song Wishlist"},
+    {"id": "mread", "name": "mRead", "icon": "📚", "accent": "#ec4899", "desc": "Zwanane Focus-Guided Multi-Source Educational Visuals"},
+    {"id": "life", "name": "Life & Ops", "icon": "🏛️", "accent": "#10b981", "desc": "Federal Reserve Spending/Debts & Unified Calendar"},
 ]
 
 
@@ -167,6 +332,7 @@ class McrDatabase:
                         id TEXT PRIMARY KEY,
                         name TEXT NOT NULL,
                         title TEXT NOT NULL,
+                        mailbox TEXT NOT NULL DEFAULT 'life',
                         department TEXT NOT NULL DEFAULT 'General',
                         accent TEXT NOT NULL DEFAULT '#38bdf8',
                         apps_json TEXT NOT NULL DEFAULT '[]',
@@ -291,8 +457,50 @@ class McrDatabase:
                     );
                     CREATE INDEX IF NOT EXISTS idx_flags_status_agent ON flags(status, agent_id, created_at DESC);
                     CREATE INDEX IF NOT EXISTS idx_flags_proposal ON flags(proposal_id);
+
+                    CREATE TABLE IF NOT EXISTS anime_watchlist (
+                        id TEXT PRIMARY KEY,
+                        raw_title TEXT NOT NULL,
+                        canonical_title TEXT NOT NULL DEFAULT '',
+                        anilist_id INTEGER DEFAULT NULL,
+                        poster_url TEXT NOT NULL DEFAULT '',
+                        poster_file TEXT NOT NULL DEFAULT '',
+                        track_status TEXT NOT NULL DEFAULT 'tracking',
+                        airing_status TEXT NOT NULL DEFAULT 'unknown',
+                        total_episodes INTEGER DEFAULT NULL,
+                        aired_episodes INTEGER NOT NULL DEFAULT 0,
+                        next_airing_ep INTEGER DEFAULT NULL,
+                        next_airing_at INTEGER DEFAULT NULL,
+                        season_label TEXT NOT NULL DEFAULT '',
+                        owned_episodes_json TEXT NOT NULL DEFAULT '[]',
+                        partial_episodes_json TEXT NOT NULL DEFAULT '[]',
+                        watched_episodes INTEGER NOT NULL DEFAULT 0,
+                        sanitized INTEGER NOT NULL DEFAULT 0,
+                        notes TEXT NOT NULL DEFAULT '',
+                        created_at TEXT NOT NULL,
+                        updated_at TEXT NOT NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_anime_status ON anime_watchlist(track_status, updated_at DESC);
+
+                    CREATE TABLE IF NOT EXISTS executive_notices (
+                        id TEXT PRIMARY KEY,
+                        dedup_key TEXT UNIQUE,
+                        agent_id TEXT NOT NULL,
+                        severity TEXT NOT NULL DEFAULT 'info',
+                        title TEXT NOT NULL,
+                        body TEXT NOT NULL,
+                        related_agent TEXT NOT NULL DEFAULT '',
+                        proposal_id TEXT NOT NULL DEFAULT '',
+                        status TEXT NOT NULL DEFAULT 'unread',
+                        created_at TEXT NOT NULL
+                    );
+                    CREATE INDEX IF NOT EXISTS idx_exec_status ON executive_notices(status, created_at DESC);
                     """
                 )
+                # Safe column migration for existing mcrcore.db files (preserves all 100+ applied records!)
+                cols = {r["name"] for r in conn.execute("PRAGMA table_info(agents)").fetchall()}
+                if "mailbox" not in cols:
+                    conn.execute("ALTER TABLE agents ADD COLUMN mailbox TEXT NOT NULL DEFAULT 'life'")
                 conn.commit()
             finally:
                 conn.close()
@@ -308,26 +516,33 @@ class McrDatabase:
                         conn.execute(
                             """
                             INSERT INTO agents (
-                                id, name, title, department, accent, apps_json, authority_tier,
+                                id, name, title, mailbox, department, accent, apps_json, authority_tier,
                                 model, batch_size, pending_cap, daily_token_cap, min_network,
                                 interval_min, enabled, mission, created_at, updated_at
-                            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                             """,
                             (
-                                ag["id"], ag["name"], ag["title"], ag["department"], ag["accent"],
+                                ag["id"], ag["name"], ag["title"], ag.get("mailbox", "life"),
+                                ag["department"], ag["accent"],
                                 json.dumps(ag["apps"]), ag["authority_tier"], ag["model"],
                                 ag["batch_size"], ag["pending_cap"], ag["daily_token_cap"],
                                 ag["min_network"], ag["interval_min"], ag["enabled"],
                                 ag["mission"], now, now,
                             ),
                         )
-                # Migrate deprecated Groq model ids cleanly & ensure hunter can run offline disk checks
+                    else:
+                        # Keep mailbox & updated mission/apps aligned cleanly without overwriting user custom batch/caps!
+                        conn.execute(
+                            "UPDATE agents SET mailbox = ?, title = ?, apps_json = ?, mission = ? WHERE id = ?",
+                            (ag.get("mailbox", "life"), ag["title"], json.dumps(ag["apps"]), ag["mission"], ag["id"]),
+                        )
+                # Migrate deprecated Groq model ids cleanly & ensure hunter/atlas offline-safe defaults
                 conn.execute(
                     "UPDATE agents SET model = 'qwen/qwen3.8-27b', updated_at = ? WHERE model = 'llama-3.1-8b-instant'",
                     (now,),
                 )
                 conn.execute(
-                    "UPDATE agents SET min_network = 'offline', updated_at = ? WHERE id = 'hunter' AND min_network = 'normal'",
+                    "UPDATE agents SET min_network = 'offline', updated_at = ? WHERE id IN ('hunter', 'atlas') AND min_network = 'normal'",
                     (now,),
                 )
                 # Default scheduler setting: gentle patient drip ON
@@ -383,6 +598,7 @@ class McrDatabase:
             "id": aid,
             "name": r["name"],
             "title": r["title"],
+            "mailbox": r["mailbox"] if "mailbox" in r.keys() else "life",
             "department": r["department"],
             "accent": r["accent"],
             "apps": json.loads(r["apps_json"] or "[]"),
@@ -691,17 +907,29 @@ class McrDatabase:
             "applied_at": r["applied_at"],
         }
 
-    def list_proposals(self, status: str = "pending", agent_id: str = "", limit: int = 80) -> List[Dict[str, Any]]:
+    def list_proposals(
+        self,
+        status: str = "pending",
+        agent_id: str = "",
+        mailbox: str = "",
+        limit: int = 80,
+    ) -> List[Dict[str, Any]]:
         clauses = []
         params: List[Any] = []
         if status and status != "all":
-            clauses.append("status = ?")
+            clauses.append("p.status = ?")
             params.append(status)
         if agent_id:
-            clauses.append("agent_id = ?")
+            clauses.append("p.agent_id = ?")
             params.append(agent_id)
+        if mailbox and mailbox != "all":
+            clauses.append("a.mailbox = ?")
+            params.append(mailbox)
         where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
-        sql = f"SELECT * FROM proposals{where} ORDER BY created_at DESC LIMIT ?"
+        sql = (
+            f"SELECT p.* FROM proposals p LEFT JOIN agents a ON a.id = p.agent_id"
+            f"{where} ORDER BY p.created_at DESC LIMIT ?"
+        )
         params.append(max(1, min(300, int(limit))))
         with self._lock:
             conn = self._connect()
@@ -1103,3 +1331,325 @@ class McrDatabase:
                     lines.append(f"  - Snapshot After: `{json.dumps(after, ensure_ascii=False)[:180]}`")
             lines.append("")
         return "\n".join(lines)
+
+    # ---- Departmental Mailboxes Summary ----
+    def mailbox_summary(self) -> List[Dict[str, Any]]:
+        with self._lock:
+            conn = self._connect()
+            try:
+                p_rows = conn.execute(
+                    """
+                    SELECT COALESCE(a.mailbox, 'life') AS mb, COUNT(*) AS c
+                    FROM proposals p LEFT JOIN agents a ON a.id = p.agent_id
+                    WHERE p.status = 'pending'
+                    GROUP BY mb
+                    """
+                ).fetchall()
+                a_rows = conn.execute(
+                    "SELECT mailbox, COUNT(*) AS c FROM agents GROUP BY mailbox"
+                ).fetchall()
+                exec_unread = int(
+                    conn.execute("SELECT COUNT(*) FROM executive_notices WHERE status = 'unread'").fetchone()[0]
+                )
+            finally:
+                conn.close()
+        p_map = {r["mb"]: int(r["c"]) for r in p_rows}
+        a_map = {r["mailbox"]: int(r["c"]) for r in a_rows}
+        out = []
+        for meta in MAILBOX_META:
+            mid = meta["id"]
+            pending = p_map.get(mid, 0)
+            out.append({
+                **meta,
+                "agent_count": a_map.get(mid, 0),
+                "pending_count": pending,
+                "unread_notices": exec_unread if mid == "executive" else 0,
+                "badge_total": pending + (exec_unread if mid == "executive" else 0),
+            })
+        return out
+
+    # ---- Tracked Anime Watchlist (AniRadar Control List) ----
+    def _anime_row_to_dict(self, r: sqlite3.Row) -> Dict[str, Any]:
+        owned = json.loads(r["owned_episodes_json"] or "[]")
+        partial = json.loads(r["partial_episodes_json"] or "[]")
+        aired = int(r["aired_episodes"] or 0)
+        total = r["total_episodes"]
+        # Calculate missing aired episodes cleanly
+        owned_set = {int(x) for x in owned if isinstance(x, (int, float)) or str(x).isdigit()}
+        partial_set = {int(x) for x in partial if isinstance(x, (int, float)) or str(x).isdigit()}
+        upper = aired if aired > 0 else (int(total) if total else 0)
+        missing = [ep for ep in range(1, upper + 1) if ep not in owned_set] if upper > 0 else []
+        return {
+            "id": r["id"],
+            "raw_title": r["raw_title"],
+            "canonical_title": r["canonical_title"] or r["raw_title"],
+            "anilist_id": r["anilist_id"],
+            "poster_url": r["poster_url"],
+            "poster_file": r["poster_file"],
+            "poster_preview": f"/api/preview?file={r['poster_file']}" if r["poster_file"] else "",
+            "track_status": r["track_status"],
+            "airing_status": r["airing_status"],
+            "total_episodes": total,
+            "aired_episodes": aired,
+            "next_airing_ep": r["next_airing_ep"],
+            "next_airing_at": r["next_airing_at"],
+            "season_label": r["season_label"],
+            "owned_episodes": sorted(owned_set),
+            "partial_episodes": sorted(partial_set),
+            "missing_episodes": missing,
+            "watched_episodes": int(r["watched_episodes"] or 0),
+            "sanitized": bool(r["sanitized"]),
+            "notes": r["notes"],
+            "created_at": r["created_at"],
+            "updated_at": r["updated_at"],
+        }
+
+    def list_anime_watchlist(self, status: str = "all") -> List[Dict[str, Any]]:
+        with self._lock:
+            conn = self._connect()
+            try:
+                if status and status != "all":
+                    rows = conn.execute(
+                        "SELECT * FROM anime_watchlist WHERE track_status = ? ORDER BY updated_at DESC",
+                        (status,),
+                    ).fetchall()
+                else:
+                    rows = conn.execute(
+                        """
+                        SELECT * FROM anime_watchlist
+                        ORDER BY CASE track_status
+                            WHEN 'tracking' THEN 0
+                            WHEN 'watching' THEN 1
+                            WHEN 'paused' THEN 2
+                            ELSE 3 END, updated_at DESC
+                        """
+                    ).fetchall()
+            finally:
+                conn.close()
+        return [self._anime_row_to_dict(r) for r in rows]
+
+    def get_anime_watch(self, aid: str) -> Optional[Dict[str, Any]]:
+        with self._lock:
+            conn = self._connect()
+            try:
+                r = conn.execute("SELECT * FROM anime_watchlist WHERE id = ?", (aid,)).fetchone()
+                return self._anime_row_to_dict(r) if r else None
+            finally:
+                conn.close()
+
+    def add_anime_watch(
+        self,
+        raw_title: str,
+        *,
+        track_status: str = "tracking",
+        notes: str = "",
+        watched_episodes: int = 0,
+    ) -> Dict[str, Any]:
+        clean = (raw_title or "").strip()
+        if not clean:
+            raise ValueError("Anime title is required")
+        st = track_status if track_status in ("tracking", "watching", "paused", "completed") else "tracking"
+        now = now_iso()
+        with self._lock:
+            conn = self._connect()
+            try:
+                dup = conn.execute(
+                    "SELECT * FROM anime_watchlist WHERE LOWER(raw_title) = LOWER(?) OR LOWER(canonical_title) = LOWER(?)",
+                    (clean, clean),
+                ).fetchone()
+                if dup:
+                    return self._anime_row_to_dict(dup)
+                aid = f"ani_{uuid.uuid4().hex[:10]}"
+                conn.execute(
+                    """
+                    INSERT INTO anime_watchlist (
+                        id, raw_title, canonical_title, track_status, watched_episodes,
+                        notes, created_at, updated_at
+                    ) VALUES (?, ?, '', ?, ?, ?, ?, ?)
+                    """,
+                    (aid, clean, st, max(0, int(watched_episodes)), (notes or "").strip()[:300], now, now),
+                )
+                conn.commit()
+                r = conn.execute("SELECT * FROM anime_watchlist WHERE id = ?", (aid,)).fetchone()
+                return self._anime_row_to_dict(r)
+            finally:
+                conn.close()
+
+    def update_anime_watch(self, aid: str, patch: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        allowed = {
+            "raw_title", "canonical_title", "anilist_id", "poster_url", "poster_file",
+            "track_status", "airing_status", "total_episodes", "aired_episodes",
+            "next_airing_ep", "next_airing_at", "season_label",
+            "owned_episodes", "partial_episodes", "watched_episodes", "sanitized", "notes",
+        }
+        sets = []
+        vals: List[Any] = []
+        for k, v in patch.items():
+            if k not in allowed:
+                continue
+            if k == "owned_episodes":
+                sets.append("owned_episodes_json = ?")
+                vals.append(json.dumps(sorted({int(x) for x in (v or [])})))
+            elif k == "partial_episodes":
+                sets.append("partial_episodes_json = ?")
+                vals.append(json.dumps(sorted({int(x) for x in (v or [])})))
+            elif k == "sanitized":
+                sets.append("sanitized = ?")
+                vals.append(1 if bool(v) else 0)
+            else:
+                sets.append(f"{k} = ?")
+                vals.append(v)
+        if not sets:
+            return self.get_anime_watch(aid)
+        sets.append("updated_at = ?")
+        vals.append(now_iso())
+        vals.append(aid)
+        with self._lock:
+            conn = self._connect()
+            try:
+                conn.execute(f"UPDATE anime_watchlist SET {', '.join(sets)} WHERE id = ?", vals)
+                conn.commit()
+            finally:
+                conn.close()
+        return self.get_anime_watch(aid)
+
+    def delete_anime_watch(self, aid: str) -> bool:
+        with self._lock:
+            conn = self._connect()
+            try:
+                cur = conn.execute("DELETE FROM anime_watchlist WHERE id = ?", (aid,))
+                conn.commit()
+                return bool(cur.rowcount)
+            finally:
+                conn.close()
+
+    # ---- Executive Manager Notices & Fleet Health Analytics ----
+    def create_executive_notice(
+        self,
+        *,
+        dedup_key: str,
+        agent_id: str,
+        severity: str,
+        title: str,
+        body: str,
+        related_agent: str = "",
+        proposal_id: str = "",
+    ) -> Optional[str]:
+        sev = severity if severity in ("info", "watch", "alert", "opportunity") else "info"
+        nid = f"exec_{uuid.uuid4().hex[:10]}"
+        with self._lock:
+            conn = self._connect()
+            try:
+                exists = conn.execute(
+                    "SELECT id FROM executive_notices WHERE dedup_key = ? AND status = 'unread'",
+                    (dedup_key,),
+                ).fetchone()
+                if exists:
+                    return None
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO executive_notices
+                        (id, dedup_key, agent_id, severity, title, body, related_agent, proposal_id, status, created_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'unread', ?)
+                    """,
+                    (nid, dedup_key, agent_id, sev, title[:140], body[:600], related_agent, proposal_id, now_iso()),
+                )
+                conn.commit()
+                return nid
+            finally:
+                conn.close()
+
+    def list_executive_notices(self, status: str = "unread", limit: int = 40) -> List[Dict[str, Any]]:
+        with self._lock:
+            conn = self._connect()
+            try:
+                if status and status != "all":
+                    rows = conn.execute(
+                        "SELECT * FROM executive_notices WHERE status = ? ORDER BY created_at DESC LIMIT ?",
+                        (status, limit),
+                    ).fetchall()
+                else:
+                    rows = conn.execute(
+                        "SELECT * FROM executive_notices ORDER BY created_at DESC LIMIT ?",
+                        (limit,),
+                    ).fetchall()
+            finally:
+                conn.close()
+        return [dict(r) for r in rows]
+
+    def ack_executive_notice(self, notice_id: str = "") -> int:
+        with self._lock:
+            conn = self._connect()
+            try:
+                if notice_id:
+                    cur = conn.execute("UPDATE executive_notices SET status = 'ack' WHERE id = ?", (notice_id,))
+                else:
+                    cur = conn.execute("UPDATE executive_notices SET status = 'ack' WHERE status = 'unread'")
+                conn.commit()
+                return int(cur.rowcount or 0)
+            finally:
+                conn.close()
+
+    def agent_health_matrix(self) -> List[Dict[str, Any]]:
+        """Fleet-wide performance scorecard used by Overseer, Auditor & the Executive Mailbox UI."""
+        agents = self.list_agents()
+        with self._lock:
+            conn = self._connect()
+            try:
+                p_stats = conn.execute(
+                    "SELECT agent_id, status, COUNT(*) AS c FROM proposals GROUP BY agent_id, status"
+                ).fetchall()
+                r_stats = conn.execute(
+                    """
+                    SELECT agent_id,
+                           COUNT(*) AS total_runs,
+                           SUM(CASE WHEN status='error' THEN 1 ELSE 0 END) AS err_runs,
+                           SUM(CASE WHEN status='completed' AND proposals_created=0 THEN 1 ELSE 0 END) AS empty_runs,
+                           SUM(prompt_tokens + completion_tokens) AS all_tokens
+                    FROM runs GROUP BY agent_id
+                    """
+                ).fetchall()
+            finally:
+                conn.close()
+
+        pm: Dict[str, Dict[str, int]] = {}
+        for r in p_stats:
+            pm.setdefault(r["agent_id"], {})[r["status"]] = int(r["c"])
+        rm = {r["agent_id"]: dict(r) for r in r_stats}
+
+        out = []
+        for ag in agents:
+            aid = ag["id"]
+            ps = pm.get(aid, {})
+            rs = rm.get(aid, {})
+            app = ps.get("applied", 0)
+            rej = ps.get("rejected", 0)
+            decided = app + rej
+            approval_pct = round((app / decided) * 100.0, 1) if decided > 0 else 100.0
+            fl = ag.get("flags") or {"green": 0, "yellow": 0, "red": 0, "total": 0}
+            health = "healthy"
+            if ag["last_status"] == "error" or fl["red"] >= 2 or (decided >= 4 and approval_pct < 55):
+                health = "attention"
+            elif ag["pending_count"] >= ag["pending_cap"] or fl["red"] >= 1 or (rs.get("err_runs") or 0) > 0:
+                health = "watch"
+            out.append({
+                "id": aid,
+                "name": ag["name"],
+                "mailbox": ag["mailbox"],
+                "accent": ag["accent"],
+                "enabled": ag["enabled"],
+                "last_status": ag["last_status"],
+                "last_run_at": ag["last_run_at"],
+                "pending": ag["pending_count"],
+                "pending_cap": ag["pending_cap"],
+                "applied": app,
+                "rejected": rej,
+                "approval_pct": approval_pct,
+                "total_runs": int(rs.get("total_runs") or 0),
+                "err_runs": int(rs.get("err_runs") or 0),
+                "tokens_today": ag["tokens_today"],
+                "daily_token_cap": ag["daily_token_cap"],
+                "flags": fl,
+                "health": health,
+            })
+        return out

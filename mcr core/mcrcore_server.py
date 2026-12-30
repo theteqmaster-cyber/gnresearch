@@ -140,21 +140,53 @@ class McrHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/health":
-            self._send_json({"ok": True, "service": "MCR Core", "version": "1.0.0", "groq_configured": llm.configured})
+            self._send_json({"ok": True, "service": "MCR Core", "version": "2.0.0", "groq_configured": llm.configured})
             return
 
         if path == "/api/overview":
             self._send_json({
                 "ok": True,
-                "version": "1.0.0",
+                "version": "2.0.0",
                 "groq_configured": llm.configured,
                 "drip_enabled": bool(db.get_setting("drip_enabled", True)),
                 "network": net.probe(max_age_sec=600),
                 "tokens": db.token_summary_today(),
                 "flags": db.flag_metrics(),
                 "pending_total": db.count_pending(),
+                "mailboxes": db.mailbox_summary(),
+                "anime_tracked_count": len(db.list_anime_watchlist()),
                 "agents": db.list_agents(),
                 "ecosystem": runner.ecosystem_snapshot(),
+            })
+            return
+
+        if path == "/api/mailboxes":
+            self._send_json({"ok": True, "mailboxes": db.mailbox_summary()})
+            return
+
+        if path == "/api/executive":
+            st = qs.get("status", ["unread"])[0]
+            self._send_json({
+                "ok": True,
+                "notices": db.list_executive_notices(status=st, limit=40),
+                "health_matrix": db.agent_health_matrix(),
+                "flags": db.flag_metrics(),
+                "tokens": db.token_summary_today(),
+            })
+            return
+
+        if path == "/api/mread/focus":
+            self._send_json(runner.get_mread_focus())
+            return
+
+        if path == "/api/anime/watchlist":
+            st = qs.get("status", ["all"])[0]
+            disk = runner.get_kiri_anime_disk_state()
+            self._send_json({
+                "ok": True,
+                "items": db.list_anime_watchlist(status=st),
+                "kiri_completed": disk["completed"],
+                "kiri_partials": disk["partials"],
             })
             return
 
@@ -165,10 +197,11 @@ class McrHandler(BaseHTTPRequestHandler):
         if path == "/api/proposals":
             status = qs.get("status", ["pending"])[0]
             aid = qs.get("agent_id", [""])[0]
+            mb = qs.get("mailbox", [""])[0]
             limit = int(qs.get("limit", ["80"])[0] or 80)
             self._send_json({
                 "ok": True,
-                "proposals": db.list_proposals(status=status, agent_id=aid, limit=limit),
+                "proposals": db.list_proposals(status=status, agent_id=aid, mailbox=mb, limit=limit),
                 "pending_total": db.count_pending(),
             })
             return
@@ -337,6 +370,45 @@ class McrHandler(BaseHTTPRequestHandler):
             self._send_json(res, code=200 if res.get("ok") else 400)
             return
 
+        if path == "/api/executive/ack":
+            nid = str(body.get("notice_id") or "").strip()
+            cnt = db.ack_executive_notice(notice_id=nid)
+            self._send_json({"ok": True, "acknowledged": cnt})
+            return
+
+        if path == "/api/anime/watchlist/add":
+            title = str(body.get("raw_title") or body.get("title") or "").strip()
+            if not title:
+                self._send_json({"ok": False, "error": "Anime title is required"}, code=400)
+                return
+            item = db.add_anime_watch(
+                title,
+                track_status=str(body.get("track_status") or "tracking"),
+                notes=str(body.get("notes") or ""),
+                watched_episodes=int(body.get("watched_episodes") or 0),
+            )
+            self._send_json({"ok": True, "item": item})
+            return
+
+        if path == "/api/anime/watchlist/update":
+            aid = str(body.get("id") or "").strip()
+            upd = db.update_anime_watch(aid, body)
+            if not upd:
+                self._send_json({"ok": False, "error": "Tracked anime not found"}, code=404)
+            else:
+                self._send_json({"ok": True, "item": upd})
+            return
+
+        if path == "/api/anime/watchlist/delete":
+            aid = str(body.get("id") or "").strip()
+            ok = db.delete_anime_watch(aid)
+            self._send_json({"ok": ok, "id": aid}, code=200 if ok else 404)
+            return
+
+        if path == "/api/anime/watchlist/import_mflix":
+            self._send_json(runner.import_mflix_anime())
+            return
+
         if path == "/api/network/probe":
             self._send_json({"ok": True, "network": net.probe(force=True)})
             return
@@ -359,7 +431,7 @@ class McrHandler(BaseHTTPRequestHandler):
 def main() -> None:
     threading.Thread(target=_drip_scheduler_loop, name="mcr-drip-scheduler", daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), McrHandler)
-    print(f"[MCR Core v1.0] Live on http://127.0.0.1:{PORT} (5 Founding Sleeping Specialists + Patient Drip)", flush=True)
+    print(f"[MCR Core v2.0] Live on http://127.0.0.1:{PORT} (12 Sleeping Specialists • 5 Departmental Mailboxes)", flush=True)
     srv.serve_forever()
 
 
