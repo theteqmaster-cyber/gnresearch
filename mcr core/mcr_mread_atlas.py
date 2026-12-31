@@ -919,8 +919,17 @@ def run_atlas(runner: Any, agent: Dict[str, Any], run_id: str, net_snap: Dict[st
 
     picked = 0
     sources_used: Dict[str, int] = {}
+    pt_total = 0
+    ct_total = 0
+    vision_model_used = ""
+    vision_rejected = 0
+    batch_t0 = time.monotonic()
+
     for offset in range(len(interleaved)):
         if picked >= limit:
+            break
+        if (time.monotonic() - batch_t0) > 42.0 and picked > 0:
+            trace.append({"step": "time_budget_stop", "picked": picked})
             break
         c_idx = (start_idx + offset) % len(interleaved)
         concept = interleaved[c_idx]
@@ -929,7 +938,7 @@ def run_atlas(runner: Any, agent: Dict[str, Any], run_id: str, net_snap: Dict[st
         norm_c = _norm_code(course_code)
 
         # Pick preferred provider sequence for this slot so every batch spans multiple sources
-        if net_tier == "offline":
+        if net_tier == "offline" or (time.monotonic() - batch_t0) > 32.0:
             order = ["Local Schematic"]
         else:
             order = online_orders[(start_idx + picked) % len(online_orders)]
@@ -937,8 +946,15 @@ def run_atlas(runner: Any, agent: Dict[str, Any], run_id: str, net_snap: Dict[st
         chosen = None
         w_out = h_out = 0
         prev_name = ""
+        vision_note = ""
+        vision_conf = 0.87
+        ext_tries = 0
 
         for prov in order:
+            if prov != "Local Schematic":
+                if ext_tries >= 2 or (time.monotonic() - batch_t0) > 36.0:
+                    continue
+                ext_tries += 1
             if prov == "Local Schematic":
                 slug = hashlib.sha1(f"schematic:{norm_c}:{concept['title']}".encode()).hexdigest()[:10]
                 dedup_check = f"local://mcr_atlas/schematic/{slug}"
@@ -946,6 +962,8 @@ def run_atlas(runner: Any, agent: Dict[str, Any], run_id: str, net_snap: Dict[st
                     continue
                 prev_name = f"atlas_sch_{slug}.png"
                 w_out, h_out = _render_local_schematic(concept, PREVIEW_DIR / prev_name)
+                vision_conf = 0.94
+                vision_note = "Synthesized locally at 1040×620px (0 network)"
                 chosen = {
                     "provider": "Local Schematic",
                     "subsource": f"MCR Core Study Renderer ({course_code})",
@@ -967,8 +985,54 @@ def run_atlas(runner: Any, agent: Dict[str, Any], run_id: str, net_snap: Dict[st
             if hit and hit.get("raw"):
                 slug = hashlib.sha1(hit["url"].encode()).hexdigest()[:10]
                 prev_name = f"atlas_{prov.lower()[:3]}_{slug}.png"
-                dims = _save_white_paper_png(hit["raw"], PREVIEW_DIR / prev_name)
+                prev_path = PREVIEW_DIR / prev_name
+                dims = _save_white_paper_png(hit["raw"], prev_path)
                 if dims:
+                    # Gemini Free-Tier Vision QA Gate: inspect external Openverse/Wikipedia/Wikimedia pixels
+                    # BEFORE staging so Zoom screenshots, random faces, or off-topic photos are rejected!
+                    if getattr(runner, "llm", None) and runner.llm.gemini_configured:
+                        rem_bud = runner._remaining_budget(agent)
+                        try:
+                            v_bytes = prev_path.read_bytes()
+                            vres = runner.llm.inspect_image_json(
+                                image_bytes=v_bytes,
+                                mime_type="image/png",
+                                budget_remaining=rem_bud,
+                                max_tokens=160,
+                                prompt=(
+                                    f"Evaluate this candidate study image for university course '{course_code} ({concept['course_name']})' "
+                                    f"on topic '{concept['title']}'. "
+                                    "REJECT webcam/Zoom/video-call screenshots, stock photos of people, dark blurry screenshots, or unrelated photos. "
+                                    "ACCEPT ONLY crisp educational diagrams, architecture schematics, math/graph plots, flowcharts, or clear technical charts. "
+                                    'Return ONLY JSON: {"accept": true/false, "score": 0-100, "reason": "concise 1-sentence reason"}'
+                                ),
+                            )
+                            pt_total += int(vres.get("prompt_tokens") or 0)
+                            ct_total += int(vres.get("completion_tokens") or 0)
+                            if vres.get("model"):
+                                vision_model_used = vres["model"]
+                            if vres.get("ok") and isinstance(vres.get("data"), dict):
+                                vdata = vres["data"]
+                                accepted = bool(vdata.get("accept"))
+                                vscore = int(vdata.get("score") or 0)
+                                vreason = str(vdata.get("reason") or "").strip()
+                                if (not accepted) or vscore < 58:
+                                    vision_rejected += 1
+                                    trace.append({
+                                        "step": "vision_qa_reject",
+                                        "course": course_code,
+                                        "provider": prov,
+                                        "score": vscore,
+                                        "reason": vreason[:140],
+                                    })
+                                    prev_path.unlink(missing_ok=True)
+                                    existing_urls.add(hit["url"])
+                                    continue
+                                vision_conf = round(max(0.65, min(0.99, vscore / 100.0)), 2)
+                                vision_note = f"👁 Gemini Vision QA ({vscore}/100): {vreason[:130]}"
+                        except Exception as ve:
+                            trace.append({"step": "vision_qa_warn", "err": str(ve)[:100]})
+
                     w_out, h_out = dims
                     chosen = {
                         **hit,
@@ -981,6 +1045,12 @@ def run_atlas(runner: Any, agent: Dict[str, Any], run_id: str, net_snap: Dict[st
             continue
 
         prov_name = chosen["provider"]
+        vnote_full = f"Source: {prov_name} ({chosen['subsource']}) • Active Focus Course: {course_code}."
+        if vision_note:
+            vnote_full += f" {vision_note}"
+        else:
+            vnote_full += " Verify clarity before filing into StudyVault/mread_media."
+
         pid = runner.db.create_proposal(
             dedup_key=chosen["dedup_key"],
             run_id=run_id,
@@ -992,11 +1062,8 @@ def run_atlas(runner: Any, agent: Dict[str, Any], run_id: str, net_snap: Dict[st
                 f"{prov_name} visual ({w_out}×{h_out}px) strictly for active Zwanane Focus Room course "
                 f"'{course_code} — {concept['course_name']}'."
             ),
-            confidence=0.92 if prov_name == "Local Schematic" else 0.87,
-            verify_note=(
-                f"Source: {prov_name} ({chosen['subsource']}) • Active Focus Course: {course_code}. "
-                "Verify clarity before filing into StudyVault/mread_media."
-            ),
+            confidence=vision_conf,
+            verify_note=vnote_full,
             risk_level="low",
             preview_image=f"/api/preview?file={prev_name}",
             before={
@@ -1028,18 +1095,19 @@ def run_atlas(runner: Any, agent: Dict[str, Any], run_id: str, net_snap: Dict[st
 
     cursor["focus_idx"] = (start_idx + max(1, picked)) % max(1, len(interleaved))
     src_str = ", ".join(f"{k}: {v}" for k, v in sources_used.items()) or "none new"
+    rej_str = f"; Gemini Vision filtered out {vision_rejected} low-quality image(s)" if vision_rejected else ""
     summary = (
         f"Zwanane Focus-only scan ({len(active_courses)} active courses, {legacy_skipped} legacy skipped): "
-        f"staged {created} multi-source visual(s) ({src_str})."
+        f"staged {created} multi-source visual(s) ({src_str}){rej_str}."
     )
-    trace.append({"step": "staged", "sources_used": sources_used, "proposals": created})
+    trace.append({"step": "staged", "sources_used": sources_used, "vision_rejected": vision_rejected, "proposals": created})
     return {
         "apps_read": ["zwanane", "nserver", "mread"],
         "items_scanned": scanned,
         "proposals_created": created,
-        "model": "",
-        "prompt_tokens": 0,
-        "completion_tokens": 0,
+        "model": vision_model_used,
+        "prompt_tokens": pt_total,
+        "completion_tokens": ct_total,
         "est_cost_usd": 0.0,
         "summary": summary,
         "trace": trace,

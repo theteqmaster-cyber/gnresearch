@@ -390,7 +390,8 @@
     <div class="status-strip">
       <button type="button" class="pill btn-pill sky" id="netPill" title="Click to re-probe TelOne network tier">📡 Net: --</button>
       <button type="button" class="pill btn-pill ok" id="dripPill" title="Toggle calm background patient drip">💧 Drip: ON</button>
-      <span class="pill purple" id="tokPill" title="Today's Groq Token Spend">⚡ 0 / 50k</span>
+      <span class="pill cyan" id="visionPill" style="display:none" title="Google AI Studio Free Tier Vision QA & Public Fallback active">👁 Vision QA</span>
+      <span class="pill purple" id="tokPill" title="Today's AI Token Spend">⚡ 0 / 50k</span>
       <button type="button" class="pill btn-pill" id="flagPill" title="Open Update &amp; Maintenance Flag Notes">🚩 0🟢 0🟡 0🔴</button>
       <a href="/" class="pill btn-pill" style="text-decoration:none">← Gateway</a>
     </div>
@@ -749,6 +750,17 @@
       const dp = document.getElementById('dripPill');
       dp.textContent = d.drip_enabled ? '💧 Drip: ON' : '⏸ Drip: PAUSED';
       dp.className = 'pill btn-pill ' + (d.drip_enabled ? 'ok' : 'warn');
+
+      const vp = document.getElementById('visionPill');
+      if (vp) {
+        const prov = d.providers || {};
+        if (d.gemini_configured || prov.vision_ready) {
+          vp.style.display = 'inline-flex';
+          vp.title = `Gemini Free Tier Vision QA active (${prov.vision_model || 'gemini-3.5-flash-lite'}) — strictly public media only`;
+        } else {
+          vp.style.display = 'none';
+        }
+      }
 
       const t = d.tokens || {};
       const tokK = ((t.tokens_today || 0) / 1000).toFixed(1);

@@ -7,9 +7,9 @@
   "completion_pct": 95,
   "summary": "Live local-first, authority-gated 12-agent operating kernel on the Main Linux Gateway (127.0.0.1:8787 & /mcrcore/) organized into 5 purpose-built Departmental Mailboxes (Executive, Anime Studio, MSpot, mRead Focus, Life & Ops) with Patient Drip, Flag Notes, and 1-click Rollback.",
   "problem": "A single flat agent inbox floods quickly across domains, mRead's Atlas was pulling diagrams only from Wikimedia Commons across 55 legacy courses instead of active Zwanane Focus courses, anime airing/sanitization/Kiri fetching/organization/progress lacked a guided visual pipeline, and worker agents needed executive oversight.",
-  "solution": "Upgraded MCR Core to 12 Sleeping Specialists across 5 custom-UI Mailboxes: Executive Managers (Overseer & Auditor) with a 12-agent Fleet Health Radar & briefings; a 5-agent Tracked Anime Studio (AniRadar, AniScout, AniDispatch, AniArchivist, AniCurator) guided strictly by an editable AniList-synced watchlist + Kiri/MFlix bridge; Zwanane Focus-Room-only multi-source Atlas (Openverse, Wikipedia, Wikimedia, Local High-DPI Schematics); MSpot Health + Kiri Music Wishlist (Sleeve & Hunter); and Life & Ops (Reserve & Chronos).",
-  "stack": ["Python", "SQLite", "Pillow", "Groq API", "AniList GraphQL", "Openverse API", "Kiri Engine", "aria2c", "REST API", "HTML/CSS/JS", "PHP", "systemd"],
-  "impact": "Live systemd service (mcrcore.service v2.0.0) serving 12 agents across 5 custom Mailboxes with 100+ user-authorized writes preserved, 4 active Zwanane Focus courses filtered (51 legacy skipped) with multi-source visuals, 9 tracked local anime synced with AniList posters/episode pills/partial detection, and 0px Firefox UI overflow across all Mailboxes.",
+  "solution": "Upgraded MCR Core to 12 Sleeping Specialists across 5 custom-UI Mailboxes backed by a privacy-tagged multi-provider AI router (Groq for private notes/finances + Google AI Studio Free Tier gemini-3.5-flash-lite/gemini-4-hydrogen for public fallback and real multimodal Vision QA): Executive Managers (Overseer & Auditor), 5-agent Tracked Anime Studio, Zwanane Focus-Room-only multi-source Vision-verified Atlas, MSpot Health + Kiri Music Wishlist, and Life & Ops.",
+  "stack": ["Python", "SQLite", "Pillow", "Groq API", "Gemini AI Studio API", "AniList GraphQL", "Openverse API", "Kiri Engine", "aria2c", "REST API", "HTML/CSS/JS", "PHP", "systemd"],
+  "impact": "Live systemd service (mcrcore.service v2.0.0) serving 12 agents across 5 custom Mailboxes with 100+ user-authorized writes preserved, privacy-gated Groq + Gemini Free Tier Vision QA active on Atlas, 4 active Zwanane Focus courses filtered (51 legacy skipped), 9 tracked anime synced with AniList posters/episode pills, and 0px Firefox UI overflow.",
   "key_files": [
     "MCR_CORE_BLUEPRINT.md",
     "mcrcore_server.py",
@@ -29,5 +29,5 @@
     "Build Stage 2 native Flutter Mobile App connected to the /mcrcore/api.php v2.0 Mailbox REST API"
   ],
   "tags": ["mcr-core", "ai-agents", "mailboxes", "executive", "anime", "anilist", "kiri", "mflix", "mspot", "mread", "zwanane-focus", "openverse", "studyvault", "flag-notes", "groq"],
-  "updated_at": "2026-12-30T10:00:00+02:00"
+  "updated_at": "2027-01-01T01:35:00+02:00"
 }

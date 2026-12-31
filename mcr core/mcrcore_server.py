@@ -140,7 +140,14 @@ class McrHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/health":
-            self._send_json({"ok": True, "service": "MCR Core", "version": "2.0.0", "groq_configured": llm.configured})
+            self._send_json({
+                "ok": True,
+                "service": "MCR Core",
+                "version": "2.0.0",
+                "groq_configured": llm.configured,
+                "gemini_configured": llm.gemini_configured,
+                "providers": llm.providers_status(),
+            })
             return
 
         if path == "/api/overview":
@@ -148,6 +155,8 @@ class McrHandler(BaseHTTPRequestHandler):
                 "ok": True,
                 "version": "2.0.0",
                 "groq_configured": llm.configured,
+                "gemini_configured": llm.gemini_configured,
+                "providers": llm.providers_status(),
                 "drip_enabled": bool(db.get_setting("drip_enabled", True)),
                 "network": net.probe(max_age_sec=600),
                 "tokens": db.token_summary_today(),

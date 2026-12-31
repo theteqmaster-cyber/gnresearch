@@ -1071,6 +1071,7 @@ class McrAgentRunner:
                     model=agent["model"],
                     budget_remaining=budget_rem,
                     max_tokens=850,
+                    privacy="public",
                     system_prompt=(
                         "You are Sleeve, a careful African & global music librarian for MSpot (Zimbabwe user: knows Amapiano, "
                         "Zimdancehall/Traditional Zimbabwe, Sungura, Afrobeats, Gospel, HipHop, Pop, Trap, Country, RnB). "
