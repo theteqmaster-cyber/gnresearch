@@ -1,0 +1,105 @@
+{
+  "tasks": [
+    {
+      "id": "3d1127c1-81fc-4708-93e5-c4839f5f47d3",
+      "title": "which is the fastest car in the world assignment",
+      "description": "",
+      "status": "in_progress",
+      "priority": "medium",
+      "tags": "[]",
+      "document_content": "goal is to find which is the fastsed car in the world\n\n",
+      "asset_paths": "[]",
+      "created_at": "2026-10-10T07:12:09.081836",
+      "updated_at": "2026-10-10T07:12:29.920177",
+      "last_session_at": "2026-10-10T07:12:29.908857"
+    },
+    {
+      "id": "task-lead-chandelier",
+      "title": "Write Essay on Antique Chandeliers",
+      "description": "Comprehensive historical and craftsmanship study across 18th-century French, Victorian, and Bohemian crystal chandeliers.",
+      "status": "in_progress",
+      "priority": "high",
+      "tags": "[\"research\",\"essay\",\"antiques\",\"design-history\"]",
+      "document_content": "# Antique Chandeliers: A Study in Craftsmanship and Radiance\n\n## 1. Introduction\nAntique chandeliers represent the confluence of functional illumination and high decorative art. Emerging from simple wooden and iron candle-cross fixtures of the medieval period, the chandelier attained sculptural grandeur in the late 17th and 18th centuries.\n\n## 2. The Golden Eras\n* **Rococo & French Gilt Bronze:** Ornate, asymmetrical leaf scrolls, Ormolu bronze mounts, and teardrop rock crystals.\n* **Bohemian Crystal (18th-19th Century):** The introduction of potash-lime glass enabled deep, faceted cutting that produced extraordinary prism refraction.\n* **Victorian Gasoliers:** Transition from wax candles to piped gas fixtures with etched glass shades.\n\n## 3. Valuation & Identification Markers\nKey markers include hand-cut lead crystal facets with slight manual variations, authentic ormolu patina, and iron pin wiring connecting crystal swag\n",
+      "asset_paths": "[]",
+      "created_at": "2026-10-07T20:21:41.820996",
+      "updated_at": "2026-10-09T20:28:58.738347",
+      "last_session_at": "2026-10-09T19:36:41.820996"
+    },
+    {
+      "id": "4089ee58-1f12-4575-812a-0336bf6e1bc8",
+      "title": "Review System Vault Backup Architecture",
+      "description": "Ensure isolated gnresearch_vault directory replicates properly without OS dependencies.",
+      "status": "in_progress",
+      "priority": "high",
+      "tags": "[\"infrastructure\",\"vault\",\"backup\"]",
+      "document_content": "Target directory structure verified for automated zipping and local snapshots.",
+      "asset_paths": "[]",
+      "created_at": "2026-10-08T20:21:41.820996",
+      "updated_at": "2026-10-09T19:21:41.820996",
+      "last_session_at": null
+    },
+    {
+      "id": "4ba57e06-9629-4842-b1e6-ecb30032d92c",
+      "title": "Configure Atrey 4-Goal Execution Pipeline",
+      "description": "Fine-tune the on-demand evaluator agent prompt for crisp 120-word summary cards.",
+      "status": "in_progress",
+      "priority": "high",
+      "tags": "[\"atrey\",\"assistant\",\"prompting\"]",
+      "document_content": "",
+      "asset_paths": "[]",
+      "created_at": "2026-10-08T20:21:41.820996",
+      "updated_at": "2026-10-09T16:21:41.820996",
+      "last_session_at": null
+    },
+    {
+      "id": "8a939e66-d146-4080-b35e-ea5a253205af",
+      "title": "Benchmark 10,000 Task Virtualized Scrolling",
+      "description": "Verify sub-millisecond SQLite queries and silky 60 FPS viewport rendering with mass data.",
+      "status": "completed",
+      "priority": "high",
+      "tags": "[\"performance\",\"database\",\"fts5\"]",
+      "document_content": "",
+      "asset_paths": "[]",
+      "created_at": "2026-10-05T20:21:41.820996",
+      "updated_at": "2026-10-08T20:21:41.820996",
+      "last_session_at": null
+    },
+    {
+      "id": "574576c1-43af-457e-9836-55d5dfb052cc",
+      "title": "Curate High-Res Reference Diagram Collection",
+      "description": "Catalog 20 authentic Ormolu gilt-bronze fixtures with provenance documentation.",
+      "status": "backlog",
+      "priority": "medium",
+      "tags": "[\"assets\",\"curation\"]",
+      "document_content": "",
+      "asset_paths": "[]",
+      "created_at": "2026-10-06T20:21:41.820996",
+      "updated_at": "2026-10-07T20:21:41.820996",
+      "last_session_at": null
+    }
+  ],
+  "session_logs": [
+    {
+      "id": "29506a65-5b29-499f-a6fd-c65cb81b45fb",
+      "task_id": "3d1127c1-81fc-4708-93e5-c4839f5f47d3",
+      "timestamp": "2026-10-10T07:12:29.908857",
+      "message": "started",
+      "duration_minutes": null
+    },
+    {
+      "id": "2a104265-f086-41a8-81dc-642eac51b9a4",
+      "task_id": "task-lead-chandelier",
+      "timestamp": "2026-10-09T19:36:41.820996",
+      "message": "Synthesized Bohemian crystal cutting notes into Section 2.",
+      "duration_minutes": null
+    },
+    {
+      "id": "811e7198-13c7-4c90-b11d-2800b9bb9c1c",
+      "task_id": "task-lead-chandelier",
+      "timestamp": "2026-10-09T17:21:41.820996",
+      "message": "Created research workspace and gathered primary historical timeline.",
+      "duration_minutes": null
+    }
+  ]
+}

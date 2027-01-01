@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "name": "Old gnresearch (Retired Scratchpad & Grounded AI Archive)",
+  "category": "Inbox & Planned",
+  "subcategory": "Historical Archive",
+  "status": "archived",
+  "completion_pct": 100,
+  "summary": "Read-only archive of legacy gnresearch Scratchpad tasks, Atrey runs, Grounded AI chat transcripts, and SQLite vault backups retired in gnresearch v3.1.",
+  "problem": "Removing redundant Scratchpad and off-context Grounded AI views from gnresearch without losing historical notes, essays, Atrey outputs, or chat logs.",
+  "solution": "Exported all 6 tasks, 3 session logs, 7 Atrey runs, and 26 Grounded AI messages into clean Markdown and JSON files alongside a full vault_backup copy of gnresearch.sqlite.",
+  "stack": ["Markdown", "JSON", "SQLite"],
+  "impact": "100% of legacy gnresearch data preserved offline in human-readable form while allowing the desktop app to shed unused legacy screens and startup overhead.",
+  "key_files": [
+    "REMOVED_FEATURES_BLUEPRINT.md",
+    "legacy_scratchpad_tasks.md",
+    "legacy_atrey_runs.md",
+    "legacy_grounded_ai_history.md"
+  ],
+  "launch_cmd": "",
+  "next_steps": [],
+  "tags": ["archive", "old-gnresearch", "scratchpad", "grounded-ai", "atrey", "backup"],
+  "updated_at": "2027-01-01T09:14:00+02:00"
+}

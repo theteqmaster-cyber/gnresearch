@@ -1,0 +1,2 @@
+# Keep raw local SQLite vault & config backup strictly on disk (never pushed to Git)
+vault_backup/
