@@ -36,7 +36,7 @@ CAPTURES_DIR = BASE_DIR / "captures"
 CAPTURES_DIR.mkdir(parents=True, exist_ok=True)
 
 SERVER_NAME = "isee"
-SERVER_VERSION = "1.1.0"
+SERVER_VERSION = "1.2.0"
 
 TOOLS: List[Dict[str, Any]] = [
     {
@@ -289,6 +289,9 @@ def _list_atspi_windows() -> List[Dict[str, Any]]:
                     pass
                 if w <= 0 or h <= 0:
                     continue
+                # Skip empty GNOME Shell overlay/panel stubs so real desktop windows rank cleanly
+                if app_name.lower() == "gnome-shell" and not title.strip() and (w < 250 or h < 120):
+                    continue
                 wins.append(
                     {
                         "app": app_name,
@@ -316,29 +319,57 @@ def _inspect_atspi_window(query: str = "", max_nodes: int = 120) -> Dict[str, An
     desktop = pyatspi.Registry.getDesktop(0)
     target_win = None
     target_meta: Dict[str, Any] = {}
+    best_score = -10_000
 
     for app in desktop:
         if not app:
             continue
         app_name = str(getattr(app, "name", "") or "")
+        app_low = app_name.lower()
         for win in app:
             if not win:
                 continue
             try:
                 title = str(getattr(win, "name", "") or "")
-                active = bool(win.getState().contains(pyatspi.STATE_ACTIVE))
-                hay = f"{app_name} {title}".lower()
-                if q and q in hay:
+                title_low = title.lower()
+                if app_low == "gnome-shell" and not title.strip():
+                    continue
+                state_set = win.getState()
+                active = bool(state_set.contains(pyatspi.STATE_ACTIVE))
+                if not q:
+                    if active:
+                        target_win = win
+                        target_meta = {"app": app_name, "title": title, "active": active}
+                        best_score = 1000
+                        break
+                    continue
+
+                hay = f"{app_low} {title_low}"
+                if q not in hay:
+                    continue
+                # Rank exact app/title matches above generic IDE windows containing folder names
+                score = 20
+                if title_low == q or app_low == q:
+                    score += 100
+                elif app_low.endswith(f".{q}") or app_low.endswith(f"-{q}"):
+                    score += 85
+                elif q in app_low:
+                    score += 60
+                if title_low.startswith(q):
+                    score += 35
+                if active:
+                    score += 10
+                if any(ide in app_low for ide in ("antigravity", "vscode", "code")) and not any(
+                    k in q for k in ("antigravity", "ide", "code")
+                ):
+                    score -= 30
+                if score > best_score:
+                    best_score = score
                     target_win = win
                     target_meta = {"app": app_name, "title": title, "active": active}
-                    break
-                if not q and active:
-                    target_win = win
-                    target_meta = {"app": app_name, "title": title, "active": active}
-                    break
             except Exception:
                 continue
-        if target_win is not None:
+        if not q and target_win is not None:
             break
 
     if target_win is None:

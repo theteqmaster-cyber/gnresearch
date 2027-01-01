@@ -9,12 +9,10 @@
   "problem": "Antigravity's inbuilt Chrome /browser tool failed on this machine because Chrome/Chromium is not installed (Firefox is primary) and npmjs timeouts break npx-based MCPs, forcing manual desktop and Firefox screenshot pasting.",
   "solution": "Built isee_mcp.py (pure Python stdlib + system PIL, pyatspi, gnome-screenshot, and Firefox 161 Marionette) exposing 6 read-only/local tools (see_screen, see_active_window, list_windows, inspect_window_ui, firefox_inspect, firefox_open) and registered it globally in ~/.gemini/config/mcp_config.json.",
   "stack": ["Python", "MCP", "Mozilla Firefox", "Marionette", "GNOME Wayland", "AT-SPI2", "PIL"],
-  "impact": "Verified end-to-end via MCP stdio JSON-RPC: silent 1280x720 Wayland desktop capture (161 KB), 7 live windows via AT-SPI2, and isolated Firefox 161 Gecko render + DOM/overflow inspection of Wakina Music Hub (83 KB, 0px overflow) with zero npm/Chrome dependencies.",
+  "impact": "v1.2.0 live globally in ~/.gemini/config/mcp_config.json with ranked app/title AT-SPI2 matching (so query='gnresearch' hits com.mphatic.gnresearch instead of IDE windows), gnome-shell overlay filtering, and isolated Firefox 161 Gecko render + DOM/overflow inspection with zero npm/Chrome dependencies.",
   "key_files": ["isee_mcp.py", "README.md", "RESEARCH_ASSESSMENT.md", ".gnresearch.json"],
   "launch_cmd": "python3 isee_mcp.py",
-  "next_steps": [
-    "Click '...' -> 'MCP Servers' -> Refresh (or reload Antigravity IDE) so the newly registered 'isee' MCP tools appear live in chat"
-  ],
+  "next_steps": [],
   "tags": ["isee-my-screen", "mcp", "firefox", "marionette", "wayland", "gnome", "at-spi", "desktop-vision", "antigravity"],
-  "updated_at": "2026-12-28T00:11:00+02:00"
+  "updated_at": "2027-01-01T09:15:00+02:00"
 }
