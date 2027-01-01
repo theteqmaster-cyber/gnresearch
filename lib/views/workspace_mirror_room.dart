@@ -15,6 +15,7 @@ enum MirrorViewMode { bento, table, kanban }
 class WorkspaceMirrorRoom extends StatefulWidget {
   final String? initialSelectedFolder;
   final String? initialCategoryFilter;
+  final ValueChanged<WorkspaceProject> onExpandProject;
   final VoidCallback onOpenQLinker;
   final ValueChanged<String>? onToast;
 
@@ -22,6 +23,7 @@ class WorkspaceMirrorRoom extends StatefulWidget {
     super.key,
     this.initialSelectedFolder,
     this.initialCategoryFilter,
+    required this.onExpandProject,
     required this.onOpenQLinker,
     this.onToast,
   });
@@ -427,9 +429,13 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
                                 _selectedFolder = pr.folderName;
                                 if (_mode == MirrorViewMode.kanban) _mode = MirrorViewMode.bento;
                               }),
+                              onDoubleTap: () {
+                                setState(() => _selectedFolder = pr.folderName);
+                                widget.onExpandProject(pr);
+                              },
                               borderRadius: BorderRadius.circular(10),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
                                 decoration: BoxDecoration(
                                   color: isSel ? cc.withValues(alpha: 0.14) : p.bg.withValues(alpha: 0.72),
                                   borderRadius: BorderRadius.circular(10),
@@ -450,6 +456,7 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Column(
+                                        mainAxisSize: MainAxisSize.min,
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text(
@@ -459,16 +466,19 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
                                             style: TextStyle(
                                               fontSize: 11.6,
                                               fontWeight: FontWeight.w700,
+                                              height: 1.25,
                                               color: p.textPrimary,
                                             ),
                                           ),
+                                          const SizedBox(height: 2),
                                           Text(
                                             '${pr.completionPct}% · ${WorkspaceTelemetryService.formatRelativeTime(pr.lastModified)}',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
-                                              fontSize: 9.8,
+                                              fontSize: 10,
                                               fontFamily: 'monospace',
+                                              height: 1.2,
                                               color: p.textMuted,
                                             ),
                                           ),
@@ -648,6 +658,7 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
                         child: selected != null
                             ? ProjectDossierPane(
                                 project: selected,
+                                onExpand: () => widget.onExpandProject(selected!),
                                 onToast: _toast,
                               )
                             : Center(
@@ -710,6 +721,10 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
               },
               child: InkWell(
                 onTap: () => setState(() => _selectedFolder = pr.folderName),
+                onDoubleTap: () {
+                  setState(() => _selectedFolder = pr.folderName);
+                  widget.onExpandProject(pr);
+                },
                 borderRadius: BorderRadius.circular(14),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 140),
@@ -895,6 +910,10 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
                 final accent = p.categoryColor(pr.category);
                 return InkWell(
                   onTap: () => setState(() => _selectedFolder = pr.folderName),
+                  onDoubleTap: () {
+                    setState(() => _selectedFolder = pr.folderName);
+                    widget.onExpandProject(pr);
+                  },
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
@@ -1154,12 +1173,12 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
                                         ),
                                       ),
                                       InkWell(
-                                        onTap: () => setState(() {
-                                          _selectedFolder = pr.folderName;
-                                          _mode = MirrorViewMode.bento;
-                                        }),
+                                        onTap: () {
+                                          setState(() => _selectedFolder = pr.folderName);
+                                          widget.onExpandProject(pr);
+                                        },
                                         child: Text(
-                                          'Inspect →',
+                                          'Expand ↗',
                                           style: TextStyle(
                                             fontSize: 10.5,
                                             fontWeight: FontWeight.w700,
@@ -1179,7 +1198,13 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
                                 child: SizedBox(width: 240, child: Opacity(opacity: 0.9, child: card)),
                               ),
                               childWhenDragging: Opacity(opacity: 0.3, child: card),
-                              child: card,
+                              child: GestureDetector(
+                                onDoubleTap: () {
+                                  setState(() => _selectedFolder = pr.folderName);
+                                  widget.onExpandProject(pr);
+                                },
+                                child: card,
+                              ),
                             );
                           },
                         ),

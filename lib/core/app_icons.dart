@@ -58,4 +58,6 @@ class AppIcons {
   static const IconData git = Icons.commit_rounded;
   static const IconData drop = Icons.upload_file_rounded;
   static const IconData warning = Icons.error_outline_rounded;
+  static const IconData expand = Icons.open_in_full_rounded;
+  static const IconData collapse = Icons.close_fullscreen_rounded;
 }

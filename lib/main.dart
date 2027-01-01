@@ -13,6 +13,7 @@ import 'views/constellation_room.dart';
 import 'views/qlinker_room.dart';
 import 'views/workspace_mirror_room.dart';
 import 'widgets/command_rail.dart';
+import 'widgets/project_dossier_pane.dart';
 import 'widgets/spotlight_overlay.dart';
 
 void main() async {
@@ -57,6 +58,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
   // Cross-room navigation handoff state
   String? _workspaceTargetFolder;
   String? _workspaceCategoryFilter;
+  String? _expandedProjectFolder;
 
   // Floating Toast state
   String? _toastMsg;
@@ -94,6 +96,13 @@ class _MainShellScreenState extends State<MainShellScreen> {
       _workspaceTargetFolder = folderName;
       _workspaceCategoryFilter = 'All';
       _currentRoom = ActiveRoom.workspace;
+    });
+  }
+
+  void _openExpandedProject(WorkspaceProject project) {
+    setState(() {
+      _workspaceTargetFolder = project.folderName;
+      _expandedProjectFolder = project.folderName;
     });
   }
 
@@ -219,7 +228,11 @@ class _MainShellScreenState extends State<MainShellScreen> {
           _showToast('Rescanned ${list.length} folders & live telemetry');
         },
         const SingleActivator(LogicalKeyboardKey.escape): () {
-          if (_spotlightOpen) setState(() => _spotlightOpen = false);
+          if (_spotlightOpen) {
+            setState(() => _spotlightOpen = false);
+          } else if (_expandedProjectFolder != null) {
+            setState(() => _expandedProjectFolder = null);
+          }
         },
       },
       child: Focus(
@@ -323,6 +336,26 @@ class _MainShellScreenState extends State<MainShellScreen> {
                     ),
                   ),
 
+                // Floating Expanded Project Studio Overlay (double-click or Expand icon)
+                if (_expandedProjectFolder != null)
+                  Builder(
+                    builder: (_) {
+                      WorkspaceProject? target;
+                      for (final pr in projects) {
+                        if (pr.folderName == _expandedProjectFolder) {
+                          target = pr;
+                          break;
+                        }
+                      }
+                      if (target == null) return const SizedBox.shrink();
+                      return ProjectExpandedOverlay(
+                        project: target,
+                        onClose: () => setState(() => _expandedProjectFolder = null),
+                        onToast: _showToast,
+                      );
+                    },
+                  ),
+
                 // Floating Ctrl+K Spotlight Overlay
                 if (_spotlightOpen)
                   SpotlightOverlay(
@@ -381,16 +414,17 @@ class _MainShellScreenState extends State<MainShellScreen> {
         return WorkspaceMirrorRoom(
           initialSelectedFolder: _workspaceTargetFolder,
           initialCategoryFilter: _workspaceCategoryFilter,
+          onExpandProject: _openExpandedProject,
           onOpenQLinker: () => setState(() => _currentRoom = ActiveRoom.qlinker),
           onToast: _showToast,
         );
       case ActiveRoom.constellation:
         return ConstellationRoom(
-          onInspectProject: (pr) => _openProjectInWorkspace(pr.folderName),
+          onInspectProject: _openExpandedProject,
         );
       case ActiveRoom.qlinker:
         return QLinkerRoom(
-          onInspectProject: (pr) => _openProjectInWorkspace(pr.folderName),
+          onInspectProject: _openExpandedProject,
           onToast: _showToast,
         );
     }
