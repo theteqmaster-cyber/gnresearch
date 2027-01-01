@@ -6,33 +6,18 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'core/app_icons.dart';
 import 'core/theme.dart';
-import 'models/task_model.dart';
 import 'models/workspace_project.dart';
-import 'services/config_service.dart';
-import 'services/database_service.dart';
-import 'services/rag_index_service.dart';
 import 'services/workspace_mirror_service.dart';
 import 'services/workspace_telemetry_service.dart';
 import 'views/constellation_room.dart';
-import 'views/focus_room.dart';
-import 'views/gallery_room.dart';
-import 'views/grounded_chat_room.dart';
-import 'views/home_launch_room.dart';
-import 'views/library_room.dart';
-import 'views/mission_control_room.dart';
 import 'views/qlinker_room.dart';
 import 'views/workspace_mirror_room.dart';
 import 'widgets/command_rail.dart';
-import 'widgets/hamburger_drawer.dart';
 import 'widgets/spotlight_overlay.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await DatabaseService.instance.initialize();
-  await ConfigService.instance.initialize();
   await WorkspaceMirrorService.instance.initialize();
-  RagIndexService.instance
-      .rebuildFromProjects(WorkspaceMirrorService.instance.projects.value);
   WorkspaceTelemetryService.instance.start();
   runApp(const GnResearchApp());
 }
@@ -64,30 +49,23 @@ class MainShellScreen extends StatefulWidget {
 }
 
 class _MainShellScreenState extends State<MainShellScreen> {
-  ActiveRoom _currentRoom = ActiveRoom.mission;
-  DualWorkspaceMode _focusMode = DualWorkspaceMode.split;
+  ActiveRoom _currentRoom = ActiveRoom.workspace;
   bool _railExpanded = true;
   bool _spotlightOpen = false;
   bool _windowDropHover = false;
 
   // Cross-room navigation handoff state
-  String? _mirrorTargetFolder;
-  String? _mirrorCategoryFilter;
-  String? _chatPinFolder;
+  String? _workspaceTargetFolder;
+  String? _workspaceCategoryFilter;
 
   // Floating Toast state
   String? _toastMsg;
   Timer? _toastTimer;
 
-  // Legacy focus task state
-  TaskModel? _activeTask;
-
   @override
   void initState() {
     super.initState();
-    _loadLegacyState();
     WorkspaceMirrorService.instance.projects.addListener(_onStateChanged);
-    RagIndexService.instance.chunkCount.addListener(_onStateChanged);
     WorkspaceTelemetryService.instance.telemetryByFolder.addListener(_onStateChanged);
   }
 
@@ -95,18 +73,12 @@ class _MainShellScreenState extends State<MainShellScreen> {
   void dispose() {
     _toastTimer?.cancel();
     WorkspaceMirrorService.instance.projects.removeListener(_onStateChanged);
-    RagIndexService.instance.chunkCount.removeListener(_onStateChanged);
     WorkspaceTelemetryService.instance.telemetryByFolder.removeListener(_onStateChanged);
     super.dispose();
   }
 
   void _onStateChanged() {
     if (mounted) setState(() {});
-  }
-
-  void _loadLegacyState() {
-    final recent = DatabaseService.instance.getRecentlyWorkedTasks(limit: 1);
-    if (recent.isNotEmpty) _activeTask = recent.first;
   }
 
   void _showToast(String msg) {
@@ -117,25 +89,11 @@ class _MainShellScreenState extends State<MainShellScreen> {
     });
   }
 
-  void _openProjectInMirror(String folderName) {
+  void _openProjectInWorkspace(String folderName) {
     setState(() {
-      _mirrorTargetFolder = folderName;
-      _mirrorCategoryFilter = 'All';
-      _currentRoom = ActiveRoom.mirror;
-    });
-  }
-
-  void _filterCategoryInMirror(String category) {
-    setState(() {
-      _mirrorCategoryFilter = category;
-      _currentRoom = ActiveRoom.mirror;
-    });
-  }
-
-  void _askAiAboutProject(WorkspaceProject project) {
-    setState(() {
-      _chatPinFolder = project.folderName;
-      _currentRoom = ActiveRoom.chat;
+      _workspaceTargetFolder = folderName;
+      _workspaceCategoryFilter = 'All';
+      _currentRoom = ActiveRoom.workspace;
     });
   }
 
@@ -143,7 +101,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
     if (paths.isEmpty) return;
     final root = WorkspaceMirrorService.instance.workspaceRoot;
 
-    // If user dropped a folder inside gnresearch, scaffold its .gnresearch.json directly!
+    // If user dropped a folder inside gnresearch, scaffold/refresh its .gnresearch.json directly
     for (final raw in paths) {
       if (Directory(raw).existsSync() && p.isWithin(root, raw)) {
         final folderName = p.basename(raw);
@@ -152,9 +110,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             .toList();
         if (match.isNotEmpty) {
           await WorkspaceMirrorService.instance.updateProjectManifest(match.first);
-          RagIndexService.instance
-              .rebuildFromProjects(WorkspaceMirrorService.instance.projects.value);
-          _openProjectInMirror(folderName);
+          _openProjectInWorkspace(folderName);
           _showToast('Scaffolded/refreshed .gnresearch.json for $folderName');
           return;
         }
@@ -214,7 +170,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
             ElevatedButton(
               onPressed: () => Navigator.pop(ctx, true),
               style: ElevatedButton.styleFrom(backgroundColor: pal.emerald, foregroundColor: Colors.white),
-              child: const Text('Drop & Re-Index'),
+              child: const Text('Drop Files'),
             ),
           ],
         ),
@@ -223,10 +179,8 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
     if (ok == true) {
       final n = await WorkspaceMirrorService.instance.dropFilesIntoProject(target, filesOnly);
-      RagIndexService.instance
-          .rebuildFromProjects(WorkspaceMirrorService.instance.projects.value);
-      _openProjectInMirror(target.folderName);
-      _showToast('Added $n file(s) to ${target.folderName}/ & re-indexed BM25');
+      _openProjectInWorkspace(target.folderName);
+      _showToast('Added $n file(s) to ${target.folderName}/');
     }
   }
 
@@ -235,7 +189,6 @@ class _MainShellScreenState extends State<MainShellScreen> {
     final pal = AppTheme.palette;
     final projects = WorkspaceMirrorService.instance.projects.value;
     final manifestCount = projects.where((x) => x.hasManifest).length;
-    final chunkCount = RagIndexService.instance.chunkCount.value;
 
     return CallbackShortcuts(
       bindings: {
@@ -245,42 +198,23 @@ class _MainShellScreenState extends State<MainShellScreen> {
         const SingleActivator(LogicalKeyboardKey.digit1, control: true): () {
           setState(() {
             _spotlightOpen = false;
-            _currentRoom = ActiveRoom.mission;
+            _currentRoom = ActiveRoom.workspace;
           });
         },
         const SingleActivator(LogicalKeyboardKey.digit2, control: true): () {
           setState(() {
             _spotlightOpen = false;
-            _currentRoom = ActiveRoom.mirror;
+            _currentRoom = ActiveRoom.constellation;
           });
         },
         const SingleActivator(LogicalKeyboardKey.digit3, control: true): () {
           setState(() {
             _spotlightOpen = false;
-            _currentRoom = ActiveRoom.constellation;
-          });
-        },
-        const SingleActivator(LogicalKeyboardKey.digit4, control: true): () {
-          setState(() {
-            _spotlightOpen = false;
             _currentRoom = ActiveRoom.qlinker;
           });
         },
-        const SingleActivator(LogicalKeyboardKey.digit5, control: true): () {
-          setState(() {
-            _spotlightOpen = false;
-            _currentRoom = ActiveRoom.chat;
-          });
-        },
-        const SingleActivator(LogicalKeyboardKey.keyM, control: true): () {
-          setState(() => _currentRoom = ActiveRoom.mirror);
-        },
-        const SingleActivator(LogicalKeyboardKey.keyI, control: true): () {
-          setState(() => _currentRoom = ActiveRoom.chat);
-        },
         const SingleActivator(LogicalKeyboardKey.keyR, control: true): () async {
           final list = await WorkspaceMirrorService.instance.rescan();
-          RagIndexService.instance.rebuildFromProjects(list);
           await WorkspaceTelemetryService.instance.refresh();
           _showToast('Rescanned ${list.length} folders & live telemetry');
         },
@@ -301,7 +235,6 @@ class _MainShellScreenState extends State<MainShellScreen> {
             backgroundColor: pal.bg,
             body: Stack(
               children: [
-                // Subtle Obsidian ambient backdrop gradient
                 if (pal.isDark)
                   Positioned.fill(
                     child: IgnorePointer(
@@ -329,7 +262,6 @@ class _MainShellScreenState extends State<MainShellScreen> {
                       expanded: _railExpanded,
                       projectCount: projects.length,
                       manifestCount: manifestCount,
-                      chunkCount: chunkCount,
                       isWatching: WorkspaceMirrorService.instance.isWatching.value,
                       onSelectRoom: (r) => setState(() => _currentRoom = r),
                       onToggleExpanded: () => setState(() => _railExpanded = !_railExpanded),
@@ -376,7 +308,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                                 Icon(AppIcons.drop, size: 22, color: pal.emerald),
                                 const SizedBox(width: 10),
                                 Text(
-                                  'Drop folder to scaffold manifest, or files to file & re-index',
+                                  'Drop folder to scaffold manifest, or files to file directly',
                                   style: TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w700,
@@ -395,8 +327,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
                 if (_spotlightOpen)
                   SpotlightOverlay(
                     onClose: () => setState(() => _spotlightOpen = false),
-                    onSelectProject: (pr) => _openProjectInMirror(pr.folderName),
-                    onAskAi: _askAiAboutProject,
+                    onSelectProject: (pr) => _openProjectInWorkspace(pr.folderName),
                     onJumpRoom: (r) => setState(() => _currentRoom = r),
                   ),
 
@@ -446,68 +377,22 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
   Widget _buildCurrentRoomView() {
     switch (_currentRoom) {
-      case ActiveRoom.mission:
-        return MissionControlRoom(
-          onInspectProject: (pr) => _openProjectInMirror(pr.folderName),
-          onAskAiAboutProject: _askAiAboutProject,
-          onFilterCategoryInMirror: _filterCategoryInMirror,
-          onOpenSpotlight: () => setState(() => _spotlightOpen = true),
-          onOpenConstellation: () => setState(() => _currentRoom = ActiveRoom.constellation),
-          onCreateNewProject: () => setState(() => _currentRoom = ActiveRoom.mirror),
-          onToast: _showToast,
-        );
-      case ActiveRoom.mirror:
+      case ActiveRoom.workspace:
         return WorkspaceMirrorRoom(
-          initialSelectedFolder: _mirrorTargetFolder,
-          initialCategoryFilter: _mirrorCategoryFilter,
-          onAskAiAboutProject: _askAiAboutProject,
+          initialSelectedFolder: _workspaceTargetFolder,
+          initialCategoryFilter: _workspaceCategoryFilter,
           onOpenQLinker: () => setState(() => _currentRoom = ActiveRoom.qlinker),
           onToast: _showToast,
         );
       case ActiveRoom.constellation:
         return ConstellationRoom(
-          onInspectProject: (pr) => _openProjectInMirror(pr.folderName),
-          onAskAiAboutProject: _askAiAboutProject,
+          onInspectProject: (pr) => _openProjectInWorkspace(pr.folderName),
         );
       case ActiveRoom.qlinker:
         return QLinkerRoom(
-          onInspectProject: (pr) => _openProjectInMirror(pr.folderName),
-          onAskAiAboutProject: _askAiAboutProject,
+          onInspectProject: (pr) => _openProjectInWorkspace(pr.folderName),
           onToast: _showToast,
         );
-      case ActiveRoom.chat:
-        return GroundedChatRoom(
-          initialPinnedFolder: _chatPinFolder,
-          onOpenProjectFolder: _openProjectInMirror,
-          onToast: _showToast,
-        );
-      case ActiveRoom.home:
-        return HomeLaunchRoom(
-          onResumeTask: (task) => setState(() {
-            _activeTask = task;
-            _currentRoom = ActiveRoom.focus;
-          }),
-          onOpenLibrary: () => setState(() => _currentRoom = ActiveRoom.library),
-          onOpenGallery: () => setState(() => _currentRoom = ActiveRoom.gallery),
-        );
-      case ActiveRoom.focus:
-        return FocusRoom(
-          activeTask: _activeTask,
-          initialMode: _focusMode,
-          onModeChanged: (mode) => setState(() => _focusMode = mode),
-          onTaskUpdated: (task) => setState(() => _activeTask = task),
-          onBackToHome: () => setState(() => _currentRoom = ActiveRoom.mission),
-        );
-      case ActiveRoom.library:
-        return LibraryRoom(
-          onSelectTask: (task) => setState(() {
-            _activeTask = task;
-            _currentRoom = ActiveRoom.focus;
-          }),
-          onTaskCreated: _loadLegacyState,
-        );
-      case ActiveRoom.gallery:
-        return const GalleryRoom();
     }
   }
 }

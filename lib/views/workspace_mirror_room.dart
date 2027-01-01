@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import '../core/app_icons.dart';
 import '../core/theme.dart';
 import '../models/workspace_project.dart';
-import '../services/rag_index_service.dart';
 import '../services/workspace_mirror_service.dart';
 import '../services/workspace_telemetry_service.dart';
 import '../widgets/lab_brand_mark.dart';
@@ -12,11 +11,10 @@ import '../widgets/project_dossier_pane.dart';
 
 enum MirrorViewMode { bento, table, kanban }
 
-/// gnresearch v3.0 Workspace Mirror — 3-Mode View Switcher (Bento · Table · Kanban) + Tabbed Dossier.
+/// gnresearch v3.1 Unified Workspace Studio — Lab Pulse + Recent Resume + Bento · Table · Kanban + 3-Tab Dossier.
 class WorkspaceMirrorRoom extends StatefulWidget {
   final String? initialSelectedFolder;
   final String? initialCategoryFilter;
-  final ValueChanged<WorkspaceProject> onAskAiAboutProject;
   final VoidCallback onOpenQLinker;
   final ValueChanged<String>? onToast;
 
@@ -24,7 +22,6 @@ class WorkspaceMirrorRoom extends StatefulWidget {
     super.key,
     this.initialSelectedFolder,
     this.initialCategoryFilter,
-    required this.onAskAiAboutProject,
     required this.onOpenQLinker,
     this.onToast,
   });
@@ -41,6 +38,7 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
   String _tableSort = 'updated'; // updated | name | pct | files
   String? _selectedFolder;
   String? _dropHoverFolder;
+  bool _showPulse = true;
 
   @override
   void initState() {
@@ -210,8 +208,6 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
           category: category,
           summary: sumCtrl.text.trim(),
         );
-        RagIndexService.instance
-            .rebuildFromProjects(WorkspaceMirrorService.instance.projects.value);
         setState(() => _selectedFolder = created.folderName);
         _toast('Created ${created.folderName}/ with .gnresearch.json');
       } catch (e) {
@@ -240,6 +236,18 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
 
     final manifestCnt = all.where((x) => x.hasManifest).length;
     final activeCnt = all.where((x) => x.status == 'active').length;
+    final completedCnt = all.where((x) => x.status == 'completed').length;
+    final launchableCnt = all.where((x) => x.launchCmd.isNotEmpty).length;
+    final avgPct = all.isEmpty
+        ? 0
+        : (all.map((x) => x.completionPct).reduce((a, b) => a + b) / all.length).round();
+    final telemetry = WorkspaceTelemetryService.instance.telemetryByFolder.value;
+    final dirtyTotal = WorkspaceTelemetryService.instance.totalDirtyFiles.value;
+    final liveServices = telemetry.values.where((t) => t.hasLiveService).length;
+    final recentTop = (List<WorkspaceProject>.from(all)
+          ..sort((a, b) => b.lastModified.compareTo(a.lastModified)))
+        .take(4)
+        .toList();
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(22, 16, 22, 16),
@@ -256,7 +264,7 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(
-                      'Workspace Mirror',
+                      'Workspace',
                       style: TextStyle(
                         fontSize: 21,
                         fontWeight: FontWeight.w800,
@@ -269,9 +277,54 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
                       color: p.emerald,
                       pulsingDot: true,
                     ),
+                    if (liveServices > 0)
+                      LabBadge(
+                        label: '$liveServices LIVE',
+                        color: p.sky,
+                        pulsingDot: true,
+                      ),
+                    if (dirtyTotal > 0)
+                      LabBadge(
+                        label: '$dirtyTotal GIT',
+                        color: p.amber,
+                        icon: AppIcons.git,
+                      ),
                   ],
                 ),
               ),
+
+              // COLLAPSIBLE LAB PULSE TOGGLE
+              Tooltip(
+                message: _showPulse ? 'Hide Lab Pulse & Recent Strip' : 'Show Lab Pulse & Recent Strip',
+                child: InkWell(
+                  onTap: () => setState(() => _showPulse = !_showPulse),
+                  borderRadius: BorderRadius.circular(9),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: _showPulse ? p.sky.withValues(alpha: 0.14) : p.surface,
+                      borderRadius: BorderRadius.circular(9),
+                      border: Border.all(color: _showPulse ? p.sky.withValues(alpha: 0.5) : p.border),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(AppIcons.dashboard, size: 13.5, color: _showPulse ? p.sky : p.textMuted),
+                        const SizedBox(width: 5),
+                        Text(
+                          'Pulse',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: _showPulse ? p.textPrimary : p.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
 
               // 3-MODE VIEW SWITCHER
               Container(
@@ -300,7 +353,6 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
               const SizedBox(width: 6),
               _toolbarIconBtn(AppIcons.refresh, 'Rescan Filesystem & Telemetry', () async {
                 final list = await WorkspaceMirrorService.instance.rescan();
-                RagIndexService.instance.rebuildFromProjects(list);
                 await WorkspaceTelemetryService.instance.refresh();
                 _toast('Rescanned ${list.length} folders');
               }),
@@ -318,6 +370,124 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
               ),
             ],
           ),
+
+          // UNIFIED COLLAPSIBLE LAB PULSE & CONTINUE WORKING STRIP (replaces separate Mission Control)
+          if (_showPulse) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.fromLTRB(14, 11, 14, 11),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: p.surface,
+                border: Border.all(color: p.border),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: p.isDark
+                      ? [const Color(0xFF10192D), const Color(0xFF0E1422)]
+                      : [Colors.white, const Color(0xFFF6F8FC)],
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      _pulseMetric('ACTIVE', '$activeCnt', p.emerald),
+                      _pulseDivider(p),
+                      _pulseMetric('SHIPPED', '$completedCnt', p.sky),
+                      _pulseDivider(p),
+                      _pulseMetric('AVG PROGRESS', '$avgPct%', p.violet),
+                      _pulseDivider(p),
+                      _pulseMetric('RUNNABLE', '$launchableCnt', p.amber),
+                      const Spacer(),
+                      Text(
+                        'CONTINUE WORKING',
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.0,
+                          color: p.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (recentTop.isNotEmpty) ...[
+                    const SizedBox(height: 9),
+                    Row(
+                      children: recentTop.map((pr) {
+                        final cc = p.categoryColor(pr.category);
+                        final tel = telemetry[pr.folderName];
+                        final isSel = selected?.folderName == pr.folderName;
+                        return Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(right: pr == recentTop.last ? 0 : 8),
+                            child: InkWell(
+                              onTap: () => setState(() {
+                                _selectedFolder = pr.folderName;
+                                if (_mode == MirrorViewMode.kanban) _mode = MirrorViewMode.bento;
+                              }),
+                              borderRadius: BorderRadius.circular(10),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: isSel ? cc.withValues(alpha: 0.14) : p.bg.withValues(alpha: 0.72),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: isSel ? cc.withValues(alpha: 0.65) : p.border,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 7,
+                                      height: 7,
+                                      decoration: BoxDecoration(
+                                        color: tel?.hasLiveService == true ? p.emerald : cc,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            pr.displayName,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 11.6,
+                                              fontWeight: FontWeight.w700,
+                                              color: p.textPrimary,
+                                            ),
+                                          ),
+                                          Text(
+                                            '${pr.completionPct}% · ${WorkspaceTelemetryService.formatRelativeTime(pr.lastModified)}',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 9.8,
+                                              fontFamily: 'monospace',
+                                              color: p.textMuted,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
 
           const SizedBox(height: 12),
 
@@ -364,7 +534,7 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
                 ),
               ),
               const SizedBox(width: 10),
-              ...['all', 'active', 'completed', 'paused', 'planned'].map((st) {
+              ...['all', 'active', 'completed', 'paused', 'planned', 'archived'].map((st) {
                 final active = _selectedStatus == st;
                 final col = st == 'all' ? p.accentPrimary : p.statusColor(st);
                 return Padding(
@@ -478,7 +648,6 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
                         child: selected != null
                             ? ProjectDossierPane(
                                 project: selected,
-                                onAskAi: widget.onAskAiAboutProject,
                                 onToast: _toast,
                               )
                             : Center(
@@ -536,9 +705,7 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
                 final n = await WorkspaceMirrorService.instance
                     .dropFilesIntoProject(pr, paths);
                 if (n > 0) {
-                  RagIndexService.instance
-                      .rebuildFromProjects(WorkspaceMirrorService.instance.projects.value);
-                  _toast('Dropped $n file(s) into ${pr.folderName}/ & re-indexed');
+                  _toast('Dropped $n file(s) into ${pr.folderName}/');
                 }
               },
               child: InkWell(
@@ -875,8 +1042,6 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
                   status: stKey,
                   completionPct: stKey == 'completed' ? 100 : pr.completionPct,
                 );
-                RagIndexService.instance
-                    .rebuildFromProjects(WorkspaceMirrorService.instance.projects.value);
                 _toast('Moved "${pr.displayName}" → ${colTitle.toUpperCase()}');
               },
               builder: (context, cand, _) {
@@ -1087,6 +1252,41 @@ class _WorkspaceMirrorRoomState extends State<WorkspaceMirrorRoom> {
         fontWeight: FontWeight.w800,
         letterSpacing: 0.8,
         color: p.textMuted,
+      );
+
+  Widget _pulseMetric(String label, String value, Color color) {
+    final p = AppTheme.palette;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w900,
+            fontFamily: 'monospace',
+            color: color,
+          ),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 9.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.7,
+            color: p.textMuted,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _pulseDivider(LabPalette p) => Container(
+        width: 1,
+        height: 14,
+        margin: const EdgeInsets.symmetric(horizontal: 12),
+        color: p.border,
       );
 
   Widget _sortHead(String label, String key, LabPalette p) {

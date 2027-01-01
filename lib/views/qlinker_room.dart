@@ -3,22 +3,18 @@ import 'package:flutter/services.dart';
 import '../core/app_icons.dart';
 import '../core/theme.dart';
 import '../models/workspace_project.dart';
-import '../services/rag_index_service.dart';
 import '../services/workspace_mirror_service.dart';
 import '../services/workspace_telemetry_service.dart';
 import '../widgets/lab_brand_mark.dart';
 
-/// QLinker v3.0 — Raycast/Spotlight Dual-Pane 0ms Offline Command Workbench.
-/// Replaces the old mostly-empty chat box with instant ranked matches + live side inspector.
+/// QLinker v3.1 — Raycast/Spotlight Dual-Pane 0ms Offline Command Workbench.
 class QLinkerRoom extends StatefulWidget {
   final ValueChanged<WorkspaceProject> onInspectProject;
-  final ValueChanged<WorkspaceProject> onAskAiAboutProject;
   final ValueChanged<String>? onToast;
 
   const QLinkerRoom({
     super.key,
     required this.onInspectProject,
-    required this.onAskAiAboutProject,
     this.onToast,
   });
 
@@ -138,7 +134,6 @@ class _QLinkerRoomState extends State<QLinkerRoom> {
 
     if (low == '/rescan') {
       final list = await WorkspaceMirrorService.instance.rescan();
-      RagIndexService.instance.rebuildFromProjects(list);
       await WorkspaceTelemetryService.instance.refresh();
       _cmdCtrl.clear();
       setState(() => _statusLine = 'Rescanned ${list.length} workspace folders in 0ms');
@@ -152,8 +147,6 @@ class _QLinkerRoomState extends State<QLinkerRoom> {
         final created = await WorkspaceMirrorService.instance.scaffoldNewProject(
           folderName: name,
         );
-        RagIndexService.instance
-            .rebuildFromProjects(WorkspaceMirrorService.instance.projects.value);
         _cmdCtrl.clear();
         setState(() => _statusLine = 'Scaffolded ~/Desktop/gnresearch/${created.folderName}/');
         _toast('Created ${created.folderName}/ with .gnresearch.json');
@@ -741,9 +734,12 @@ class _QLinkerRoomState extends State<QLinkerRoom> {
                 ),
               ),
               OutlinedButton.icon(
-                onPressed: () => widget.onAskAiAboutProject(pr),
-                icon: Icon(AppIcons.chat, size: 14, color: p.sky),
-                label: Text('Ask AI', style: TextStyle(color: p.sky)),
+                onPressed: () {
+                  Clipboard.setData(ClipboardData(text: pr.dirPath));
+                  _toast('Copied ${pr.dirPath}');
+                },
+                icon: Icon(AppIcons.copy, size: 14, color: p.sky),
+                label: Text('Copy Path', style: TextStyle(color: p.sky)),
                 style: OutlinedButton.styleFrom(
                   side: BorderSide(color: p.sky.withValues(alpha: 0.5)),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),

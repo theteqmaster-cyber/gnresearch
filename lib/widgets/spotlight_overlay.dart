@@ -5,21 +5,19 @@ import '../core/app_icons.dart';
 import '../core/theme.dart';
 import '../models/workspace_project.dart';
 import '../services/workspace_mirror_service.dart';
-import 'hamburger_drawer.dart';
+import 'command_rail.dart';
 import 'lab_brand_mark.dart';
 
 /// Floating Blurred Ctrl+K QLinker Spotlight Overlay summonable from anywhere inside gnresearch.
 class SpotlightOverlay extends StatefulWidget {
   final VoidCallback onClose;
   final ValueChanged<WorkspaceProject> onSelectProject;
-  final ValueChanged<WorkspaceProject> onAskAi;
   final ValueChanged<ActiveRoom> onJumpRoom;
 
   const SpotlightOverlay({
     super.key,
     required this.onClose,
     required this.onSelectProject,
-    required this.onAskAi,
     required this.onJumpRoom,
   });
 
@@ -51,11 +49,9 @@ class _SpotlightOverlayState extends State<SpotlightOverlay> {
 
     // Quick Room Commands when query starts with '>' or empty
     final rooms = [
-      ('Mission Control', 'Bento workspace overview (Ctrl+1)', ActiveRoom.mission, AppIcons.dashboard),
-      ('Workspace Mirror', 'Bento, Table & Kanban mirror (Ctrl+2)', ActiveRoom.mirror, AppIcons.mirror),
-      ('Constellation Map', 'Interactive 2D project graph (Ctrl+3)', ActiveRoom.constellation, AppIcons.constellation),
-      ('QLinker Workbench', 'Full dual-pane offline command engine (Ctrl+4)', ActiveRoom.qlinker, AppIcons.qlinker),
-      ('Grounded AI Studio', 'Rich Markdown RAG architect (Ctrl+5)', ActiveRoom.chat, AppIcons.chat),
+      ('Workspace', 'Unified Mirror, Pulse, Table & Kanban (Ctrl+1)', ActiveRoom.workspace, AppIcons.mirror),
+      ('Constellation Map', 'Interactive 2D project graph (Ctrl+2)', ActiveRoom.constellation, AppIcons.constellation),
+      ('QLinker Workbench', 'Full dual-pane offline command engine (Ctrl+3)', ActiveRoom.qlinker, AppIcons.qlinker),
     ];
 
     if (q.startsWith('>')) {
@@ -290,12 +286,13 @@ class _SpotlightOverlayState extends State<SpotlightOverlay> {
                                                 visualDensity: VisualDensity.compact,
                                               ),
                                               IconButton(
-                                                tooltip: 'Ask AI',
+                                                tooltip: 'Open Folder',
                                                 onPressed: () {
                                                   widget.onClose();
-                                                  widget.onAskAi(it.project!);
+                                                  WorkspaceMirrorService.instance
+                                                      .openFolder(it.project!.dirPath);
                                                 },
-                                                icon: Icon(AppIcons.chat,
+                                                icon: Icon(AppIcons.folderOpen,
                                                     size: 14, color: p.sky),
                                                 visualDensity: VisualDensity.compact,
                                               ),

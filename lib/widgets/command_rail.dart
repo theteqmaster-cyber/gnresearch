@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import '../core/app_icons.dart';
 import '../core/theme.dart';
-import 'hamburger_drawer.dart';
 import 'lab_brand_mark.dart';
 
-/// Sleek collapsible Left Command Rail (68px compact / 224px expanded).
+enum ActiveRoom {
+  workspace,
+  constellation,
+  qlinker,
+}
+
+/// Sleek collapsible Left Command Rail (68px compact / 224px expanded) — 3 focused R&D rooms.
 class CommandRail extends StatelessWidget {
   final ActiveRoom currentRoom;
   final bool expanded;
   final int projectCount;
   final int manifestCount;
-  final int chunkCount;
   final bool isWatching;
   final ValueChanged<ActiveRoom> onSelectRoom;
   final VoidCallback onToggleExpanded;
@@ -24,7 +28,6 @@ class CommandRail extends StatelessWidget {
     required this.expanded,
     required this.projectCount,
     required this.manifestCount,
-    required this.chunkCount,
     required this.isWatching,
     required this.onSelectRoom,
     required this.onToggleExpanded,
@@ -75,7 +78,7 @@ class CommandRail extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              'v3.0 • R&D OS',
+                              'v3.1 • R&D OS',
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w600,
@@ -141,9 +144,9 @@ class CommandRail extends StatelessWidget {
                             border: Border.all(color: p.border),
                           ),
                           child: Text(
-                            '⌘K',
+                            'Ctrl+K',
                             style: TextStyle(
-                              fontSize: 9.5,
+                              fontSize: 9,
                               fontFamily: 'monospace',
                               fontWeight: FontWeight.w700,
                               color: p.textMuted,
@@ -157,68 +160,29 @@ class CommandRail extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           if (expanded) _sectionLabel('WORKSPACE', p),
 
           _railItem(
-            room: ActiveRoom.mission,
-            icon: AppIcons.dashboard,
-            label: 'Mission Control',
-            badge: 'Lab',
-            accent: p.sky,
-          ),
-          _railItem(
-            room: ActiveRoom.mirror,
+            room: ActiveRoom.workspace,
             icon: AppIcons.mirror,
-            label: 'Workspace Mirror',
+            label: 'Workspace',
             badge: '$projectCount',
             accent: p.emerald,
           ),
           _railItem(
             room: ActiveRoom.constellation,
             icon: AppIcons.constellation,
-            label: 'Constellation Map',
+            label: 'Constellation',
             badge: 'Graph',
             accent: p.violet,
           ),
           _railItem(
             room: ActiveRoom.qlinker,
             icon: AppIcons.qlinker,
-            label: 'QLinker Engine',
+            label: 'QLinker',
             badge: '0ms',
             accent: p.amber,
-          ),
-          _railItem(
-            room: ActiveRoom.chat,
-            icon: AppIcons.chat,
-            label: 'Grounded AI',
-            badge: '$chunkCount',
-            accent: p.accentPrimary,
-          ),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Divider(color: p.border, height: 1),
-          ),
-
-          if (expanded) _sectionLabel('SCRATCHPAD', p),
-          _railItem(
-            room: ActiveRoom.focus,
-            icon: AppIcons.focus,
-            label: 'Focus Room',
-            accent: p.textSecondary,
-          ),
-          _railItem(
-            room: ActiveRoom.library,
-            icon: AppIcons.library,
-            label: 'Task Library',
-            accent: p.textSecondary,
-          ),
-          _railItem(
-            room: ActiveRoom.gallery,
-            icon: AppIcons.gallery,
-            label: 'Vault Gallery',
-            accent: p.textSecondary,
           ),
 
           const Spacer(),
@@ -336,7 +300,7 @@ class CommandRail extends StatelessWidget {
     final p = AppTheme.palette;
     final active = currentRoom == room;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: expanded ? 10 : 10, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       child: Tooltip(
         message: expanded ? '' : label,
         child: InkWell(

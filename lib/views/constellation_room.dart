@@ -34,12 +34,10 @@ class _GraphEdge {
 /// Visualizes all mirrored gnresearch projects as glowing category-clustered nodes linked by shared stack.
 class ConstellationRoom extends StatefulWidget {
   final ValueChanged<WorkspaceProject> onInspectProject;
-  final ValueChanged<WorkspaceProject> onAskAiAboutProject;
 
   const ConstellationRoom({
     super.key,
     required this.onInspectProject,
-    required this.onAskAiAboutProject,
   });
 
   @override
@@ -434,9 +432,9 @@ class _ConstellationRoomState extends State<ConstellationRoom> {
               ),
               const SizedBox(width: 7),
               OutlinedButton.icon(
-                onPressed: () => widget.onAskAiAboutProject(pr),
-                icon: Icon(AppIcons.chat, size: 13.5, color: p.sky),
-                label: Text('Ask AI', style: TextStyle(fontSize: 11.5, color: p.sky)),
+                onPressed: () => WorkspaceMirrorService.instance.openInTerminal(pr.dirPath),
+                icon: Icon(AppIcons.terminal, size: 13.5, color: p.sky),
+                label: Text('Terminal', style: TextStyle(fontSize: 11.5, color: p.sky)),
                 style: OutlinedButton.styleFrom(side: BorderSide(color: p.sky.withValues(alpha: 0.5))),
               ),
             ],

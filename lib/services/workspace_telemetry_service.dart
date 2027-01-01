@@ -234,12 +234,18 @@ class WorkspaceTelemetryService {
       final kb = (f.lengthSync() / 1024).toStringAsFixed(1);
       return '[Binary file: ${p.basename(filePath)} — $kb KB]\n\nClick "Open External" to inspect with your default system viewer.';
     }
+    RandomAccessFile? raf;
     try {
-      final bytes = f.openSync().readSync(36 * 1024);
+      raf = f.openSync();
+      final bytes = raf.readSync(36 * 1024);
       final raw = String.fromCharCodes(bytes.where((b) => b == 9 || b == 10 || b == 13 || b >= 32));
       return f.lengthSync() > 36 * 1024 ? '$raw\n\n... (truncated at 36 KB preview)' : raw;
     } catch (e) {
       return 'Could not preview file: $e';
+    } finally {
+      try {
+        raf?.closeSync();
+      } catch (_) {}
     }
   }
 

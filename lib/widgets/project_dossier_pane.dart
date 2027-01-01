@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import '../core/app_icons.dart';
 import '../core/theme.dart';
 import '../models/workspace_project.dart';
-import '../services/rag_index_service.dart';
 import '../services/workspace_mirror_service.dart';
 import '../services/workspace_telemetry_service.dart';
 import 'lab_brand_mark.dart';
@@ -11,14 +10,12 @@ import 'lab_brand_mark.dart';
 /// 3-Tab Interactive Engineering Dossier (Overview + Checklist | Files & Preview | Manifest Editor).
 class ProjectDossierPane extends StatefulWidget {
   final WorkspaceProject project;
-  final ValueChanged<WorkspaceProject> onAskAi;
   final ValueChanged<String> onToast;
   final VoidCallback? onClose;
 
   const ProjectDossierPane({
     super.key,
     required this.project,
-    required this.onAskAi,
     required this.onToast,
     this.onClose,
   });
@@ -36,15 +33,15 @@ class _ProjectDossierPaneState extends State<ProjectDossierPane> {
   FileTreeEntry? _previewEntry;
   String _previewContent = '';
 
-  // Manifest editor controllers
-  late TextEditingController _nameCtrl;
-  late TextEditingController _subcatCtrl;
-  late TextEditingController _summaryCtrl;
-  late TextEditingController _launchCtrl;
-  late TextEditingController _tagsCtrl;
-  late String _editCategory;
-  late String _editStatus;
-  late int _editPct;
+  // Manifest editor controllers (reused across project switches — zero controller leaks)
+  final TextEditingController _nameCtrl = TextEditingController();
+  final TextEditingController _subcatCtrl = TextEditingController();
+  final TextEditingController _summaryCtrl = TextEditingController();
+  final TextEditingController _launchCtrl = TextEditingController();
+  final TextEditingController _tagsCtrl = TextEditingController();
+  String _editCategory = _categories.first;
+  String _editStatus = 'active';
+  int _editPct = 0;
   bool _saving = false;
 
   static const _categories = [
@@ -60,7 +57,7 @@ class _ProjectDossierPaneState extends State<ProjectDossierPane> {
   @override
   void initState() {
     super.initState();
-    _initForProject(widget.project);
+    _syncForProject(widget.project);
   }
 
   @override
@@ -68,16 +65,16 @@ class _ProjectDossierPaneState extends State<ProjectDossierPane> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.project.folderName != widget.project.folderName ||
         oldWidget.project.manifestUpdatedAt != widget.project.manifestUpdatedAt) {
-      _initForProject(widget.project);
+      _syncForProject(widget.project);
     }
   }
 
-  void _initForProject(WorkspaceProject pr) {
-    _nameCtrl = TextEditingController(text: pr.displayName);
-    _subcatCtrl = TextEditingController(text: pr.subcategory);
-    _summaryCtrl = TextEditingController(text: pr.summary);
-    _launchCtrl = TextEditingController(text: pr.launchCmd);
-    _tagsCtrl = TextEditingController(text: pr.tags.join(', '));
+  void _syncForProject(WorkspaceProject pr) {
+    _nameCtrl.text = pr.displayName;
+    _subcatCtrl.text = pr.subcategory;
+    _summaryCtrl.text = pr.summary;
+    _launchCtrl.text = pr.launchCmd;
+    _tagsCtrl.text = pr.tags.join(', ');
     _editCategory = _categories.contains(pr.category) ? pr.category : _categories.first;
     _editStatus = _statuses.contains(pr.status) ? pr.status : 'active';
     _editPct = pr.completionPct;
@@ -120,8 +117,6 @@ class _ProjectDossierPaneState extends State<ProjectDossierPane> {
       nextSteps: steps,
       completionPct: (widget.project.completionPct + 5).clamp(0, 100),
     );
-    RagIndexService.instance
-        .rebuildFromProjects(WorkspaceMirrorService.instance.projects.value);
     widget.onToast('Checked off: "$doneText"');
   }
 
@@ -134,8 +129,6 @@ class _ProjectDossierPaneState extends State<ProjectDossierPane> {
       widget.project,
       nextSteps: steps,
     );
-    RagIndexService.instance
-        .rebuildFromProjects(WorkspaceMirrorService.instance.projects.value);
     widget.onToast('Added next step to .gnresearch.json');
   }
 
@@ -158,8 +151,6 @@ class _ProjectDossierPaneState extends State<ProjectDossierPane> {
         launchCmd: _launchCtrl.text,
         tags: tags,
       );
-      RagIndexService.instance
-          .rebuildFromProjects(WorkspaceMirrorService.instance.projects.value);
       widget.onToast('Saved .gnresearch.json for ${widget.project.folderName}');
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -278,13 +269,6 @@ class _ProjectDossierPaneState extends State<ProjectDossierPane> {
                   spacing: 7,
                   runSpacing: 7,
                   children: [
-                    _actionPill(
-                      icon: AppIcons.chat,
-                      label: 'Ask Grounded AI',
-                      color: p.sky,
-                      filled: true,
-                      onTap: () => widget.onAskAi(pr),
-                    ),
                     if (pr.launchCmd.isNotEmpty)
                       _actionPill(
                         icon: AppIcons.play,
@@ -301,8 +285,8 @@ class _ProjectDossierPaneState extends State<ProjectDossierPane> {
                     _actionPill(
                       icon: AppIcons.folderOpen,
                       label: 'Folder',
-                      color: p.textSecondary,
-                      filled: false,
+                      color: p.sky,
+                      filled: pr.launchCmd.isEmpty,
                       onTap: () => WorkspaceMirrorService.instance.openFolder(pr.dirPath),
                     ),
                     _actionPill(
@@ -311,6 +295,16 @@ class _ProjectDossierPaneState extends State<ProjectDossierPane> {
                       color: p.textSecondary,
                       filled: false,
                       onTap: () => WorkspaceMirrorService.instance.openInTerminal(pr.dirPath),
+                    ),
+                    _actionPill(
+                      icon: AppIcons.copy,
+                      label: 'Copy Path',
+                      color: p.textSecondary,
+                      filled: false,
+                      onTap: () {
+                        Clipboard.setData(ClipboardData(text: pr.dirPath));
+                        widget.onToast('Copied ${pr.dirPath}');
+                      },
                     ),
                   ],
                 ),
